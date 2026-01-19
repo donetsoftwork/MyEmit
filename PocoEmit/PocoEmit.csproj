@@ -5,10 +5,10 @@
 		<PackageId>PocoEmit</PackageId>
 		<Description>Emit加速操作属性和字段</Description>
 		<PackageTags>Emit;Poco;Reflection;Property;Field</PackageTags>
-		<Version>$(VersionBase).0-alpha</Version>
+		<Version>$(VersionBase).1-alpha</Version>
 		<PackageReadmeFile>readme.md</PackageReadmeFile>
 	</PropertyGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'&#xD;&#xA;             OR '$(TargetFramework)' == 'net4.6.2'&#xD;&#xA;             OR '$(TargetFramework)' == 'net4.7'&#xD;&#xA;             OR '$(TargetFramework)' == 'net4.8'">
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0' OR '$(TargetFramework)' == 'net4.6.2' OR '$(TargetFramework)' == 'net4.7' OR '$(TargetFramework)' == 'net4.8'">
     <PackageReference Include="Microsoft.Bcl.HashCode" Version="6.0.0" />
   </ItemGroup>
 	<ItemGroup>

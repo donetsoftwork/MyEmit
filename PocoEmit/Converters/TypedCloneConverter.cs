@@ -16,6 +16,7 @@ public class TypedCloneConverter(Type clonedType, MethodInfo cloneMethod)
 {
     #region 配置
     private readonly MethodInfo _cloneMethod = cloneMethod;
+    private readonly Type _clonedType = clonedType;
     private readonly PairTypeKey _key = new(clonedType, clonedType);
     /// <summary>
     /// 复制方法
@@ -32,5 +33,5 @@ public class TypedCloneConverter(Type clonedType, MethodInfo cloneMethod)
     /// <inheritdoc />
     public Expression Convert(Expression expression)
         // cloned.Clone();
-        => Expression.Call(expression, _cloneMethod);
+        => Expression.Convert(Expression.Call(expression, _cloneMethod), _clonedType);
 }

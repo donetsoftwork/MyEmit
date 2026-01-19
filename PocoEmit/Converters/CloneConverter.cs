@@ -31,7 +31,7 @@ public class CloneConverter(Type clonedType)
     /// <inheritdoc />
     public Expression Convert(Expression expression)
         // cloned.Clone() as TCloned;
-        => Expression.Convert(Expression.Call(_cloneMethod, EmitHelper.CheckType(expression, typeof(ICloneable))), _clonedType);
+        => Expression.Convert(Expression.Call(EmitHelper.CheckType(expression, typeof(ICloneable)), _cloneMethod), _clonedType);
     #region 反射
     /// <summary>
     /// Clone方法
@@ -52,4 +52,11 @@ public class CloneConverter(Type clonedType)
             return new CloneConverter(clonedType);
         return null;
     }
+    /// <summary>
+    /// 获取复制器
+    /// </summary>
+    /// <typeparam name="TCloned"></typeparam>
+    /// <returns></returns>
+    public static IEmitConverter GetCloner<TCloned>()
+        => GetCloner(typeof(TCloned));
 }
