@@ -38,14 +38,14 @@ public class ConstructorParameterMember(ConstructorInfo constructor, ParameterIn
     /// <param name="parameter"></param>
     /// <returns></returns>
     public static ConstantExpression CheckDefaultValue(ParameterInfo parameter)
-    {
-        // .net6/7 HasDefaultValue有问题
+    {        
         if (parameter.HasDefaultValue)
 #if NET8_0_OR_GREATER
             return Expression.Constant(parameter.DefaultValue, parameter.ParameterType);
 #else
             try
             {
+                // .net6/7 HasDefaultValue有问题
                 return Expression.Constant(parameter.DefaultValue, parameter.ParameterType);
             }
             catch

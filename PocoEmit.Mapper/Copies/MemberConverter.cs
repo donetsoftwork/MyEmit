@@ -4,9 +4,6 @@ using PocoEmit.Configuration;
 using PocoEmit.Converters;
 using PocoEmit.Members;
 using System.Linq.Expressions;
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-using System.Reflection;
-#endif
 
 namespace PocoEmit.Copies;
 
@@ -67,23 +64,18 @@ public sealed class MemberConverter(IMapperOptions options, IEmitReader sourceRe
         var destWrite = _destWriter.Write(dest, context.Convert(scope, _converter, sourceMember));
         scope.Add(destWrite);
         return Expression.IfThen(Expression.NotEqual(sourceMember, Expression.Constant(null)), scope.Create());
-//        var defaultValue = _options.DefaultValueBuilder.Build(_destWriter)
-//            ?.Create();
-//        if (defaultValue is null)
-//        {    
-//            return Expression.IfThen(Expression.NotEqual(sourceMember, Expression.Constant(null)), _destWriter.Write(dest, context.Convert(builder, _converter, sourceMember)));
-//        }
-//        else
-//        {
-//#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-//            var isValueType = sourceType.GetTypeInfo().IsValueType;
-//#else
-//            var isValueType = sourceType.IsValueType;
-//#endif
-//            // 值类型直接赋值(忽略null判断和默认值)
-//            if (isValueType)
-//                return _destWriter.Write(dest, sourceMember);
-//            return Expression.IfThenElse(Expression.Equal(sourceMember, Expression.Constant(null)), _destWriter.Write(dest, defaultValue), _destWriter.Write(dest, context.Convert(builder, _converter, sourceMember)));
-//        }
+        //        var defaultValue = _options.DefaultValueBuilder.Build(_destWriter)
+        //            ?.Create();
+        //        if (defaultValue is null)
+        //        {    
+        //            return Expression.IfThen(Expression.NotEqual(sourceMember, Expression.Constant(null)), _destWriter.Write(dest, context.Convert(builder, _converter, sourceMember)));
+        //        }
+        //        else
+        //        {
+        //            // 值类型直接赋值(忽略null判断和默认值)
+        //            if (sourceType.IsValueTyp)
+        //                return _destWriter.Write(dest, sourceMember);
+        //            return Expression.IfThenElse(Expression.Equal(sourceMember, Expression.Constant(null)), _destWriter.Write(dest, defaultValue), _destWriter.Write(dest, context.Convert(builder, _converter, sourceMember)));
+        //        }
     }
 }

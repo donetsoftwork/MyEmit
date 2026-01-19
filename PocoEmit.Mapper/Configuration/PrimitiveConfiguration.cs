@@ -1,10 +1,6 @@
 using Hand.Cache;
 using Hand.Reflection;
-using PocoEmit.Collections;
 using System;
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-using System.Reflection;
-#endif
 
 namespace PocoEmit.Configuration;
 
@@ -53,12 +49,5 @@ public class PrimitiveConfiguration
     /// <param name="type"></param>
     /// <returns></returns>
     public static bool IsPrimitive(Type type)
-    {
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var typeInfo = type.GetTypeInfo();
-        return typeInfo.IsPrimitive || typeInfo.IsEnum;
-#else
-        return type.IsPrimitive || type.IsEnum;
-#endif
-    }
+        => type.IsPrimitive || type.IsEnum;
 }

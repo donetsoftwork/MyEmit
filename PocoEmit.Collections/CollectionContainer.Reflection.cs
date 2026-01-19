@@ -58,6 +58,6 @@ public sealed partial class CollectionContainer
     /// <param name="methodName"></param>
     /// <returns></returns>
     public static MethodInfo GetAddMethod(Type collectionType, Type elementType, string methodName = "Add")
-        => ReflectionMember.GetMethod(collectionType, methodName, [elementType]);
+        => collectionType.GetMethod(methodName, [elementType]);
     #endregion
 }

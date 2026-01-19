@@ -1,4 +1,3 @@
-using Hand.Reflection;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -15,6 +14,8 @@ public class EnumerableCounter(Type collectionType, Type elementType)
     /// <summary>
     /// Count扩展方法
     /// </summary>
-    public static readonly MethodInfo EnumerableCountMethod = ReflectionMember.GetMethods(typeof(Enumerable))
-        .First(m => m.Name == "Count" && m.GetParameters().Length == 1);
+    public static readonly MethodInfo EnumerableCountMethod = typeof(Enumerable)
+        .GetMethods()
+        .Where(m => m.Name == "Count" && m.GetParameters().Length == 1)
+        .First();
 }

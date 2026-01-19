@@ -1,4 +1,3 @@
-using Hand.Reflection;
 using System;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -18,12 +17,7 @@ public class EmitDispose
     public static Expression Dispose(Expression expression)
     {
         var type = expression.Type;
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var isDispose = typeof(IDisposable).GetTypeInfo().IsAssignableFrom(type.GetTypeInfo());
-#else
-        var isDispose = typeof(IDisposable).IsAssignableFrom(type);
-#endif
-        if (isDispose)
+        if (typeof(IDisposable).IsAssignableFrom(type))
         {
             return Expression.Call(expression, _disposeMethod);
         }
@@ -41,6 +35,6 @@ public class EmitDispose
     /// <summary>
     /// 获取Dispose方法
     /// </summary>
-    private static readonly MethodInfo _disposeMethod = ReflectionMember.GetMethod(typeof(IDisposable), "Dispose");
+    private static readonly MethodInfo _disposeMethod = EmitHelper.GetActionMethodInfo((IDisposable disposable) => disposable.Dispose());
     #endregion
 }

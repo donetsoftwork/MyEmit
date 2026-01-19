@@ -100,11 +100,12 @@ public sealed class ConvertContext(IPool<ConvertContext> pool)
     /// <summary>
     /// 反射Convert方法
     /// </summary>
-    private static readonly MethodInfo _tryGetCacheMethod = ReflectionMember.GetMethod(typeof(IConvertContext), nameof(IConvertContext.TryGetCache));
+    private static readonly MethodInfo _tryGetCacheMethod = typeof(IConvertContext).GetMethod(nameof(IConvertContext.TryGetCache))
+        .GetGenericMethodDefinition();
     /// <summary>
     /// 反射SetCache方法
     /// </summary>
-    private static readonly MethodInfo _setCacheMethod = EmitHelper.GetActionMethodInfo<IConvertContext>(context => context.SetCache(1, 1))
+    private static readonly MethodInfo _setCacheMethod = EmitHelper.GetActionMethodInfo((IConvertContext context) => context.SetCache(1, 1))
         .GetGenericMethodDefinition();
     /// <summary>
     /// 反射Create方法

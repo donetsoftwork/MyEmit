@@ -65,11 +65,7 @@ internal class CollectionCacher(CollectionContainer container)
             return null;
         var arguments = ReflectionType.GetGenericArguments(enumerableInterface);
         var elementType = arguments[0];
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var isInterface = collectionType.GetTypeInfo().IsInterface;
-#else
         var isInterface = collectionType.IsInterface;
-#endif
         ConstructorInfo capacityConstructor = null;
         if (!isInterface)
         {
@@ -91,11 +87,7 @@ internal class CollectionCacher(CollectionContainer container)
     /// <returns></returns>
     private static bool IsCollection(Type collectionType)
     {
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var isCollection = typeof(ICollection).GetTypeInfo().IsAssignableFrom(collectionType.GetTypeInfo());
-#else
         var isCollection = typeof(ICollection).IsAssignableFrom(collectionType);
-#endif
         if (isCollection || ReflectionType.HasGenericType(collectionType, typeof(ICollection<>)))
             return true;
         return false;

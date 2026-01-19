@@ -31,7 +31,7 @@ public static class EmitMapperHelper
     public static Expression CallConvert(Expression converter, Expression source)
     {
         var contextConvertType = converter.Type;
-        var method = ReflectionMember.GetMethod(contextConvertType, "Convert", [source.Type]);
+        var method = contextConvertType.GetMethod("Convert", [source.Type]);
         return Expression.Call(converter, method, source);
     }
     /// <summary>
@@ -40,7 +40,7 @@ public static class EmitMapperHelper
     /// <param name="key"></param>
     /// <returns></returns>
     public static Type GetCompiledConvertType(in PairTypeKey key)
-        => _compiledConvertGenericType.MakeGenericType(key.LeftType, key.RightType);
+        => typeof(CompiledConverter<,>).MakeGenericType(key.LeftType, key.RightType);
     #endregion
     #region ContextConvert
     /// <summary>
@@ -57,7 +57,7 @@ public static class EmitMapperHelper
     /// <param name="key"></param>
     /// <returns></returns>
     public static Type GetContextConvertType(in PairTypeKey key)
-        => _contextConvertGenericType.MakeGenericType(key.LeftType, key.RightType);
+        => typeof(ContextConverter<,>).MakeGenericType(key.LeftType, key.RightType);
     /// <summary>
     /// 调用上下文转化方法
     /// </summary>
@@ -68,12 +68,8 @@ public static class EmitMapperHelper
     public static Expression CallContextConvert(Expression converter, ParameterExpression context, Expression source)
     {
         var contextConvertType = converter.Type;
-        var method = ReflectionMember.GetMethod(contextConvertType, "Convert", [typeof(IConvertContext), source.Type]);
+        var method = contextConvertType.GetMethod("Convert", [typeof(IConvertContext), source.Type]);
         return Expression.Call(converter, method, context, source);
     }
-    #endregion
-    #region 反射
-    private static Type _compiledConvertGenericType = typeof(CompiledConverter<,>);
-    private static Type _contextConvertGenericType = typeof(ContextConverter<,>);
     #endregion
 }

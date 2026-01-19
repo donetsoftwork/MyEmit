@@ -4,9 +4,6 @@ using PocoEmit.Configuration;
 using PocoEmit.Converters;
 using System;
 using System.Linq.Expressions;
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-using System.Reflection;
-#endif
 
 namespace PocoEmit;
 
@@ -47,11 +44,7 @@ public static partial class PocoEmitServices
     public static TConfiguration UseStaticConverter<TConfiguration>(this TConfiguration configuration, Type converterType)
         where TConfiguration : IPoco
     {
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var methods = converterType.GetTypeInfo().DeclaredMethods;
-#else
         var methods = converterType.GetMethods();
-#endif
         foreach (var method in methods)
         {
             var returnType = method.ReturnType;
@@ -76,11 +69,7 @@ public static partial class PocoEmitServices
         where TConfiguration : IPoco
     {
         Type converterType = instance.GetType();
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var methods = converterType.GetTypeInfo().DeclaredMethods;
-#else
         var methods = converterType.GetMethods();
-#endif
         foreach (var method in methods)
         {
             var returnType = method.ReturnType;

@@ -119,25 +119,12 @@ public class ConvertBuilder(IPocoOptions options)
     /// <returns></returns>
     protected bool TryBuildEnumConverter(Type sourceType, Type destType, ref IEmitConverter converter)
     {
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var sourceTypeInfo = sourceType.GetTypeInfo();
-        var destTypeInfo = destType.GetTypeInfo();
-        var sourceIsEnum = sourceTypeInfo.IsEnum;
-#else
-        var sourceIsEnum = sourceType.IsEnum;
-#endif
-        if (sourceIsEnum)
+        if (sourceType.IsEnum)
         {
             converter = _enumBuilder.FromEnum(sourceType, destType);
             return true;
         }
-            
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var destIsEnum = destTypeInfo.IsEnum;
-#else
-        var destIsEnum = destType.IsEnum;
-#endif
-        if (destIsEnum)
+        if (destType.IsEnum)
         {
             converter = _enumBuilder.ToEnum(sourceType, destType);
             return true;
@@ -176,7 +163,7 @@ public class ConvertBuilder(IPocoOptions options)
     /// <returns></returns>
     protected virtual bool TryBuildByConvert(Type sourceType, Type destType, ref IEmitConverter converter)
     {
-        var method = ReflectionMember.GetMethod(typeof(Convert), "To" + destType.Name, [sourceType]);
+        var method = typeof(Convert).GetMethod("To" + destType.Name, [sourceType]);
         if (method is null)
             return false;
         converter = new MethodConverter(null, method);

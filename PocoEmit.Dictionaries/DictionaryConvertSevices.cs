@@ -116,12 +116,7 @@ public static partial class PocoDictionariesServices
         var copier = options.CreateDictionaryCopier(instanceType, targetType ?? elementType, dictionaryType, keyType, elementType, itemProperty, names, ignoreDefault);
         if (copier is null)
             return null;
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var isInterface = dictionaryType.GetTypeInfo().IsInterface;
-#else
-        var isInterface = dictionaryType.IsInterface;
-#endif
-        return options.CreateDictionaryConverter(instanceType, isInterface, dictionaryType, keyType, elementType, copier);
+        return options.CreateDictionaryConverter(instanceType, dictionaryType.IsInterface, dictionaryType, keyType, elementType, copier);
     }
     #endregion
 }

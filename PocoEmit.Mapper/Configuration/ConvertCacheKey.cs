@@ -1,7 +1,4 @@
 using System;
-#if NET7_0_OR_GREATER || NETSTANDARD2_0_OR_GREATER
-using System.Runtime.CompilerServices;
-#endif
 
 namespace PocoEmit.Configuration;
 
@@ -29,12 +26,12 @@ public readonly struct ConvertCacheKey(object source, Type destType)
     #endregion
     /// <inheritdoc />
     public override int GetHashCode()
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6 || NET45)
+#if NET45
         => _destType.GetHashCode() ^ _source.GetHashCode();
 #else
-        => HashCode.Combine(_destType, RuntimeHelpers.GetHashCode(_source));
+        => HashCode.Combine(_destType, _source);
 #endif
-#region IEquatable
+    #region IEquatable
     /// <inheritdoc />
     public bool Equals(ConvertCacheKey other)
         => _destType.Equals(other._destType) && _source.Equals(other._source);

@@ -6,7 +6,7 @@ namespace PocoEmit.Enums;
 /// </summary>
 /// <param name="SourceField"></param>
 /// <param name="DestField"></param>
-public record EnumFieldPair(IEnumField SourceField, IEnumField DestField)
+public readonly record struct EnumFieldPair(IEnumField SourceField, IEnumField DestField)
 {
 #else
 /// <summary>
@@ -36,7 +36,7 @@ public class EnumFieldPair(IEnumField sourceField, IEnumField destField)
     /// </summary>
     /// <returns></returns>
     public override int GetHashCode()
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6 || NET45)
+#if NET45
         => _sourceField.GetHashCode() ^ _destField.GetHashCode();
 #else
         => System.HashCode.Combine(_sourceField, _destField);

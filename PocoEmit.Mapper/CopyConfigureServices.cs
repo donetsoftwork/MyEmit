@@ -3,9 +3,6 @@ using PocoEmit.Configuration;
 using PocoEmit.Copies;
 using System;
 using System.Linq.Expressions;
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-using System.Reflection;
-#endif
 
 namespace PocoEmit;
 
@@ -44,11 +41,7 @@ public static partial class MapperServices
     /// <returns></returns>
     public static IMapper UseStaticCopier(this IMapper mapper, Type converterType)
     {
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var methods = converterType.GetTypeInfo().DeclaredMethods;
-#else
         var methods = converterType.GetMethods();
-#endif
         foreach (var method in methods)
         {
             var parameters = method.GetParameters();
@@ -70,11 +63,7 @@ public static partial class MapperServices
     public static IMapper UseCopier(this IMapper mapper, object instance)
     {
         Type converterType = instance.GetType();
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var methods = converterType.GetTypeInfo().DeclaredMethods;
-#else
         var methods = converterType.GetMethods();
-#endif
         var target = Expression.Constant(instance);
         foreach (var method in methods)
         {

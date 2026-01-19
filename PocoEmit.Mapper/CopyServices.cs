@@ -165,7 +165,7 @@ public static partial class MapperServices
         if (convertContextParameter is null)
         {
             emit.BuildAction(context, builder, source, dest);
-            body = builder.CreateAction(parameters);
+            body = builder.CreateAction(true, parameters);
         }
         else
         {
@@ -173,7 +173,9 @@ public static partial class MapperServices
             builder.Add(context.InitContext(convertContextParameter));
             emit.BuildAction(context, builder, source, dest);
             builder.Add(EmitDispose.Dispose(convertContextParameter));
-            body = builder.CreateAction(parameters);
+            // convertContextParameter一般用于复杂嵌套
+            // checkNull设置为false,避免重复判断is null
+            body = builder.CreateAction(false, parameters);
         }
         return Expression.Lambda<Action<TSource, TDest>>(body, parameters);
     }

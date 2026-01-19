@@ -5,9 +5,6 @@ using PocoEmit.Members;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-using System.Reflection;
-#endif
 
 namespace PocoEmit.Builders;
 
@@ -38,12 +35,7 @@ public class DefaultValueBuilder(DefaultValueProvider provider)
     {
         if (_options.TryGetConfig(entityType, out var config))
             return config;
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var entityTypeInfo = entityType.GetTypeInfo();
-        var isAbstract = entityTypeInfo.IsAbstract || entityTypeInfo.IsInterface;
-#else
         var isAbstract = entityType.IsAbstract || entityType.IsInterface;
-#endif
         if (isAbstract)
             return null;
         var expr = Build(entityType);
@@ -94,12 +86,7 @@ public class DefaultValueBuilder(DefaultValueProvider provider)
                 return null;
             return Expression.New(constructor, args);
         }
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var isValueType = entityType.GetTypeInfo().IsValueType;
-#else
-        var isValueType = entityType.IsValueType;
-#endif
-        if (isValueType)
+        if (entityType.IsValueType)
             return Expression.New(entityType);
         return null;
     }

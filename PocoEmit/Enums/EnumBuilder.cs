@@ -2,9 +2,6 @@ using PocoEmit.Collections;
 using PocoEmit.Configuration;
 using PocoEmit.Converters;
 using System;
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-using System.Reflection;
-#endif
 
 namespace PocoEmit.Enums;
 
@@ -36,12 +33,7 @@ public class EnumBuilder(IPocoOptions poco)
         var underlyingType = Enum.GetUnderlyingType(sourceType);
         if (underlyingType == destType)
             return EnumToUnderlying(enumBundle);
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var destIsEnum = destType.GetTypeInfo().IsEnum;
-#else
-        var destIsEnum = destType.IsEnum;
-#endif
-        if (destIsEnum)
+        if (destType.IsEnum)
         {
             var destBundle = MemberContainer.Instance.Enums.Get(destType);
             if(destBundle is not null)

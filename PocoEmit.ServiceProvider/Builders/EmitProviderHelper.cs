@@ -38,12 +38,7 @@ public static class EmitProviderHelper
     /// <param name="serviceType"></param>
     private static Expression ConvertGuard(EmitBuilder builder, Expression source, Type serviceType)
     {
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var isValueType = serviceType.GetTypeInfo().IsValueType;
-#else
-        var isValueType = serviceType.IsValueType;
-#endif
-        if (isValueType && !ReflectionType.IsNullable(serviceType))
+        if (serviceType.IsValueType && !ReflectionType.IsNullable(serviceType))
         {
             // 值类型且非Nullable,直接转换会报错
             var temp = builder.Temp<object>(source);

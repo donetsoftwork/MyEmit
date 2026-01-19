@@ -3,7 +3,6 @@ using PocoEmit.Builders;
 using PocoEmit.Configuration;
 using PocoEmit.Converters;
 using PocoEmit.Members;
-using System;
 using System.Linq.Expressions;
 
 namespace PocoEmit;

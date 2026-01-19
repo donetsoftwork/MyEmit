@@ -10,11 +10,7 @@ namespace PocoEmit.Members;
 /// </summary>
 /// <param name="property"></param>
 public class PropertyAccessor(PropertyInfo property)
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-    : MemberAccessor<PropertyInfo>(property.DeclaringType, property, property.Name, property.PropertyType)
-#else
     : MemberAccessor<PropertyInfo>(property.ReflectedType, property, property.Name, property.PropertyType)
-#endif
     , IEmitMemberReader, IEmitMemberWriter
 {
     #region 配置

@@ -43,7 +43,7 @@ public class DefaultReflectionConstructor(bool parameterCountDesc)
     /// <param name="instanceType"></param>
     /// <returns></returns>
     protected virtual IEnumerable<ConstructorInfo> GetConstructors(Type instanceType)
-        => ReflectionMember.GetConstructors(instanceType);
+        => instanceType.GetConstructors();
 
     /// <summary>
     /// 默认反射构造函数实例

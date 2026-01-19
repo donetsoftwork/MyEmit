@@ -10,16 +10,6 @@ namespace PocoEmitBench;
 public class ILPropertyHelper
 {
     private static int _next = 0;
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-    /// <summary>
-    /// 获取属性信息
-    /// </summary>
-    /// <param name="type"></param>
-    /// <param name="propertyName"></param>
-    /// <returns></returns>
-    public static PropertyInfo GetProperty(Type type, string propertyName)
-        => type.GetTypeInfo().GetDeclaredProperty(propertyName);
-#else
     /// <summary>
     /// 获取属性信息
     /// </summary>
@@ -28,7 +18,6 @@ public class ILPropertyHelper
     /// <returns></returns>
     public static PropertyInfo? GetProperty(Type type, string propertyName)
         => type.GetProperty(propertyName, BindingFlags.Instance | BindingFlags.Public);
-#endif
     /// <summary>
     /// 读属性
     /// </summary>
@@ -153,15 +142,5 @@ public class ILPropertyHelper
     /// <param name="declareType"></param>
     /// <returns></returns>
     public static bool CheckDeclaringType(Type instanceType, Type declareType)
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        => CheckDeclaringType(instanceType.GetTypeInfo(), declareType.GetTypeInfo());
-    /// <summary>
-    /// 判断是否兼容定义类型
-    /// </summary>
-    /// <param name="instanceType"></param>
-    /// <param name="declareType"></param>
-    /// <returns></returns>
-    public static bool CheckDeclaringType(TypeInfo instanceType, TypeInfo declareType)
-#endif
         => instanceType == declareType || declareType.IsAssignableFrom(instanceType);
 }

@@ -1,7 +1,6 @@
 using PocoEmit.Builders;
 using PocoEmit.Collections.Counters;
 using System;
-using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Reflection;
 

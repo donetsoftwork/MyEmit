@@ -9,11 +9,7 @@ namespace PocoEmit.Members;
 /// </summary>
 /// <param name="field"></param>
 public class FieldAccessor(FieldInfo field)
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-    : MemberAccessor<FieldInfo>(field.DeclaringType, field, field.Name, field.FieldType)
-#else
     : MemberAccessor<FieldInfo>(field.ReflectedType, field, field.Name, field.FieldType)
-#endif
     , IEmitMemberReader, IEmitMemberWriter
 {
     #region 配置

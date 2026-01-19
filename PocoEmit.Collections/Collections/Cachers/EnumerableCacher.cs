@@ -87,14 +87,14 @@ internal class EnumerableCacher(CollectionContainer container)
     /// <returns></returns>
     /// <exception cref="ArgumentException"></exception>
     public static MethodInfo GetGetEnumerator(Type enumerableType)
-        => ReflectionMember.GetMethod(enumerableType, "GetEnumerator");
+        => enumerableType.GetMethod("GetEnumerator");
     /// <summary>
     /// 获取MoveNext方法
     /// </summary>
     /// <param name="enumeratorType"></param>
     /// <returns></returns>
     private static MethodInfo GetMoveNext(Type enumeratorType)
-        => ReflectionMember.GetMethod(enumeratorType, "MoveNext");
+        => enumeratorType.GetMethod("MoveNext");
 
     /// <summary>
     /// 打底的MoveNext方法

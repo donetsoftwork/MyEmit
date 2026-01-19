@@ -34,6 +34,30 @@ public static class BuildServices
     public static ParameterExpression Declare<T>(this IEmitBuilder builder, string name = null)
         => Declare(builder, typeof(T), name);
     #endregion
+    #region New
+    /// <summary>
+    /// 定义并初始化
+    /// </summary>
+    /// <param name="builder"></param>
+    /// <param name="type">类型</param>
+    /// <param name="name">变量名</param>
+    /// <returns></returns>
+    public static ParameterExpression New(this IEmitBuilder builder, Type type, string name = null)
+    {
+        var variable = Declare(builder, type, name);
+        builder.Assign(variable, Expression.New(type));
+        return variable;
+    }
+    /// <summary>
+    /// 定义并初始化
+    /// </summary>
+    /// <typeparam name="T">类型</typeparam>
+    /// <param name="builder"></param>
+    /// <param name="name">变量名</param>
+    /// <returns></returns>
+    public static ParameterExpression New<T>(this IEmitBuilder builder, string name = null)
+        => New(builder, typeof(T), name);
+    #endregion
     #region Temp
     /// <summary>
     /// 临时变量

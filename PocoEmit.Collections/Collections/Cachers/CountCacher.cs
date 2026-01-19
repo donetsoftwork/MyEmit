@@ -51,11 +51,7 @@ internal class CountCacher(CollectionContainer container)
         }
         else
         {
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-            var declaringType = countProperty.DeclaringType;
-#else
             var declaringType = countProperty.ReflectedType;
-#endif
             return new PropertyCounter(declaringType, elementType, countProperty);
         }
         return null;

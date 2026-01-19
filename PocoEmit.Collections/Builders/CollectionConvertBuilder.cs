@@ -5,9 +5,6 @@ using PocoEmit.Complexes;
 using PocoEmit.Configuration;
 using PocoEmit.Converters;
 using System;
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-using System.Reflection;
-#endif
 
 namespace PocoEmit.Builders;
 
@@ -51,11 +48,7 @@ public class CollectionConvertBuilder(IMapperOptions options)
             return BuildByConvert(sourceType, destType);
         if (destType.IsArray)
             return ToArray(sourceType, sourceIsPrimitive, destType);
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var isInterface = destType.GetTypeInfo().IsInterface;
-#else
         var isInterface = destType.IsInterface;
-#endif
         var container = CollectionContainer.Instance;
         if (container.DictionaryCacher.Validate(destType, out var destDictionaryBundle))
         {

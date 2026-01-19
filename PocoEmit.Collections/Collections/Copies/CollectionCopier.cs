@@ -110,6 +110,6 @@ public class CollectionCopier : EmitCollectionBase
     /// </summary>
     /// <returns></returns>
     protected virtual MethodInfo GetClearMethod()
-        => ReflectionMember.GetMethod(_collectionType, "Clear");
+        => _collectionType.GetMethod("Clear");
     #endregion
 }

@@ -6,11 +6,7 @@ using System;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-#else
 using System.Runtime.Serialization;
-#endif
-
 
 namespace PocoEmit.Cachers;
 
@@ -32,7 +28,7 @@ internal class FieldCacher(ICacher<FieldInfo, FieldAccessor> cacher)
 /// </summary>
 /// <param name="cacher"></param>
 internal class PropertyCacher(ICacher<PropertyInfo, PropertyAccessor> cacher)
-        : CacheFactoryBase<PropertyInfo, PropertyAccessor>(cacher)
+    : CacheFactoryBase<PropertyInfo, PropertyAccessor>(cacher)
 {
     #region CacheBase<MemberInfo, IMemberReader>
     /// <inheritdoc />
@@ -51,12 +47,7 @@ internal class EnumCacher(ICacher<Type, IEnumBundle> cacher)
     /// <inheritdoc />
     protected override IEnumBundle CreateNew(in Type key)
     {
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var isEnum = key.GetTypeInfo().IsEnum;
-#else
-        var isEnum = key.IsEnum;
-#endif
-        if(isEnum)
+        if(key.IsEnum)
             return CreateCore(key);
         return null;
     }
@@ -69,13 +60,8 @@ internal class EnumCacher(ICacher<Type, IEnumBundle> cacher)
     private static IEnumBundle CreateCore(Type enumType)
     {
         var underType = Enum.GetUnderlyingType(enumType);
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var hasFlag = false;
-#else
-        var hasFlag = enumType.IsDefined(typeof(FlagsAttribute), false);
-#endif
         var fields = ReflectionMember.GetStaticFields(enumType).ToArray();
-        if (hasFlag)
+        if (enumType.IsDefined(typeof(FlagsAttribute), false))
         {
             FlagEnumBundle flagBundle = new(enumType, underType, fields.Length);
             CheckFields(flagBundle, fields);
@@ -109,11 +95,7 @@ internal class EnumCacher(ICacher<Type, IEnumBundle> cacher)
     {
         var value = field.GetValue(null);
         var under = Convert.ChangeType(value, underType);
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        string member = string.Empty;
-#else
         string member = field.GetCustomAttribute<EnumMemberAttribute>()?.Value;
-#endif
         var flag = Convert.ToUInt64(under);
         return new FlagEnumField(field.Name, member, Expression.Constant(value, enumType), Expression.Constant(under, underType), flag);
     }
@@ -128,11 +110,7 @@ internal class EnumCacher(ICacher<Type, IEnumBundle> cacher)
     {
         var value = field.GetValue(null);
         var under = Convert.ChangeType(value, underType);
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        string member = string.Empty;
-#else
         string member = field.GetCustomAttribute<EnumMemberAttribute>()?.Value;
-#endif        
         return new EnumField(field.Name, member, Expression.Constant(value, enumType), Expression.Constant(under, underType));
     }
 }

@@ -23,13 +23,14 @@ public class ArgumentBuilder(ParameterExpression argument)
     /// <summary>
     /// 构造Action
     /// </summary>
+    /// <param name="checkNull"></param>
     /// <param name="parameters"></param>
     /// <returns></returns>
-    public Expression CreateAction(params ParameterExpression[] parameters)
+    public Expression CreateAction(bool checkNull, params ParameterExpression[] parameters)
     {
         var body = Create(parameters);
         var argumentType = _argument.Type;
-        if (PairTypeKey.CheckNullCondition(argumentType))
+        if (checkNull && PairTypeKey.CheckNullCondition(argumentType))
         {
             return Expression.IfThen(
                 Expression.NotEqual(_argument, Expression.Constant(null, argumentType)),
@@ -41,15 +42,16 @@ public class ArgumentBuilder(ParameterExpression argument)
     /// <summary>
     /// 构造Func
     /// </summary>
+    /// <param name="checkNull"></param>
     /// <param name="result"></param>
     /// <param name="parameters"></param>
     /// <returns></returns>
-    public Expression CreateFunc(Expression result, params ParameterExpression[] parameters)
+    public Expression CreateFunc(bool checkNull, Expression result, params ParameterExpression[] parameters)
     {
         var destType = result.Type;
         var argumentType = _argument.Type;
         var variables = CheckVariables(_variables, parameters);        
-        if (PairTypeKey.CheckNullCondition(argumentType))
+        if (checkNull && PairTypeKey.CheckNullCondition(argumentType))
         {
             var body = Create([], _expressions);
             return Expression.Block(

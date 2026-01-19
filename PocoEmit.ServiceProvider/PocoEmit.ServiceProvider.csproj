@@ -2,7 +2,7 @@
 
 	<Import Project="..\package.props" />
 	<PropertyGroup>
-		<TargetFrameworks>net8.0;net9.0;net10.0;netstandard2.0;netstandard2.1</TargetFrameworks>
+		<TargetFrameworks>net4.6.2;net8.0;net9.0;net10.0;netstandard2.0;netstandard2.1</TargetFrameworks>
 		<PackageId>PocoEmit.ServiceProvider</PackageId>
 		<Description>Mapper支持注入</Description>
 		<PackageTags>OOM;Emit;Poco;Mapper;Map</PackageTags>
@@ -15,7 +15,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.0" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.2" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -27,8 +27,8 @@
 		<InternalsVisibleTo Include="PocoEmit.Mvc" />
 	</ItemGroup>
 	<ItemGroup>
-    <PackageReference Include="Hand.Core" Version="0.2.1-alpha" />
-    <PackageReference Include="Hand.AutoCache" Version="0.2.1-alpha" />
-		<PackageReference Include="Hand.Reflection" Version="0.2.0-alpha" />
+    <PackageReference Include="Hand.Core" Version="0.2.2-alpha" />
+    <PackageReference Include="Hand.AutoCache" Version="0.2.2-alpha" />
+		<PackageReference Include="Hand.Reflection" Version="0.2.2.1-alpha" />
 	</ItemGroup>
 </Project>

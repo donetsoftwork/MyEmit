@@ -143,7 +143,9 @@ public static partial class MapperServices
         ParameterExpression[] parameters = [parameter, source];
         var builder = new ArgumentBuilder(source);
         var result = converter.BuildFunc(currentContext, builder, source, parameter);
-        var body = builder.CreateFunc(result, parameters);
+        // BuildWithContext一般用于复杂嵌套
+        // checkNull设置为false,避免重复判断is null
+        var body = builder.CreateFunc(false, result, parameters);
         var funcType = Expression.GetFuncType(parameter.Type, sourceType, destType);
         contextLambda = Expression.Lambda(funcType, body, [parameter, source]);
         contexAchieve.CompileDelegate(contextLambda);
@@ -197,7 +199,7 @@ public static partial class MapperServices
             result = converter.BuildFunc(currentContext, builder, source, null);
         }
         
-        var body = builder.CreateFunc(result, parameters);
+        var body = builder.CreateFunc(true, result, parameters);
         var funcType = Expression.GetFuncType(sourceType, destType);
         lambda = Expression.Lambda(funcType, body, [source]);
         if (lambda is null)

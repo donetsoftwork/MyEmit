@@ -83,13 +83,5 @@ internal class SaveCacher(CollectionContainer container)
     /// <param name="elementType"></param>
     /// <returns></returns>
     private static EmitElementSaver CreateByMethod(MethodInfo addMethod, Type elementType)
-    {
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var declaringType = addMethod.DeclaringType;
-#else
-        var declaringType = addMethod.ReflectedType;
-#endif
-        return new(declaringType, elementType, addMethod);
-    }
-
+        => new(addMethod.ReflectedType, elementType, addMethod);
 }

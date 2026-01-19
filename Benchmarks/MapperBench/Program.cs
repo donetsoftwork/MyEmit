@@ -16,7 +16,6 @@ using System.Text.Json.Serialization;
 //var pocoFunc = convertBench.PocoFunc();
 //var poco = CustomerTests.BuildPoco();
 #endregion
-
 #region TreeBench
 //TreeBench treeBench = new();
 //treeBench.Setup();

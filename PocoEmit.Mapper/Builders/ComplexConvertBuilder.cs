@@ -5,9 +5,6 @@ using PocoEmit.Converters;
 using PocoEmit.Members;
 using System;
 using System.Collections.Generic;
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-using System.Reflection;
-#endif
 
 namespace PocoEmit.Builders;
 
@@ -73,12 +70,7 @@ public class ComplexConvertBuilder(IMapperOptions options)
             return null;
         if (!destIsPrimitive && TryBuildByConstructor(sourceType, destType, ref converter))
             return converter;
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var isInterface = destType.GetTypeInfo().IsInterface;
-#else
-        var isInterface = destType.IsInterface;
-#endif
-        if (destIsPrimitive || isInterface)
+        if (destIsPrimitive || destType.IsInterface)
             return null;
         var key = new PairTypeKey(sourceType, destType);
         var activator = _options.GetEmitActivator(key) ?? CreateDefaultActivator(sourceType, destType);
@@ -98,12 +90,7 @@ public class ComplexConvertBuilder(IMapperOptions options)
         var constructor = ReflectionMember.GetConstructorByParameterType(destType, sourceType);
         if (constructor is null)
         {
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var isValueType = sourceType.GetTypeInfo().IsValueType;
-#else
-            var isValueType = sourceType.IsValueType;
-#endif
-            if (isValueType)
+            if (sourceType.IsValueType)
             {
                 var compatibleSourceType = typeof(Nullable<>).MakeGenericType(sourceType);
                 constructor = ReflectionMember.GetConstructorByParameterType(destType, compatibleSourceType);
@@ -201,12 +188,7 @@ public class ComplexConvertBuilder(IMapperOptions options)
                 return new ConstructorActivator(destType, constructor);
             return ParameterConstructorActivator.Create(_options, sourceType, destType, constructor, parameters);
         }
-#if (NETSTANDARD1_1 || NETSTANDARD1_3 || NETSTANDARD1_6)
-        var isValueType = destType.GetTypeInfo().IsValueType;
-#else
-        var isValueType = destType.IsValueType;
-#endif
-        if (isValueType)
+        if (destType.IsValueType)
             return new TypeActivator(destType);
         return null;
     }
