@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="CoreDX.Extensions.DependencyInjection" Version="9.0.0" />
+    <PackageReference Include="CoreDX.Extensions.DependencyInjection" Version="10.0.0" />
     <PackageReference Include="FastEndpoints" Version="7.2.0" />
     <PackageReference Include="MyDeltas.Emit" Version="0.4.0.1-alpha" />
   </ItemGroup>

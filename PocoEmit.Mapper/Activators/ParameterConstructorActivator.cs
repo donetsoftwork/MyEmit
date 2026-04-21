@@ -1,10 +1,15 @@
+using Hand.Comparers;
+using Hand.Maping;
 using PocoEmit.Builders;
 using PocoEmit.Complexes;
 using PocoEmit.Configuration;
+using PocoEmit.Copies;
 using PocoEmit.Maping;
 using PocoEmit.Members;
 using System;
 using System.Collections.Generic;
+using System.Data.Common;
+using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -66,22 +71,43 @@ public class ParameterConstructorActivator(IMapperOptions options, Type returnTy
     /// <returns></returns>
     public static ParameterConstructorActivator Create(IMapperOptions options, Type sourceType, Type destType, ConstructorInfo constructor, ParameterInfo[] parameters)
     {
-        IEmitReader[] readers = new IEmitReader[parameters.Length];
-        var sourceReaders = options.MemberCacher.Get(sourceType)?.EmitReaders.Values ?? [];
+        IEmitReader[] emitReaders = new IEmitReader[parameters.Length];
         var match = options.GetMemberMatch(sourceType, destType);
+        var compare = CompareConverter.ToComparer(match.Comparison);
+        var members = ToMembers(constructor, parameters);
+        var sourceMembers = match.RecognizeSource(options.MemberCacher.Get(sourceType)?.EmitReaders ?? new Dictionary<string, IEmitMemberReader>());
+        var destMembers = match.RecognizeDest(members.ToDictionary(member => member.Name, compare));
+
         var i = 0;
-        foreach (var parameter in parameters)
+        foreach (var member in members)
         {
-            var parameterMember = new ConstructorParameterMember(constructor, parameter);
-            var reader = GetReader(options, parameterMember, match, sourceReaders)
-                ?? CheckDefaultValue(options, parameterMember);
+            var readers = match.SelectReader(sourceMembers, destMembers, member);
+            var reader = GetReader(options, member, readers)
+                ?? CheckDefaultValue(options, member);
             // 缺少参数匹配或默认值无法调用构造函数
             if (reader is null)
                 return null;
-            readers[i++] = reader;
+            emitReaders[i++] = reader;
         }
-        return new ParameterConstructorActivator(options, destType, constructor, readers);
+        return new ParameterConstructorActivator(options, destType, constructor, emitReaders);
     }
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="constructor"></param>
+    /// <param name="parameters"></param>
+    /// <returns></returns>
+    public static ConstructorParameterMember[] ToMembers(ConstructorInfo constructor, ParameterInfo[] parameters)
+    {
+        var members = new ConstructorParameterMember[parameters.Length];
+        var i = 0;
+        foreach (var parameter in parameters)
+        {
+            members[i++] = new ConstructorParameterMember(constructor, parameter);
+        }
+        return members;
+    }
+
     /// <summary>
     /// 检查默认值
     /// </summary>
@@ -105,14 +131,13 @@ public class ParameterConstructorActivator(IMapperOptions options, Type returnTy
     /// </summary>
     /// <param name="options"></param>
     /// <param name="parameter"></param>
-    /// <param name="match"></param>
     /// <param name="readers"></param>
     /// <returns></returns>
-    private static IEmitMemberReader GetReader(IMapperOptions options, ConstructorParameterMember parameter, IMemberMatch match, IEnumerable<IEmitMemberReader> readers)
+    private static IEmitMemberReader GetReader(IMapperOptions options, ConstructorParameterMember parameter, IEnumerable<IEmitMemberReader> readers)
     {
         var valueType = parameter.ValueType;
         IEmitMemberReader emitMemberReader = null;
-        foreach (var reader in match.Select(options.Recognizer, readers, parameter))
+        foreach (var reader in readers)
         {
             emitMemberReader = reader;
             options.CheckValueType(ref emitMemberReader, valueType);

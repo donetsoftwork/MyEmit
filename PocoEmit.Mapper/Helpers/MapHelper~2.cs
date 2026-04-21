@@ -1,3 +1,5 @@
+using Hand.Comparers;
+using Hand.Maping;
 using Hand.Reflection;
 using PocoEmit.Activators;
 using PocoEmit.Configuration;
@@ -21,21 +23,24 @@ public partial class MapHelper<TSource, TDest>
     /// </summary>
     /// <param name="mapper"></param>
     /// <param name="memberSettings"></param>
-    /// <param name="sourceRecognizer"></param>
-    /// <param name="destRecognizer"></param>
-    internal MapHelper(IMapper mapper, IDictionary<string, string> memberSettings, IgnoreRecognizer sourceRecognizer, IgnoreRecognizer destRecognizer)
+    /// <param name="comparison"></param>
+    /// <param name="autoRecognize"></param>
+    internal MapHelper(IMapper mapper, IDictionary<string, string> memberSettings, StringComparison comparison, bool autoRecognize)
     {
         _mapper = mapper;
         var sourceType = typeof(TSource);
         var destType = typeof(TDest);
-        sourceRecognizer.AddPrefix(destType.Name);
-        destRecognizer.AddPrefix(sourceType.Name);
+
         _key = new(sourceType, destType);
         _memberSettings = memberSettings;
-        _sourceRecognizer = sourceRecognizer;
-        _destRecognizer = destRecognizer;
-        var matcher0 = mapper.GetMemberMatch(_key);
-        _matcher = new CustomMatcher(matcher0.NameMatch, memberSettings, sourceRecognizer, destRecognizer);
+        _sourceRecognizer = new ExpandRecognizer(mapper.Recognizer, true, comparison, autoRecognize);
+        _destRecognizer = new ExpandRecognizer(mapper.Recognizer, false, comparison, autoRecognize);
+        if (autoRecognize)
+        {
+            _sourceRecognizer.AddPrefix(destType.Name);
+            _destRecognizer.AddPrefix(sourceType.Name);
+        }
+        _matcher = new CustomMatcher(memberSettings, _sourceRecognizer, _destRecognizer);
         _mapper.Set(_key, _matcher);
     }
     /// <summary>
@@ -43,14 +48,15 @@ public partial class MapHelper<TSource, TDest>
     /// </summary>
     /// <param name="mapper"></param>
     /// <param name="comparison"></param>
-    public MapHelper(IMapper mapper, StringComparison comparison)
-        : this(mapper, new Dictionary<string, string>(StringCompareConverter.ToComparer(comparison)), new IgnoreRecognizer(mapper.Recognizer), new IgnoreRecognizer(mapper.Recognizer))
+    /// <param name="autoRecognize"></param>
+    public MapHelper(IMapper mapper, StringComparison comparison, bool autoRecognize = true)
+        : this(mapper, new Dictionary<string, string>(CompareConverter.ToComparer(comparison)), comparison, autoRecognize)
     {
     } 
     private readonly IMapper _mapper;
     private readonly IDictionary<string, string> _memberSettings;
-    private readonly IgnoreRecognizer _sourceRecognizer;
-    private readonly IgnoreRecognizer _destRecognizer;
+    private readonly ExpandRecognizer _sourceRecognizer;
+    private readonly ExpandRecognizer _destRecognizer;
     private readonly IMemberMatch _matcher;
     private readonly PairTypeKey _key;
     #region 功能
@@ -89,12 +95,33 @@ public partial class MapHelper<TSource, TDest>
         return this;
     }
     /// <summary>
+    /// 替换添加源前缀
+    /// </summary>
+    /// <param name="prefix"></param>
+    /// <param name="replacement"></param>
+    /// <returns></returns>
+    public MapHelper<TSource, TDest> AddSourcePrefix(string prefix, string replacement)
+    {
+        _sourceRecognizer.AddPrefix(prefix, replacement);
+        return this;
+    }
+    /// <summary>
     /// 添加源后缀
     /// </summary>
     /// <param name="suffix"></param>
     public MapHelper<TSource, TDest> AddSourceSuffix(string suffix)
     {
         _sourceRecognizer.AddSuffix(suffix);
+        return this;
+    }
+    /// <summary>
+    /// 替换源后缀
+    /// </summary>
+    /// <param name="suffix"></param>
+    /// <param name="replacement"></param>
+    public MapHelper<TSource, TDest> AddSourceSuffix(string suffix, string replacement)
+    {
+        _sourceRecognizer.AddSuffix(suffix, replacement);
         return this;
     }
     #endregion
@@ -120,12 +147,53 @@ public partial class MapHelper<TSource, TDest>
         return this;
     }
     /// <summary>
+    /// 替换目标前缀
+    /// </summary>
+    /// <param name="prefix"></param>
+    /// <param name="replacement"></param>
+    /// <returns></returns>
+    public MapHelper<TSource, TDest> AddDestPrefix(string prefix, string replacement)
+    {
+        _destRecognizer.AddPrefix(prefix, replacement);
+        return this;
+    }
+    /// <summary>
     /// 添加目标后缀
     /// </summary>
     /// <param name="suffix"></param>
     public MapHelper<TSource, TDest> AddDestSuffix(string suffix)
     {
         _destRecognizer.AddSuffix(suffix);
+        return this;
+    }
+    /// <summary>
+    /// 替换目标后缀
+    /// </summary>
+    /// <param name="suffix"></param>
+    /// <param name="replacement"></param>
+    public MapHelper<TSource, TDest> AddDestSuffix(string suffix, string replacement)
+    {
+        _destRecognizer.AddSuffix(suffix, replacement);
+        return this;
+    }
+    #endregion
+    #region Projection
+    /// <summary>
+    /// 添加投影器
+    /// </summary>
+    /// <param name="projection"></param>
+    public MapHelper<TSource, TDest> AddDestProjection(IProjection<string> projection)
+    {
+        _destRecognizer.AddProjection(projection);
+        return this;
+    }
+    /// <summary>
+    /// 添加投影器
+    /// </summary>
+    /// <param name="projection"></param>
+    public MapHelper<TSource, TDest> AddSourceProjection(IProjection<string> projection)
+    {
+        _sourceRecognizer.AddProjection(projection);
         return this;
     }
     #endregion

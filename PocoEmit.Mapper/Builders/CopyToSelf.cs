@@ -15,10 +15,10 @@ public class CopyToSelf(IMapperOptions options)
     : CopierBuilderBase(options)
 {
     /// <inheritdoc />
-    public override void CheckMembers(in PairTypeKey key, IEnumerable<IEmitMemberWriter> destMembers, ICollection<IMemberConverter> converters)
+    public override void CheckMembers(in PairTypeKey key, IDictionary<string, IEmitMemberWriter> destMembers, ICollection<IMemberConverter> converters)
     {
         var readerCacher = MemberContainer.Instance.MemberReaderCacher;
-        foreach (var writer in destMembers)
+        foreach (var writer in destMembers.Values)
         {
             var reader = readerCacher.Get(writer.Info);
             if (reader is null)

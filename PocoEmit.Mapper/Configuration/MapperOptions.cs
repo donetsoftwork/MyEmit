@@ -1,3 +1,5 @@
+using System;
+
 namespace PocoEmit.Configuration;
 
 /// <summary>
@@ -45,6 +47,10 @@ public class MapperOptions : PocoOptions
     /// 上下文转化数量
     /// </summary>
     public int ContextConverterCapacity = 31;
+    /// <summary>
+    /// 成员们比较规则(是否忽略大小写)
+    /// </summary>
+    public StringComparison Comparison = StringComparison.OrdinalIgnoreCase;
     /// <summary>
     /// 被缓存状态(默认不缓存)
     /// </summary>

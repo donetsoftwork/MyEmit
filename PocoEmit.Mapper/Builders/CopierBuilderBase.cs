@@ -36,9 +36,13 @@ public abstract class CopierBuilderBase(IMapperOptions options)
     {
         var destType = key.RightType;
         TypeMemberCacher memberCacher = _options.MemberCacher;
-        var destMembers = memberCacher.Get(destType)?.EmitWriters.Values;
-        if (destMembers is null || destMembers.Count == 0)
+        var dest = memberCacher.Get(destType);
+        if (dest == null)
             return null;
+        var destMembers = dest.EmitWriters;
+        if (destMembers.Count == 0)
+            return null;
+
         var list = new List<IMemberConverter>(destMembers.Count);
         // 阻塞至完成成员初始化
         EventWaitHandle block = new(false, EventResetMode.ManualReset);
@@ -57,7 +61,7 @@ public abstract class CopierBuilderBase(IMapperOptions options)
     /// <param name="key"></param>
     /// <param name="destMembers"></param>
     /// <param name="converters"></param>
-    public virtual void CheckMembers(in PairTypeKey key, IEnumerable<IEmitMemberWriter> destMembers, ICollection<IMemberConverter> converters)
+    public virtual void CheckMembers(in PairTypeKey key, IDictionary<string, IEmitMemberWriter> destMembers, ICollection<IMemberConverter> converters)
     {
     }
     /// <summary>

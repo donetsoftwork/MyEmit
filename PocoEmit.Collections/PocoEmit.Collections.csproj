@@ -2,7 +2,7 @@
 
 	<Import Project="..\package.props" />
 	<PropertyGroup>
-    <TargetFrameworks>net4.5;net4.6.2;net4.7;net4.8;net7.0;net8.0;net9.0;net10.0;netstandard2.0;netstandard2.1</TargetFrameworks>
+    <TargetFrameworks>net4.6.2;net4.7;net4.8;net7.0;net8.0;net9.0;net10.0;netstandard2.0;netstandard2.1</TargetFrameworks>
 		<PackageId>PocoEmit.Collections</PackageId>
 		<Description>Emit操作集合</Description>
 		<PackageTags>OOM;Emit;Poco;Mapper;Map</PackageTags>
@@ -22,7 +22,7 @@
     <InternalsVisibleTo Include="DBShadow" />
 	</ItemGroup>
 	<ItemGroup>
-    <PackageReference Include="Hand.Core" Version="0.2.2-alpha" />
+    <PackageReference Include="Hand.Core" Version="0.3.1-alpha" />
     <PackageReference Include="Hand.AutoCache" Version="0.2.2-alpha" />
 		<PackageReference Include="Hand.Reflection" Version="0.2.2.1-alpha" />
 	</ItemGroup>

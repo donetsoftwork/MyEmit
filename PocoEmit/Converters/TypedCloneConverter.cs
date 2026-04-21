@@ -1,4 +1,5 @@
 using Hand.Reflection;
+using PocoEmit.Builders;
 using PocoEmit.Configuration;
 using System;
 using System.Linq.Expressions;
@@ -33,5 +34,5 @@ public class TypedCloneConverter(Type clonedType, MethodInfo cloneMethod)
     /// <inheritdoc />
     public Expression Convert(Expression expression)
         // cloned.Clone();
-        => Expression.Convert(Expression.Call(expression, _cloneMethod), _clonedType);
+        => EmitHelper.CheckType(Expression.Call(expression, _cloneMethod), _clonedType);
 }

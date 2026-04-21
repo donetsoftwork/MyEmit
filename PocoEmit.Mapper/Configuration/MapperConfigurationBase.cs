@@ -28,6 +28,7 @@ public abstract partial class MapperConfigurationBase
     {
         // 初始化配置
         var concurrencyLevel = options.ConcurrencyLevel;
+
         _copiers = new ConcurrentDictionary<PairTypeKey, IEmitCopier>(concurrencyLevel, options.CopierCapacity);
         _copyConfiguration = new ConcurrentDictionary<PairTypeKey, IEmitCopier>(concurrencyLevel, options.CopierConfigurationCapacity);
         _activeConfiguration = new ConcurrentDictionary<Type, IEmitActivator>(concurrencyLevel, options.ActivatorConfigurationCapacity);
@@ -39,9 +40,9 @@ public abstract partial class MapperConfigurationBase
         _defaultValueConfiguration.TryAdd(typeof(IMapper), ConstantBuilder.Create<IMapper>(this));
         _memberDefaultValueConfiguration = new ConcurrentDictionary<MemberInfo, ICreator<Expression>>(concurrencyLevel, options.MemberDefaultValueCapacity);
         _contextConverters = new ConcurrentDictionary<PairTypeKey, IEmitContextConverter>(concurrencyLevel, options.ContextConverterCapacity);
-        _reflectionConstructor = DefaultReflectionConstructor.Default;
-        _defaultMatcher = MemberNameMatcher.Default;
-        _recognizer = new Recognizer(_defaultMatcher.NameMatch);
+        _reflectionConstructor = DefaultReflectionConstructor.Default;        
+        _recognizer = new Recognizer(options.Comparison);
+        _defaultMatcher = new MemberNameMatcher(_recognizer);                
         ConvertBuilder = new ComplexConvertBuilder(this);
         _copierBuilder = new CopierBuilder(this);
         _copierFactory = new CopierFactory(this);
@@ -59,7 +60,7 @@ public abstract partial class MapperConfigurationBase
     /// <summary>
     /// 识别器
     /// </summary>
-    private readonly IRecognizer _recognizer;
+    private readonly Recognizer _recognizer;
     /// <summary>
     /// 复制器
     /// </summary>
@@ -73,9 +74,9 @@ public abstract partial class MapperConfigurationBase
     /// </summary>
     private DefaultValueProvider _defaultValueProvider;
     /// <summary>
-    /// 
+    /// 被缓存状态
     /// </summary>
-    private ComplexCached _cached = ComplexCached.Circle;
+    private readonly ComplexCached _cached;
     /// <summary>
     /// 反射获取构造函数
     /// </summary>
@@ -93,7 +94,7 @@ public abstract partial class MapperConfigurationBase
         set => _defaultMatcher = value ?? throw new ArgumentNullException(nameof(value));
     }
     /// <inheritdoc />
-    public IRecognizer Recognizer 
+    public Recognizer Recognizer 
         => _recognizer;
     /// <inheritdoc />
     public CopierBuilder CopierBuilder 

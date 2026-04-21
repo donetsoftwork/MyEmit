@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<Import Project="..\package.props" />
 	<PropertyGroup>
-    <TargetFrameworks>net4.5;net4.6.2;net4.7;net4.8;net7.0;net8.0;net9.0;net10.0;netstandard2.0;netstandard2.1</TargetFrameworks>
+    <TargetFrameworks>net4.6.2;net4.7;net4.8;net7.0;net8.0;net9.0;net10.0;netstandard2.0;netstandard2.1</TargetFrameworks>
 		<PackageId>PocoEmit</PackageId>
 		<Description>Emit加速操作属性和字段</Description>
 		<PackageTags>Emit;Poco;Reflection;Property;Field</PackageTags>
-		<Version>$(VersionBase).1-alpha</Version>
+		<Version>$(VersionBase).0-alpha</Version>
 		<PackageReadmeFile>readme.md</PackageReadmeFile>
 	</PropertyGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0' OR '$(TargetFramework)' == 'net4.6.2' OR '$(TargetFramework)' == 'net4.7' OR '$(TargetFramework)' == 'net4.8'">
@@ -20,7 +20,7 @@
 		<InternalsVisibleTo Include="PocoEmitUnitTests" />
 	</ItemGroup>
 	<ItemGroup>
-		<PackageReference Include="Hand.Core" Version="0.2.2-alpha" />
+		<PackageReference Include="Hand.Core" Version="0.3.1-alpha" />
     <PackageReference Include="Hand.AutoCache" Version="0.2.2-alpha" />
 		<PackageReference Include="Hand.Reflection" Version="0.2.2.1-alpha" />
 	</ItemGroup>

@@ -2,7 +2,6 @@ using Hand.Collections;
 using Hand.Configuration;
 using Hand.Reflection;
 using PocoEmit.Cachers;
-using PocoEmit.Configuration;
 using PocoEmit.Converters;
 using System;
 using System.Reflection;

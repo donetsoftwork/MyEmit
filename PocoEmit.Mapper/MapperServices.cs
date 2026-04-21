@@ -126,16 +126,8 @@ public static partial class MapperServices
     /// <typeparam name="TDest">目标类型</typeparam>
     /// <param name="mapper">映射配置</param>
     /// <param name="comparison">比较器</param>
+    /// <param name="autoRecognize">自动识别</param>
     /// <returns></returns>
-    public static MapHelper<TSource, TDest> ConfigureMap<TSource, TDest>(this IMapper mapper, StringComparison comparison)
-        => new(mapper, comparison);
-    /// <summary>
-    /// 配置类型映射
-    /// </summary>
-    /// <typeparam name="TSource">源类型</typeparam>
-    /// <typeparam name="TDest">目标类型</typeparam>
-    /// <param name="mapper">映射配置</param>
-    /// <returns></returns>
-    public static MapHelper<TSource, TDest> ConfigureMap<TSource, TDest>(this IMapper mapper)
-        => new(mapper, StringComparison.OrdinalIgnoreCase);    
+    public static MapHelper<TSource, TDest> ConfigureMap<TSource, TDest>(this IMapper mapper, StringComparison comparison = StringComparison.OrdinalIgnoreCase, bool autoRecognize = true)
+        => new(mapper, comparison, autoRecognize);  
 }

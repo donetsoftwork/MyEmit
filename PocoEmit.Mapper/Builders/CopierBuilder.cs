@@ -1,11 +1,11 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Hand.Reflection;
-using PocoEmit.Cachers;
 using PocoEmit.Configuration;
 using PocoEmit.Copies;
 using PocoEmit.Maping;
 using PocoEmit.Members;
-using System;
-using System.Collections.Generic;
 
 namespace PocoEmit.Builders;
 
@@ -24,7 +24,7 @@ public class CopierBuilder(IMapperOptions options)
     /// <summary>
     /// 同类型复制
     /// </summary>
-    public CopyToSelf ForSelf 
+    public CopyToSelf ForSelf
         => _forSelf;
     #endregion
     #region 功能
@@ -67,32 +67,38 @@ public class CopierBuilder(IMapperOptions options)
        => null;
     #endregion
     /// <inheritdoc />
-    public override void CheckMembers(in PairTypeKey key, IEnumerable<IEmitMemberWriter> destMembers, ICollection<IMemberConverter> converters)
+    public override void CheckMembers(in PairTypeKey key, IDictionary<string, IEmitMemberWriter> destMembers, ICollection<IMemberConverter> converters)
     {
-        TypeMemberCacher memberCacher = _options.MemberCacher;
-        var sourceMembers = memberCacher.Get(key.LeftType)?.EmitReaders.Values;
-        if (sourceMembers is null || sourceMembers.Count == 0)
+        if (destMembers.Count == 0)
             return;
+        var source = _options.MemberCacher.Get(key.LeftType);
+        if (source is null)
+            return;
+
         IMemberMatch match = _options.GetMemberMatch(key);
-        foreach (var destMember in destMembers)
+        var sourceMembers = match.RecognizeSource(source.EmitReaders);
+        destMembers = match.RecognizeDest(destMembers);
+        var members = destMembers.Values.Distinct().ToList();        
+        foreach (var member in members)
         {
-            IMemberConverter converter = CheckMember(_options, match, sourceMembers, destMember);
+            var readers = match.SelectReader(sourceMembers, destMembers, member);
+            var converter = CheckMember(_options, readers, member);
             if (converter is null)
                 continue;
             converters.Add(converter);
         }
     }
+
     /// <summary>
     /// 构造成员转换器
     /// </summary>
     /// <param name="options"></param>
-    /// <param name="match"></param>
-    /// <param name="sourceMembers"></param>
+    /// <param name="readers"></param>
     /// <param name="dest"></param>
     /// <returns></returns>
-    public static MemberConverter CheckMember(IMapperOptions options, IMemberMatch match, IEnumerable<IEmitMemberReader> sourceMembers, IEmitMemberWriter dest)
+    public static MemberConverter CheckMember(IMapperOptions options, IEnumerable<IEmitMemberReader> readers, IEmitMemberWriter dest)
     {
-        foreach (var reader in match.Select(options.Recognizer, sourceMembers, dest))
+        foreach (var reader in readers)
         {
             var converter = options.GetEmitConverter(reader.ValueType, dest.ValueType);
             if (converter is null)

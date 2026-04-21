@@ -1,85 +1,76 @@
 using PocoEmit.Members;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace PocoEmit.Maping;
 
 /// <summary>
 /// 成员名匹配
 /// </summary>
-/// <param name="nameMatch"></param>
-public class MemberNameMatcher(INameMatch nameMatch)
+/// <param name="recognizer"></param>
+public class MemberNameMatcher(Recognizer recognizer)
     : IMemberMatch
 {
-    /// <summary>
-    /// 成员名匹配
-    /// </summary>
-    /// <param name="comparison"></param>
-    public MemberNameMatcher(StringComparison comparison)
-        : this(new NameMatcher(comparison))
-    {
-    }
-    /// <summary>
-    /// 成员名匹配
-    /// </summary>
-    public MemberNameMatcher()
-    : this(new NameMatcher(StringComparison.OrdinalIgnoreCase))
-    {
-    }
     #region 配置
-    private readonly INameMatch _nameMatch = nameMatch;
+    private readonly StringComparison _comparison = recognizer.Comparison;
+    private readonly Recognizer _recognizer = recognizer;
     /// <summary>
-    /// 名称匹配规则
+    /// 识别器
     /// </summary>
-    public INameMatch NameMatch
-        => _nameMatch;
+    public Recognizer Recognizer 
+        => _recognizer;
+    /// <summary>
+    /// 匹配器
+    /// </summary>
+    public StringComparison Comparison
+        => _comparison;
     #endregion
-
-    /// <inheritdoc />
-    public IEnumerable<IEmitMemberReader> Select(IRecognizer recognizer, IEnumerable<IEmitMemberReader> sources, IMember dest)
+    /// <summary>
+    /// 识别目标(属性写或参数)
+    /// </summary>
+    /// <param name="members"></param>
+    /// <returns></returns>
+    public virtual IDictionary<string, TMember> RecognizeDest<TMember>(IDictionary<string, TMember> members)
+         where TMember : IMember
+        => _recognizer.Recognize(members);
+    /// <summary>
+    /// 识别数据源
+    /// </summary>
+    /// <param name="readers"></param>
+    /// <returns></returns>
+    public virtual IDictionary<string, IEmitMemberReader> RecognizeSource(IDictionary<string, IEmitMemberReader> readers)
+        => _recognizer.Recognize(readers);
+    /// <summary>
+    /// 查找读取器
+    /// </summary>
+    /// <typeparam name="TMember"></typeparam>
+    /// <param name="readers"></param>
+    /// <param name="members"></param>
+    /// <param name="member"></param>
+    /// <returns></returns>
+    public virtual IEnumerable<IEmitMemberReader> SelectReader<TMember>(IDictionary<string, IEmitMemberReader> readers, IDictionary<string, TMember> members, TMember member)
+         where TMember : IMember
     {
-        var sourceVariants = RecognizeSource(recognizer, sources).ToArray();
-        var destVariants = RecognizeDest(recognizer, dest);
-        return destVariants.SelectMany(destVariant => SelectCore(destVariant, sourceVariants));
+        foreach (var name in SelectNames(members, member))
+        {
+            if(readers.TryGetValue(name, out var reader))
+                yield return reader;
+        }
     }
     /// <summary>
-    /// 识别成员
+    /// 查找别名
     /// </summary>
-    /// <param name="recognizer"></param>
-    /// <param name="dest"></param>
+    /// <typeparam name="TMember"></typeparam>
+    /// <param name="members"></param>
+    /// <param name="member"></param>
     /// <returns></returns>
-    protected virtual IEnumerable<IMember> RecognizeDest(IRecognizer recognizer, IMember dest)
-        => recognizer.Recognize(dest);
-    /// <summary>
-    /// 识别读取器
-    /// </summary>
-    /// <param name="recognizer"></param>
-    /// <param name="sources"></param>
-    /// <returns></returns>
-    protected virtual IEnumerable<IEmitMemberReader> RecognizeSource(IRecognizer recognizer, IEnumerable<IEmitMemberReader> sources)
-        => recognizer.Recognize(sources);
-    /// <summary>
-    /// 按成员名筛选
-    /// </summary>
-    /// <param name="dest"></param>
-    /// <param name="sources"></param>
-    /// <returns></returns>
-    private IEnumerable<IEmitMemberReader> SelectCore(IMember dest, IEnumerable<IEmitMemberReader> sources)
+    protected virtual IEnumerable<string> SelectNames<TMember>(IDictionary<string, TMember> members, TMember member)
+        where TMember : IMember
     {
-        var name = dest.Name;
-        return sources.Where(source => MatchName(source.Name, name));
+        foreach (var item in members)
+        {
+            if (member.Equals(item.Value))
+                yield return item.Key;
+        }
     }
-    /// <summary>
-    /// 按成员名匹配
-    /// </summary>
-    /// <param name="sourceName"></param>
-    /// <param name="destName"></param>
-    /// <returns></returns>
-    protected virtual bool MatchName(string sourceName, string destName)
-        => _nameMatch.Match(sourceName, destName);
-    /// <summary>
-    /// 默认实例
-    /// </summary>
-    public static readonly MemberNameMatcher Default = new();
 }

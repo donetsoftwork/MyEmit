@@ -1,3 +1,4 @@
+using Hand.Maping;
 using PocoEmit.Builders;
 using PocoEmit.Maping;
 using System;
@@ -22,7 +23,7 @@ public partial class MapHelper<TSource, TDest>
         /// </summary>
         /// <param name="helper"></param>
         /// <param name="recognizer"></param>
-        internal DestHelper(MapHelper<TSource, TDest> helper, IgnoreRecognizer recognizer)
+        internal DestHelper(MapHelper<TSource, TDest> helper, ExpandRecognizer recognizer)
         {
             _helper = helper;
             _recognizer = recognizer;
@@ -35,7 +36,7 @@ public partial class MapHelper<TSource, TDest>
         /// <summary>
         /// 识别器
         /// </summary>
-        private readonly IgnoreRecognizer _recognizer;
+        private readonly ExpandRecognizer _recognizer;
         private readonly IDictionary<string, MemberInfo> _members;
         /// <summary>
         /// 验证属性是否合法
@@ -78,6 +79,17 @@ public partial class MapHelper<TSource, TDest>
             _recognizer.Ignore(name);
             return this;
         }
+        #region Prefix
+        /// <summary>
+        /// 添加前缀
+        /// </summary>
+        /// <param name="prefix"></param>
+        /// <param name="comparison"></param>
+        public DestHelper AddPrefix(string prefix, StringComparison comparison)
+        {
+            _recognizer.AddPrefix(prefix, comparison);
+            return this;
+        }
         /// <summary>
         /// 添加前缀
         /// </summary>
@@ -88,11 +100,44 @@ public partial class MapHelper<TSource, TDest>
             return this;
         }
         /// <summary>
-        /// 清空前缀(主要用于清理默认前缀)
+        /// 替换前缀
         /// </summary>
-        public DestHelper ClearPrefix()
+        /// <param name="prefix"></param>
+        /// <param name="replacement"></param>
+        /// <param name="comparison"></param>
+        public DestHelper AddPrefix(string prefix, string replacement, StringComparison comparison)
         {
-            _recognizer.ClearPrefix();
+            _recognizer.AddPrefix(prefix, replacement, comparison);
+            return this;
+        }
+        /// <summary>
+        /// 替换前缀
+        /// </summary>
+        /// <param name="prefix"></param>
+        /// <param name="replacement"></param>
+        public DestHelper AddPrefix(string prefix, string replacement)
+        {
+            _recognizer.AddPrefix(prefix, replacement);
+            return this;
+        }
+        #endregion
+        ///// <summary>
+        ///// 清空前缀(主要用于清理默认前缀)
+        ///// </summary>
+        //public DestHelper ClearPrefix()
+        //{
+        //    _recognizer.ClearPrefix();
+        //    return this;
+        //}
+        #region Suffix
+        /// <summary>
+        /// 添加后缀
+        /// </summary>
+        /// <param name="suffix"></param>
+        /// <param name="comparison"></param>
+        public DestHelper AddSuffix(string suffix, StringComparison comparison)
+        {
+            _recognizer.AddSuffix(suffix, comparison);
             return this;
         }
         /// <summary>
@@ -104,6 +149,37 @@ public partial class MapHelper<TSource, TDest>
             _recognizer.AddSuffix(suffix);
             return this;
         }
+        /// <summary>
+        /// 替换后缀
+        /// </summary>
+        /// <param name="suffix"></param>
+        /// <param name="replacement"></param>
+        /// <param name="comparison"></param>
+        public DestHelper AddSuffix(string suffix, string replacement, StringComparison comparison)
+        {
+            _recognizer.AddSuffix(suffix, replacement, comparison);
+            return this;
+        }
+        /// <summary>
+        /// 替换后缀
+        /// </summary>
+        /// <param name="suffix"></param>
+        /// <param name="replacement"></param>
+        public DestHelper AddSuffix(string suffix, string replacement)
+        {
+            _recognizer.AddSuffix(suffix, replacement);
+            return this;
+        }
+        /// <summary>
+        /// 添加投影器
+        /// </summary>
+        /// <param name="projection"></param>
+        public DestHelper AddProjection(IProjection<string> projection)
+        {
+            _recognizer.AddProjection(projection);
+            return this;
+        }
+        #endregion
         #region UseDefault
         /// <summary>
         /// 配置类型默认值
@@ -157,5 +233,10 @@ public partial class MapHelper<TSource, TDest>
         public DestMemberHelper ForMember(string memberName)
             => new(this, memberName);
         #endregion
+        /// <summary>
+        /// 映射源
+        /// </summary>
+        public SourceHelper Source
+            => _helper.Source;
     }
 }

@@ -1,32 +1,29 @@
+using Hand.Maping;
 using PocoEmit.Members;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace PocoEmit.Maping;
 
 /// <summary>
 /// 识别器
 /// </summary>
-public class Recognizer(INameMatch matcher, HashSet<string> prefixes, HashSet<string> suffixes)
-    : IRecognizer
+public class Recognizer(StringComparison comparison, HashSet<string> prefixes, HashSet<string> suffixes)
 {
     /// <summary>
     /// 识别器
     /// </summary>
-    /// <param name="match"></param>
-    public Recognizer(INameMatch match)
-        : this(match, [], [])
-    {
-    }
-    /// <summary>
-    /// 识别器
-    /// </summary>
-    /// <param name="recognizer"></param>
-    public Recognizer(IRecognizer recognizer)
-        : this(recognizer.Matcher, [.. recognizer.Prefixes], [.. recognizer.Suffixes])
+    /// <param name="comparison"></param>
+    public Recognizer(StringComparison comparison)
+        : this(comparison, [], [])
     {
     }
     #region 配置
-    private readonly INameMatch _matcher = matcher;
+    /// <summary>
+    /// 匹配器
+    /// </summary>
+    protected readonly StringComparison _comparison = comparison;
     /// <summary>
     /// 前缀
     /// </summary>
@@ -36,64 +33,98 @@ public class Recognizer(INameMatch matcher, HashSet<string> prefixes, HashSet<st
     /// </summary>
     protected readonly HashSet<string> _suffixes = suffixes;
     /// <inheritdoc />
-    public virtual IEnumerable<string> Prefixes
+    public IEnumerable<string> Prefixes
         => _prefixes;
     /// <inheritdoc />
-    public virtual IEnumerable<string> Suffixes 
+    public IEnumerable<string> Suffixes 
         => _suffixes;
     /// <summary>
     /// 匹配器
     /// </summary>
-    public INameMatch Matcher 
-        => _matcher;
+    public StringComparison Comparison
+        => _comparison;
     #endregion
     /// <inheritdoc />
-    public void AddPrefix(string prefix)
+    public virtual bool AddPrefix(string prefix)
     {
         if (_prefixes.Contains(prefix))
-            return;
+            return false;
         _prefixes.Add(prefix);
+        return true;
     }
     /// <inheritdoc />
-    public void AddSuffix(string suffix)
+    public virtual bool AddSuffix(string suffix)
     {
         if (_suffixes.Contains(suffix))
-            return;
+            return false;
         _suffixes.Add(suffix);
+        return true;
+    }
+    /// <summary>
+    /// 构造所有投影器
+    /// </summary>
+    /// <returns></returns>
+    public virtual IEnumerable<IProjection<string>> CheckProjections()
+    {
+        var prefixProjections = CreatePrefixProjections();
+        if (prefixProjections.Length > 0)
+            yield return prefixProjections.ToFirstReturn();
+        var suffixProjections = CreateSuffixProjections();
+        if(suffixProjections.Length > 0)
+            yield return suffixProjections.ToFirstReturn();
+    }
+    /// <summary>
+    /// 构造前缀投影
+    /// </summary>
+    /// <returns></returns>
+    protected virtual IProjection<string>[] CreatePrefixProjections()
+        => CreatePrefixProjections([.. Prefixes], _comparison);
+    /// <summary>
+    /// 构造后缀投影
+    /// </summary>
+    /// <returns></returns>
+    protected virtual IProjection<string>[] CreateSuffixProjections()
+        => CreateSuffixProjections([.. Suffixes], _comparison);
+    /// <summary>
+    /// 构造前缀投影
+    /// </summary>
+    /// <param name="prefixes"></param>
+    /// <param name="comparison"></param>
+    /// <returns></returns>
+    public static IProjection<string>[] CreatePrefixProjections(string[] prefixes, StringComparison comparison)
+    {
+        var count = prefixes.Length;
+        var list = new IProjection<string>[count];
+        for (var i = 0; i < count; i++)
+        {
+            list[i] = Projection.RemovePrefix(prefixes[i], comparison);
+        }
+        return list;
+    }
+    /// <summary>
+    /// 构造后缀投影
+    /// </summary>
+    /// <param name="suffixes"></param>
+    /// <param name="comparison"></param>
+    /// <returns></returns>
+    public static IProjection<string>[] CreateSuffixProjections(string[] suffixes, StringComparison comparison)
+    {
+        var count = suffixes.Length;
+        var list = new IProjection<string>[count];
+        for (var i = 0; i < count; i++)
+        {
+            list[i] = Projection.RemoveSuffix(suffixes[i], comparison);
+        }
+        return list;
     }
     /// <inheritdoc />
-    public virtual IEnumerable<IMember> Recognize(IMember member)
+    public virtual IDictionary<string, TMember> Recognize<TMember>(IDictionary<string, TMember> members)
+         where TMember : IMember
     {
-        yield return member;
-        var name = member.Name;
-        foreach (var prefix in Prefixes)
-        {
-            if (_matcher.StartsWith(name, prefix))
-                yield return new RenameMember<IMember>(member, name.Substring(prefix.Length));                
-        }
-        foreach (var suffix in Suffixes)
-        { 
-            if (_matcher.EndsWith(name, suffix))
-                yield return new RenameMember<IMember>(member, name.Substring(0, name.Length - suffix.Length));
-        }
-    }
-    /// <inheritdoc />
-    public virtual IEnumerable<IEmitMemberReader> Recognize(IEnumerable<IEmitMemberReader> readers)
-    {
-        foreach (var member in readers)
-        {
-            yield return member;
-            var name = member.Name;
-            foreach (var prefix in Prefixes)
-            {
-                if (_matcher.StartsWith(name, prefix))
-                    yield return new RenameReader(member, name.Substring(prefix.Length));
-            }
-            foreach (var suffix in Suffixes)
-            {
-                if (_matcher.EndsWith(name, suffix))
-                    yield return new RenameReader(member, name.Substring(0, name.Length - suffix.Length));
-            }
-        }
+        var projections = CheckProjections().ToArray();
+        if(projections.Length == 0)
+            return members;
+        // 交叉投影(保留所有源规则)
+        return projections.Cross(members);
     }
 }

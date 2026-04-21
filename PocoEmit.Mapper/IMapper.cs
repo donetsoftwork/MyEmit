@@ -3,9 +3,6 @@ using Hand.Configuration;
 using Hand.Creational;
 using Hand.Reflection;
 using PocoEmit.Activators;
-using PocoEmit.Builders;
-using PocoEmit.Collections;
-using PocoEmit.Configuration;
 using PocoEmit.Copies;
 using PocoEmit.Maping;
 using System;
@@ -38,7 +35,7 @@ public interface IMapper
     /// <summary>
     /// 识别器
     /// </summary>
-    IRecognizer Recognizer { get; }
+    Recognizer Recognizer { get; }
     #region IEmitCopier
     /// <summary>
     /// 获取Emit类型复制器

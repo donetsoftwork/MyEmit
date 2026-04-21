@@ -31,7 +31,7 @@ public class CloneConverter(Type clonedType)
     /// <inheritdoc />
     public Expression Convert(Expression expression)
         // cloned.Clone() as TCloned;
-        => Expression.Convert(Expression.Call(EmitHelper.CheckType(expression, typeof(ICloneable)), _cloneMethod), _clonedType);
+        => EmitHelper.CheckType(Expression.Call(EmitHelper.CheckType(expression, typeof(ICloneable)), _cloneMethod), _clonedType);
     #region 反射
     /// <summary>
     /// Clone方法

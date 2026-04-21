@@ -1,7 +1,7 @@
 <Project>
 
 	<PropertyGroup>
-		<VersionBase>0.8.7</VersionBase>
+		<VersionBase>0.8.8</VersionBase>
 		<LangVersion>Latest</LangVersion>
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
 		<Authors>jiangxiangji</Authors>
