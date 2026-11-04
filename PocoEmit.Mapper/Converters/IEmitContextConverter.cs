@@ -10,7 +10,7 @@ namespace PocoEmit.Converters;
 /// Emit上下文转化
 /// </summary>
 public interface IEmitContextConverter
-    : ICreator<LambdaExpression>
+    : ICreator<LambdaExpression?>
     , IDelegateCompile
     , ICompileInfo
 {

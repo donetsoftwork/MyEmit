@@ -1,13 +1,11 @@
-using PocoEmit.Configuration;
-using PocoEmit.Members;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Reflection;
-using PocoEmit.Enums;
 using Hand.Cache;
 using Hand.Collections;
 using PocoEmit.Cachers;
+using PocoEmit.Configuration;
+using PocoEmit.Enums;
+using PocoEmit.Members;
+using System.Collections.Concurrent;
+using System.Reflection;
 
 namespace PocoEmit.Collections;
 
@@ -17,8 +15,8 @@ namespace PocoEmit.Collections;
 public partial class MemberContainer
     : ICacher<FieldInfo, FieldAccessor>
     , ICacher<PropertyInfo, PropertyAccessor>
-    , ICacher<MemberInfo, IEmitMemberReader>
-    , ICacher<MemberInfo, IEmitMemberWriter>
+    , ICacher<MemberInfo, IEmitMemberReader?>
+    , ICacher<MemberInfo, IEmitMemberWriter?>
     , ICacher<Type, IEnumBundle>
 {
     /// <summary>
@@ -33,9 +31,9 @@ public partial class MemberContainer
         var memberCapacity = propertyCapacity + fieldCapacity;
         _propertyAccessors = new ConcurrentDictionary<PropertyInfo, PropertyAccessor>(concurrencyLevel, propertyCapacity);
         _fieldAccessors = new ConcurrentDictionary<FieldInfo, FieldAccessor>(concurrencyLevel, fieldCapacity);
-        _memberReaders = new ConcurrentDictionary<MemberInfo, IEmitMemberReader>(concurrencyLevel, memberCapacity);
-        _memberWriters = new ConcurrentDictionary<MemberInfo, IEmitMemberWriter>(concurrencyLevel, memberCapacity);
-        _IEnumBundles = new ConcurrentDictionary<Type, IEnumBundle>(concurrencyLevel, options.EnumBundleCapacity);
+        _memberReaders = new ConcurrentDictionary<MemberInfo, IEmitMemberReader?>(concurrencyLevel, memberCapacity);
+        _memberWriters = new ConcurrentDictionary<MemberInfo, IEmitMemberWriter?>(concurrencyLevel, memberCapacity);
+        _enumBundles = new ConcurrentDictionary<Type, IEnumBundle>(concurrencyLevel, options.EnumBundleCapacity);
         _propertyCacher = new PropertyCacher(this);
         _fieldCacher = new FieldCacher(this);
         _memberReaderCacher = new MemberReaderCacher(this);
@@ -45,9 +43,9 @@ public partial class MemberContainer
     #region 配置
     private readonly ConcurrentDictionary<PropertyInfo, PropertyAccessor> _propertyAccessors;
     private readonly ConcurrentDictionary<FieldInfo, FieldAccessor> _fieldAccessors;    
-    private readonly ConcurrentDictionary<MemberInfo, IEmitMemberReader> _memberReaders;
-    private readonly ConcurrentDictionary<MemberInfo, IEmitMemberWriter> _memberWriters;
-    private readonly ConcurrentDictionary<Type, IEnumBundle> _IEnumBundles;
+    private readonly ConcurrentDictionary<MemberInfo, IEmitMemberReader?> _memberReaders;
+    private readonly ConcurrentDictionary<MemberInfo, IEmitMemberWriter?> _memberWriters;
+    private readonly ConcurrentDictionary<Type, IEnumBundle> _enumBundles;
     private readonly PropertyCacher _propertyCacher;
     private readonly FieldCacher _fieldCacher;
     private readonly MemberReaderCacher _memberReaderCacher;
@@ -71,12 +69,12 @@ public partial class MemberContainer
     /// <summary>
     /// 读取器
     /// </summary>
-    public IEnumerable<IEmitMemberReader> Readers
+    public IEnumerable<IEmitMemberReader?> Readers
         => _memberReaders.Values;
     /// <summary>
     /// 写入器
     /// </summary>
-    public IEnumerable<IEmitMemberWriter> Writers
+    public IEnumerable<IEmitMemberWriter?> Writers
         => _memberWriters.Values;
     /// <inheritdoc />
     public MemberReaderCacher MemberReaderCacher
@@ -90,7 +88,7 @@ public partial class MemberContainer
     bool ICacher<PropertyInfo, PropertyAccessor>.ContainsKey(in PropertyInfo key)
         => _propertyAccessors.ContainsKey(key);
     /// <inheritdoc />
-    bool ICacher<PropertyInfo, PropertyAccessor>.TryGetCache(in PropertyInfo key, out PropertyAccessor cached)
+    bool ICacher<PropertyInfo, PropertyAccessor>.TryGetCache(in PropertyInfo key, out PropertyAccessor? cached)
         => _propertyAccessors.TryGetValue(key, out cached);
     /// <inheritdoc />
     void IStore<PropertyInfo, PropertyAccessor>.Save(in PropertyInfo key, PropertyAccessor value)
@@ -101,7 +99,7 @@ public partial class MemberContainer
     bool ICacher<FieldInfo, FieldAccessor>.ContainsKey(in FieldInfo key)
         => _fieldAccessors.ContainsKey(key);
     /// <inheritdoc />
-    bool ICacher<FieldInfo, FieldAccessor>.TryGetCache(in FieldInfo key, out FieldAccessor cached)
+    bool ICacher<FieldInfo, FieldAccessor>.TryGetCache(in FieldInfo key, out FieldAccessor? cached)
         => _fieldAccessors.TryGetValue(key, out cached);
     /// <inheritdoc />
     void IStore<FieldInfo, FieldAccessor>.Save(in FieldInfo key, FieldAccessor value)
@@ -109,42 +107,42 @@ public partial class MemberContainer
     #endregion
     #region ISettings<MemberInfo, IMemberReader>
     /// <inheritdoc />
-    bool ICacher<MemberInfo, IEmitMemberReader>.ContainsKey(in MemberInfo key)
+    bool ICacher<MemberInfo, IEmitMemberReader?>.ContainsKey(in MemberInfo key)
         => _memberReaders.ContainsKey(key);
     /// <inheritdoc />
-    void IStore<MemberInfo, IEmitMemberReader>.Save(in MemberInfo key, IEmitMemberReader value)
+    void IStore<MemberInfo, IEmitMemberReader?>.Save(in MemberInfo key, IEmitMemberReader? value)
         => _memberReaders[key] = value;
     /// <inheritdoc />
-    bool ICacher<MemberInfo, IEmitMemberReader>.TryGetCache(in MemberInfo key, out IEmitMemberReader cached)
+    bool ICacher<MemberInfo, IEmitMemberReader?>.TryGetCache(in MemberInfo key, out IEmitMemberReader? cached)
         => _memberReaders.TryGetValue(key, out cached);
     #endregion
     #region ISettings<MemberInfo, IMemberWriter>
     /// <inheritdoc />
-    bool ICacher<MemberInfo, IEmitMemberWriter>.ContainsKey(in MemberInfo key)
+    bool ICacher<MemberInfo, IEmitMemberWriter?>.ContainsKey(in MemberInfo key)
         => _memberWriters.ContainsKey(key);
     /// <inheritdoc />
-    void IStore<MemberInfo, IEmitMemberWriter>.Save(in MemberInfo key, IEmitMemberWriter value)
+    void IStore<MemberInfo, IEmitMemberWriter?>.Save(in MemberInfo key, IEmitMemberWriter? value)
         => _memberWriters[key] = value;
     /// <inheritdoc />
-    bool ICacher<MemberInfo, IEmitMemberWriter>.TryGetCache(in MemberInfo key, out IEmitMemberWriter cached)
+    bool ICacher<MemberInfo, IEmitMemberWriter?>.TryGetCache(in MemberInfo key, out IEmitMemberWriter? cached)
         => _memberWriters.TryGetValue(key, out cached);
     #endregion
     #region ISettings<Type, IEnumBundle>
     /// <inheritdoc />
     bool ICacher<Type, IEnumBundle>.ContainsKey(in Type key)
-        => _IEnumBundles.ContainsKey(key);
+        => _enumBundles.ContainsKey(key);
     /// <inheritdoc />
     void IStore<Type, IEnumBundle>.Save(in Type key, IEnumBundle value)
-        => _IEnumBundles[key] = value;
+        => _enumBundles[key] = value;
     /// <inheritdoc />
-    bool ICacher<Type, IEnumBundle>.TryGetCache(in Type key, out IEnumBundle cached)
-        => _IEnumBundles.TryGetValue(key, out cached);
+    bool ICacher<Type, IEnumBundle>.TryGetCache(in Type key, out IEnumBundle? cached)
+        => _enumBundles.TryGetValue(key, out cached);
     #endregion
     #region 配置
     /// <summary>
     /// 配置
     /// </summary>
-    private static Action<MemberContainerOptions> _options = null;
+    private static Action<MemberContainerOptions>? _options = null;
     /// <summary>
     /// 配置(在第一次调用Instance之前配置才能生效)
     /// </summary>

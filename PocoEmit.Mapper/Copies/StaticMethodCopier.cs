@@ -10,11 +10,11 @@ namespace PocoEmit.Copies;
 /// </summary>
 /// <param name="target"></param>
 /// <param name="method"></param>
-public class MethodCopier(Expression target, MethodInfo method)
+public class MethodCopier(Expression? target, MethodInfo method)
     : IEmitCopier
 {
     #region 配置
-    private readonly Expression _target = target;
+    private readonly Expression? _target = target;
     /// <summary>
     /// 方法
     /// </summary>
@@ -22,7 +22,7 @@ public class MethodCopier(Expression target, MethodInfo method)
     /// <summary>
     /// 实例
     /// </summary>
-    public Expression Target
+    public Expression? Target
         => _target;
     /// <summary>
     /// 方法

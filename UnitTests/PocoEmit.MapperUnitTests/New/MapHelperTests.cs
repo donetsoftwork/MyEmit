@@ -112,11 +112,11 @@ public class MapHelperTests : MapHelperBaseTests
             .Source
             .AddProjection(Projection.Replace("Nume", "Name", comparison: StringComparison.Ordinal))
             .AddProjection(Projection.Replace("nume", "name", comparison: StringComparison.Ordinal));
-        var source = new ProductJson { CityNume = "北京", ProductNume = "手机" };
+        var source = new ProductJson { CityNume = "北京", ProductNumeCount = 999 };
         var converter = mapper.GetConverter<ProductJson, Product>();
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.CityNume, result.CityName);
-        Assert.Equal(source.ProductNume, result.ProductName);
+        Assert.Equal(source.ProductNumeCount, result.ProductNameCount);
     }
 }

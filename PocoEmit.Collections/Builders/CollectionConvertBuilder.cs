@@ -35,10 +35,10 @@ public class CollectionConvertBuilder(IMapperOptions options)
         => _dictionaryConverter;
     #endregion
     /// <inheritdoc />
-    protected override IEmitConverter BuildOther(Type sourceType, Type destType)
+    protected override IEmitConverter? BuildOther(Type sourceType, Type destType)
     {
         var sourceIsPrimitive = _options.CheckPrimitive(sourceType);
-        IEmitConverter converter = null;
+        IEmitConverter? converter = null;
         // 基础类型没有成员
         if (!sourceIsPrimitive && TryBuildByMember(sourceType, destType, ref converter))
             return converter;
@@ -79,7 +79,7 @@ public class CollectionConvertBuilder(IMapperOptions options)
     /// <param name="sourceIsPrimitive"></param>
     /// <param name="destInterface"></param>
     /// <returns></returns>
-    private WrapConverter ToInterface(CollectionContainer container, Type sourceType, bool sourceIsPrimitive, Type destInterface)
+    private WrapConverter? ToInterface(CollectionContainer container, Type sourceType, bool sourceIsPrimitive, Type destInterface)
     {
         var genericImplType = ConvertToCollection.CheckGenericImplType(destInterface);
         if (genericImplType is not null)
@@ -89,7 +89,12 @@ public class CollectionConvertBuilder(IMapperOptions options)
                 return null;
             var destElementType = destEnumerableBundle.ElementType;
             var collectionType = genericImplType.MakeGenericType(destElementType);
-            var converter = ToCollection(sourceType, sourceIsPrimitive, collectionType, container.CollectionCacher.Get(collectionType));
+            var destCollectionBundle = container.CollectionCacher.Get(collectionType);
+            if (destCollectionBundle is null)
+                return null;
+            var converter = ToCollection(sourceType, sourceIsPrimitive, collectionType, destCollectionBundle);
+            if (converter is null)
+                return null;
             return new WrapConverter(_options, sourceType, destInterface, converter);
         }
         return null;
@@ -101,7 +106,7 @@ public class CollectionConvertBuilder(IMapperOptions options)
     /// <param name="isPrimitive"></param>
     /// <param name="destType"></param>
     /// <returns></returns>
-    private IEmitComplexConverter ToArray(Type sourceType, bool isPrimitive, Type destType)
+    private IEmitComplexConverter? ToArray(Type sourceType, bool isPrimitive, Type destType)
         => _arrayConverter.ToArray(sourceType, isPrimitive, destType);
     /// <summary>
     /// 转化为集合
@@ -111,7 +116,7 @@ public class CollectionConvertBuilder(IMapperOptions options)
     /// <param name="destType"></param>
     /// <param name="destBundle"></param>
     /// <returns></returns>
-    private IEmitComplexConverter ToCollection(Type sourceType, bool sourceIsPrimitive, Type destType, CollectionBundle destBundle)
+    private IEmitComplexConverter? ToCollection(Type sourceType, bool sourceIsPrimitive, Type destType, CollectionBundle destBundle)
     {
         if(sourceIsPrimitive)
             return _collectionConverter.ElementToCollection(sourceType, destType, destBundle);
@@ -125,7 +130,7 @@ public class CollectionConvertBuilder(IMapperOptions options)
     /// <param name="destType"></param>
     /// <param name="destBundle"></param>
     /// <returns></returns>
-    private IEmitComplexConverter ToDictionary(Type sourceType, bool isInterface, Type destType, DictionaryBundle destBundle)
+    private IEmitComplexConverter? ToDictionary(Type sourceType, bool isInterface, Type destType, DictionaryBundle destBundle)
     {
         return _dictionaryConverter.ToDictionary(sourceType, isInterface, destType, destBundle);
     }

@@ -1,6 +1,4 @@
-using Hand.Creational;
 using PocoEmit.Builders;
-using System;
 using System.Linq.Expressions;
 
 namespace PocoEmit.ServiceProvider.Builders;
@@ -11,10 +9,10 @@ namespace PocoEmit.ServiceProvider.Builders;
 /// <param name="provider"></param>
 /// <param name="serviceType"></param>
 public class ServiceBuilder(IServiceProviderBuilder provider, Type serviceType)
-    : ICreator<Expression>
+    : IExpressionCreator
 {
     #region 配置
-    private readonly IServiceProviderBuilder _provider = provider;    
+    private readonly IServiceProviderBuilder _provider = provider;
     private readonly Type _serviceType = serviceType;
     /// <summary>
     /// 定位构造器
@@ -25,6 +23,9 @@ public class ServiceBuilder(IServiceProviderBuilder provider, Type serviceType)
     /// 服务类型
     /// </summary>
     public Type ServiceType
+        => _serviceType;
+    /// <inheritdoc />
+    Type IExpressionCreator.ValueType 
         => _serviceType;
     #endregion
     /// <inheritdoc />

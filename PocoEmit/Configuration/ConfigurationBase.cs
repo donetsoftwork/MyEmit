@@ -5,9 +5,7 @@ using PocoEmit.Collections;
 using PocoEmit.Converters;
 using PocoEmit.Reflection;
 using PocoEmit.Visitors;
-using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -27,7 +25,7 @@ public abstract partial class ConfigurationBase
     {
         // 初始化配置
         var concurrencyLevel = options.ConcurrencyLevel;
-        _converters = new ConcurrentDictionary<PairTypeKey, IEmitConverter>(concurrencyLevel, options.ConverterCapacity);
+        _converters = new ConcurrentDictionary<PairTypeKey, IEmitConverter?>(concurrencyLevel, options.ConverterCapacity);
         _convertConfiguration = new ConcurrentDictionary<PairTypeKey, IEmitConverter>(concurrencyLevel, options.ConverterConfigurationCapacity);
         _memberBundles = new ConcurrentDictionary<Type, MemberBundle>(concurrencyLevel, options.MemberBundleCapacity);
         _reflectionMember = DefaultReflectionMember.Default;
@@ -56,14 +54,14 @@ public abstract partial class ConfigurationBase
     /// <summary>
     /// 读成员缓存
     /// </summary>
-    private ReadFuncCacher _readerFuncCacher = null;
+    private ReadFuncCacher? _readerFuncCacher = null;
     /// <summary>
     /// 写成员缓存
     /// </summary>
-    private WriteActionCacher _writerActionCacher = null;
-    private bool _lambdaInvoke = true;
+    private WriteActionCacher? _writerActionCacher = null;
+    private readonly bool _lambdaInvoke = true;
     /// <inheritdoc />
-    public IEnumerable<IEmitConverter> Converters
+    public IEnumerable<IEmitConverter?> Converters
         => _converters.Values;
     /// <summary>
     /// 反射获取成员
@@ -92,13 +90,13 @@ public abstract partial class ConfigurationBase
     #endregion
     #region 功能
     /// <inheritdoc />
-    public Func<object, object> GetReadFunc(MemberInfo member)
+    public Func<object, object>? GetReadFunc(MemberInfo member)
         => (_readerFuncCacher ??= new ReadFuncCacher(this)).Get(member);
     /// <inheritdoc />
-    public Action<object, object> GetWriteAction(MemberInfo member)
+    public Action<object, object>? GetWriteAction(MemberInfo member)
         => (_writerActionCacher ??= new WriteActionCacher(this)).Get(member);
     /// <inheritdoc />
-    public IEmitConverter GetEmitConverter(in PairTypeKey key)
+    public IEmitConverter? GetEmitConverter(in PairTypeKey key)
         => _converterFactory.Get(key);
     /// <summary>
     /// 调用
@@ -108,14 +106,14 @@ public abstract partial class ConfigurationBase
     /// <returns></returns>
     public Expression Call(LambdaExpression lambda, params Expression[] arguments)
     {
-        if (_lambdaInvoke) 
+        if (_lambdaInvoke)
             return Expression.Invoke(lambda, arguments);
         var body = lambda.Body;
         // 通过参数替换调用
         var replaceVisitor = ReplaceVisitor.Create(true, lambda.Parameters, arguments);
         if (replaceVisitor is null)
             return body;
-        return replaceVisitor.Visit(body);
+        return replaceVisitor.Visit(body) ?? body;
     }
     #endregion
 }

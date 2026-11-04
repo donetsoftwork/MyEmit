@@ -1,8 +1,5 @@
 using Hand.Reflection;
-using PocoEmit.Configuration;
 using PocoEmit.Converters;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace PocoEmit.Complexes;
 
@@ -143,7 +140,7 @@ public class ComplexBundle(BuildContext context, in PairTypeKey key, IEmitConver
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    public IEmitConverter GetConverter(in PairTypeKey key)
+    public IEmitConverter? GetConverter(in PairTypeKey key)
         => _context.GetConverter(key);
     /// <summary>
     /// 包含
@@ -338,14 +335,14 @@ public class ComplexBundle(BuildContext context, in PairTypeKey key, IEmitConver
     }
     #endregion
     /// <inheritdoc />
-    public ComplexBundle Accept(in PairTypeKey item, IEmitConverter converter, bool isCollection)
+    public ComplexBundle? Accept(in PairTypeKey item, IEmitConverter converter, bool isCollection)
     {
         //var bundle = _context.GetBundleOrCreate(item, converter, _depth + 2, isCollection);
         var bundle = _context.GetBundle(item);
         if (bundle is null)
         {
             bundle = _context.CreateBundle(item, converter, _depth, isCollection);
-            if (Include(bundle))
+            if (bundle is not null && Include(bundle))
                 return bundle;
         }
         else

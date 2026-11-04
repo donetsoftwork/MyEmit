@@ -20,6 +20,6 @@ public class ComplexReplaceVisitor(CheckVisitor inner, ParameterExpression old, 
         => _inner;
     #endregion
     /// <inheritdoc />
-    public override Expression Visit(Expression node)
+    public override Expression? Visit(Expression? node)
         => _inner.Visit(base.Visit(node));
 }

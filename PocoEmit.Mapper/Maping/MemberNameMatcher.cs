@@ -1,6 +1,4 @@
 using PocoEmit.Members;
-using System;
-using System.Collections.Generic;
 
 namespace PocoEmit.Maping;
 
@@ -8,16 +6,16 @@ namespace PocoEmit.Maping;
 /// 成员名匹配
 /// </summary>
 /// <param name="recognizer"></param>
-public class MemberNameMatcher(Recognizer recognizer)
+public class MemberNameMatcher(MapRecognizer recognizer)
     : IMemberMatch
 {
     #region 配置
     private readonly StringComparison _comparison = recognizer.Comparison;
-    private readonly Recognizer _recognizer = recognizer;
+    private readonly MapRecognizer _recognizer = recognizer;
     /// <summary>
     /// 识别器
     /// </summary>
-    public Recognizer Recognizer 
+    public MapRecognizer Recognizer 
         => _recognizer;
     /// <summary>
     /// 匹配器
@@ -31,7 +29,6 @@ public class MemberNameMatcher(Recognizer recognizer)
     /// <param name="members"></param>
     /// <returns></returns>
     public virtual IDictionary<string, TMember> RecognizeDest<TMember>(IDictionary<string, TMember> members)
-         where TMember : IMember
         => _recognizer.Recognize(members);
     /// <summary>
     /// 识别数据源
@@ -49,7 +46,7 @@ public class MemberNameMatcher(Recognizer recognizer)
     /// <param name="member"></param>
     /// <returns></returns>
     public virtual IEnumerable<IEmitMemberReader> SelectReader<TMember>(IDictionary<string, IEmitMemberReader> readers, IDictionary<string, TMember> members, TMember member)
-         where TMember : IMember
+        where TMember : notnull
     {
         foreach (var name in SelectNames(members, member))
         {
@@ -65,7 +62,7 @@ public class MemberNameMatcher(Recognizer recognizer)
     /// <param name="member"></param>
     /// <returns></returns>
     protected virtual IEnumerable<string> SelectNames<TMember>(IDictionary<string, TMember> members, TMember member)
-        where TMember : IMember
+        where TMember : notnull
     {
         foreach (var item in members)
         {

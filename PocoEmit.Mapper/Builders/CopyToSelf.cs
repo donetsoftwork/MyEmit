@@ -1,6 +1,7 @@
 using Hand.Reflection;
 using PocoEmit.Collections;
 using PocoEmit.Configuration;
+using PocoEmit.Converters;
 using PocoEmit.Copies;
 using PocoEmit.Members;
 using System.Collections.Generic;
@@ -23,9 +24,7 @@ public class CopyToSelf(IMapperOptions options)
             var reader = readerCacher.Get(writer.Info);
             if (reader is null)
                 continue;
-            var converter = _options.GetEmitConverter(reader.ValueType, writer.ValueType);
-            if (converter is null)
-                continue;
+            var converter = new PassConverter(reader.ValueType);
             converters.Add(new MemberConverter(_options, reader, writer, converter));
         }
     }

@@ -1,9 +1,7 @@
 using PocoEmit.Collections.Bundles;
 using PocoEmit.Complexes;
 using PocoEmit.Configuration;
-using PocoEmit.Copies;
 using PocoEmit.Dictionaries;
-using System;
 
 namespace PocoEmit.Converters;
 
@@ -29,10 +27,12 @@ public class ConvertToDictionary(IMapperOptions options)
     /// <param name="destType"></param>
     /// <param name="destBundle"></param>
     /// <returns></returns>
-    public IEmitComplexConverter ToDictionary(Type sourceType, bool isInterface, Type destType, DictionaryBundle destBundle)
+    public IEmitComplexConverter? ToDictionary(Type sourceType, bool isInterface, Type destType, DictionaryBundle destBundle)
     {
-        IEmitCopier copier = _options.GetCollectionCopier()
-            .DictionaryCopier
+        var builder = _options.GetCollectionCopier();
+        if (builder is null)
+            return null;
+        var copier = builder.DictionaryCopier
             .Create(sourceType, destType, destBundle);
         if (copier is null)
             return null;

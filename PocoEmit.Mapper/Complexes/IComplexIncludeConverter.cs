@@ -7,7 +7,7 @@ namespace PocoEmit.Complexes;
 /// 可能包含复杂类型转化
 /// </summary>
 public interface IComplexIncludeConverter
-     : IComplexPreview     
+     : IComplexPreview
 {
     /// <summary>
     /// 转化核心方法
@@ -16,5 +16,5 @@ public interface IComplexIncludeConverter
     /// <param name="builder"></param>
     /// <param name="source"></param>
     /// <param name="convertContex"></param>
-    Expression BuildFunc(IBuildContext context, IEmitBuilder builder, Expression source, ParameterExpression convertContex);
+    Expression BuildFunc(IBuildContext context, IEmitBuilder builder, Expression source, ParameterExpression? convertContex);
 }

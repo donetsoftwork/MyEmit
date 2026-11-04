@@ -10,12 +10,12 @@ namespace PocoEmit.Cachers;
 /// </summary>
 /// <param name="container"></param>
 public class MemberWriterCacher(MemberContainer container)
-    : CacheFactoryBase<MemberInfo, IEmitMemberWriter>(container)
+    : CacheFactoryBase<MemberInfo, IEmitMemberWriter?>(container)
 {
     private readonly MemberContainer _container = container;
     #region CacheBase<MemberInfo, IMemberWriter>
     /// <inheritdoc />
-    protected override IEmitMemberWriter CreateNew(in MemberInfo key)
+    protected override IEmitMemberWriter? CreateNew(in MemberInfo key)
     {
         if (key is FieldInfo field)
             return _container.Fields.Get(field);

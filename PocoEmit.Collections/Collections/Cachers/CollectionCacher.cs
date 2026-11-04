@@ -5,6 +5,7 @@ using System;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 
@@ -15,7 +16,7 @@ namespace PocoEmit.Collections.Cachers;
 /// </summary>
 /// <param name="container"></param>
 internal class CollectionCacher(CollectionContainer container)
-    : CacheFactoryBase<Type, CollectionBundle>(container)
+    : CacheFactoryBase<Type, CollectionBundle?>(container)
 {
     #region 配置
     private readonly CollectionContainer _container = container;
@@ -26,7 +27,7 @@ internal class CollectionCacher(CollectionContainer container)
         => _container;
     #endregion
     /// <inheritdoc />
-    protected override CollectionBundle CreateNew(in Type key)
+    protected override CollectionBundle? CreateNew(in Type key)
     {
         if (IsCollection(key))
             return CreateByType(_container, key);
@@ -45,7 +46,7 @@ internal class CollectionCacher(CollectionContainer container)
     /// <param name="collectionType"></param>
     /// <param name="bundle"></param>
     /// <returns></returns>
-    public bool Validate(Type collectionType, out CollectionBundle bundle)
+    public bool Validate(Type collectionType,[NotNullWhen(true)] out CollectionBundle? bundle)
     {
         if (IsCollection(collectionType))
             return (bundle = Get(collectionType)) is not null;
@@ -57,7 +58,7 @@ internal class CollectionCacher(CollectionContainer container)
     /// <param name="container"></param>
     /// <param name="collectionType"></param>
     /// <returns></returns>
-    public static CollectionBundle CreateByType(CollectionContainer container, Type collectionType)
+    public static CollectionBundle? CreateByType(CollectionContainer container, Type collectionType)
     {
         var enumerableInterface = ReflectionType.GetGenericCloseInterfaces(collectionType, typeof(IEnumerable<>))
             .FirstOrDefault();
@@ -66,17 +67,28 @@ internal class CollectionCacher(CollectionContainer container)
         var arguments = ReflectionType.GetGenericArguments(enumerableInterface);
         var elementType = arguments[0];
         var isInterface = collectionType.IsInterface;
-        ConstructorInfo capacityConstructor = null;
+        ConstructorInfo? capacityConstructor = null;
         if (!isInterface)
         {
             capacityConstructor = CollectionContainer.GetCapacityConstructor(collectionType);
         }
-        MethodInfo addMethod = GetAddMethod(collectionType, elementType, isInterface);
+        MethodInfo? addMethod = GetAddMethod(collectionType, elementType, isInterface);
         var count = CollectionContainer.GetCountProperty(collectionType);
-        if(count is null && ReflectionType.HasGenericType(collectionType, typeof(ICollection<>)))
+        if(count is null)
         {
-            var collection = container.CollectionCacher.Get(typeof(ICollection<>).MakeGenericType(elementType));
-            count = collection.Count;
+            if(ReflectionType.HasGenericType(collectionType, typeof(ICollection<>)))
+            {
+                var collection = container.CollectionCacher.Get(typeof(ICollection<>).MakeGenericType(elementType))!;
+                count = collection.Count;
+            }
+            else if (ReflectionType.IsInterface(collectionType, typeof(ICollection)))
+            {
+                count = CollectionContainer.GetCountProperty(typeof(ICollection))!;
+            }
+            else
+            {
+                return null;
+            }
         }
         return new(isInterface, elementType, capacityConstructor, addMethod, count);
     }
@@ -100,7 +112,7 @@ internal class CollectionCacher(CollectionContainer container)
     /// <param name="elementType"></param>
     /// <param name="isInterface"></param>
     /// <returns></returns>
-    public static MethodInfo GetAddMethod(Type collectionType, Type elementType, bool isInterface)
+    public static MethodInfo? GetAddMethod(Type collectionType, Type elementType, bool isInterface)
     {
         if (isInterface)
         {

@@ -11,13 +11,13 @@ namespace PocoEmit.Complexes;
 /// <param name="context"></param>
 /// <param name="bundle"></param>
 /// <param name="convertContextParameter"></param>
-public class CurrentContext(BuildContext context, ComplexBundle bundle, ParameterExpression convertContextParameter)
+public class CurrentContext(BuildContext context, ComplexBundle bundle, ParameterExpression? convertContextParameter)
     : IBuildContext
 {
     #region 配置
     private readonly BuildContext _context = context;
     private readonly bool _hasCache = convertContextParameter != null && bundle.HasCache;
-    private readonly ParameterExpression _convertContextParameter = convertContextParameter;
+    private readonly ParameterExpression? _convertContextParameter = convertContextParameter;
     /// <summary>
     /// 构建器上下文
     /// </summary>
@@ -27,7 +27,7 @@ public class CurrentContext(BuildContext context, ComplexBundle bundle, Paramete
     /// <summary>
     /// 执行上下文
     /// </summary>
-    public ParameterExpression ConvertContextParameter
+    public ParameterExpression? ConvertContextParameter
         => _convertContextParameter;
     /// <inheritdoc />
     public bool HasCache 
@@ -41,16 +41,16 @@ public class CurrentContext(BuildContext context, ComplexBundle bundle, Paramete
     Expression IBuildContext.InitContext(ParameterExpression context)
         =>_context.InitContext(context);
     /// <inheritdoc />
-    ComplexBundle IBuildContext.GetBundle(in PairTypeKey key)
+    ComplexBundle? IBuildContext.GetBundle(in PairTypeKey key)
         => _context.GetBundle(key);
     /// <inheritdoc />
     public Expression Call(bool isCircle, LambdaExpression lambda, params Expression[] arguments)
         => _context.Call(isCircle, lambda, arguments);
     /// <inheritdoc />
-    ICompiledConverter IBuildContext.GetAchieve(in PairTypeKey key)
+    ICompiledConverter? IBuildContext.GetAchieve(in PairTypeKey key)
         => _context.GetAchieve(key);
     /// <inheritdoc />
-    IEmitContextConverter IBuildContext.GetContexAchieve(in PairTypeKey key)
+    IEmitContextConverter? IBuildContext.GetContexAchieve(in PairTypeKey key)
         =>_context.GetContexAchieve(key);
     #endregion
 }

@@ -4,11 +4,12 @@ using Hand.Creational;
 using Hand.Reflection;
 using PocoEmit.Activators;
 using PocoEmit.Builders;
+using PocoEmit.Cachers;
 using PocoEmit.Converters;
 using PocoEmit.Copies;
 using PocoEmit.Maping;
+using PocoEmit.Members;
 using PocoEmit.Reflection;
-using System;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -20,15 +21,20 @@ namespace PocoEmit.Configuration;
 public interface IMapperOptions
     : IPocoOptions
     , IMapper
-    , ICacher<PairTypeKey, IEmitCopier>
+    , ICacher<Type, ActivatorBundle?>
+    , ICacher<PairTypeKey, IEmitCopier?>
     , ICacher<Type, bool>
-    , IReflectionConstructor
-    , ICacher<PairTypeKey, IEmitContextConverter>
-    , IConfiguration<Type, ICreator<Expression>>
-    , IConfiguration<MemberInfo, ICreator<Expression>>
+    , IReflectionMethod
+    , ICacher<PairTypeKey, IEmitContextConverter?>
+    , IConfiguration<Type, IExpressionCreator>
+    , IConfiguration<MemberInfo, IExpressionCreator>
 {
     /// <summary>
-    /// 复制器构造器
+    /// 激活信息缓存器
+    /// </summary>
+    ActivatorBundleCacher ActivatorBundleCacher { get; }
+    /// <summary>
+    /// 复制构造器
     /// </summary>
     CopierBuilder CopierBuilder { get; }
     /// <summary>
@@ -44,13 +50,13 @@ public interface IMapperOptions
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    IEmitActivator GetEmitActivator(in PairTypeKey key);
+    IEmitActivator? GetEmitActivator(in PairTypeKey key);
     /// <summary>
     /// 获取转化后成员检查配置
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    Delegate GetCheckMembers(in PairTypeKey key);
+    Delegate? GetCheckMembers(in PairTypeKey key);
     /// <summary>
     /// 是否基础类型
     /// </summary>

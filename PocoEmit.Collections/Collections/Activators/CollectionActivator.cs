@@ -2,7 +2,6 @@ using PocoEmit.Activators;
 using PocoEmit.Builders;
 using PocoEmit.Collections.Counters;
 using PocoEmit.Complexes;
-using System;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -15,22 +14,22 @@ namespace PocoEmit.Collections.Activators;
 /// <param name="elementType"></param>
 /// <param name="capacityConstructor"></param>
 /// <param name="sourceCount"></param>
-public class CollectionActivator(Type collectionType, Type elementType, ConstructorInfo capacityConstructor, IEmitCounter sourceCount)
+public class CollectionActivator(Type collectionType, Type elementType, ConstructorInfo? capacityConstructor, IEmitCounter? sourceCount)
     : EmitCollectionBase(collectionType, elementType)
     , IEmitActivator
 {
     #region 配置
-    private readonly ConstructorInfo _capacityConstructor = capacityConstructor;
-    private readonly IEmitCounter _sourceCount = sourceCount;
+    private readonly ConstructorInfo? _capacityConstructor = capacityConstructor;
+    private readonly IEmitCounter? _sourceCount = sourceCount;
     /// <summary>
     /// 容量构造函数
     /// </summary>
-    public ConstructorInfo CapacityConstructo
+    public ConstructorInfo? CapacityConstructo
         => _capacityConstructor;
     /// <summary>
     /// 获取源数据量
     /// </summary>
-    public IEmitCounter SourceCount
+    public IEmitCounter? SourceCount
         => _sourceCount;
     /// <inheritdoc />
     Type IEmitActivator.ReturnType

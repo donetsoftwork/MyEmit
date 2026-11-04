@@ -23,7 +23,7 @@ public static partial class PocoDictionariesServices
     /// <param name="names">成员名</param>
     /// <param name="ignoreDefault">是否忽略默认值</param>
     /// <returns></returns>
-    public static Func<TInstance, TDictionary> CreateDictionaryConvertFunc<TInstance, TTarget, TDictionary>(this IMapper mapper, IEnumerable<string> names = null, bool ignoreDefault = true)
+    public static Func<TInstance, TDictionary>? CreateDictionaryConvertFunc<TInstance, TTarget, TDictionary>(this IMapper mapper, IEnumerable<string>? names = null, bool ignoreDefault = true)
         where TDictionary : class
     {
         return CreateDictionaryConverter((IMapperOptions)mapper, typeof(TInstance), typeof(TTarget), typeof(TDictionary), names, ignoreDefault)
@@ -38,7 +38,7 @@ public static partial class PocoDictionariesServices
     /// <param name="names">成员名</param>
     /// <param name="ignoreDefault">是否忽略默认值</param>
     /// <returns></returns>
-    public static Func<TInstance, TDictionary> CreateDictionaryConvertFunc<TInstance, TDictionary>(this IMapper mapper, IEnumerable<string> names = null, bool ignoreDefault = true)
+    public static Func<TInstance, TDictionary>? CreateDictionaryConvertFunc<TInstance, TDictionary>(this IMapper mapper, IEnumerable<string>? names = null, bool ignoreDefault = true)
         where TDictionary : class
     {
         return CreateDictionaryConverter((IMapperOptions)mapper, typeof(TInstance), null, typeof(TDictionary), names, ignoreDefault)
@@ -56,7 +56,7 @@ public static partial class PocoDictionariesServices
     /// <param name="names">成员名</param>
     /// <param name="ignoreDefault">是否忽略默认值</param>
     /// <returns></returns>
-    public static Expression<Func<TInstance, TDictionary>> BuildDictionaryConverter<TInstance, TTarget, TDictionary>(this IMapper mapper, IEnumerable<string> names = null, bool ignoreDefault = true)
+    public static Expression<Func<TInstance, TDictionary>>? BuildDictionaryConverter<TInstance, TTarget, TDictionary>(this IMapper mapper, IEnumerable<string>? names = null, bool ignoreDefault = true)
         where TDictionary : class
     {
         return CreateDictionaryConverter((IMapperOptions)mapper, typeof(TInstance), typeof(TTarget), typeof(TDictionary), names, ignoreDefault)
@@ -71,7 +71,7 @@ public static partial class PocoDictionariesServices
     /// <param name="names">成员名</param>
     /// <param name="ignoreDefault">是否忽略默认值</param>
     /// <returns></returns>
-    public static Expression<Func<TInstance, TDictionary>> BuildDictionaryConverter<TInstance, TDictionary>(this IMapper mapper, IEnumerable<string> names = null, bool ignoreDefault = true)
+    public static Expression<Func<TInstance, TDictionary>>? BuildDictionaryConverter<TInstance, TDictionary>(this IMapper mapper, IEnumerable<string>? names = null, bool ignoreDefault = true)
         where TDictionary : class
     {
         return CreateDictionaryConverter((IMapperOptions)mapper, typeof(TInstance), null, typeof(TDictionary), names, ignoreDefault)
@@ -89,7 +89,7 @@ public static partial class PocoDictionariesServices
     /// <param name="names">成员名</param>
     /// <param name="ignoreDefault">是否忽略默认值</param>
     /// <returns></returns>
-    internal static IEmitComplexConverter CreateDictionaryConverter(this IMapperOptions options, Type instanceType, Type targetType, Type dictionaryType, IEnumerable<string> names, bool ignoreDefault)
+    internal static IEmitComplexConverter? CreateDictionaryConverter(this IMapperOptions options, Type instanceType, Type? targetType, Type dictionaryType, IEnumerable<string>? names, bool ignoreDefault)
     {
         if (options.CheckPrimitive(instanceType) || options.CheckPrimitive(dictionaryType))
             return null;
@@ -111,7 +111,7 @@ public static partial class PocoDictionariesServices
     /// <param name="names">成员名</param>
     /// <param name="ignoreDefault">是否忽略默认值</param>
     /// <returns></returns>
-    internal static IEmitComplexConverter CreateDictionaryConverter(this IMapperOptions options, Type instanceType, Type targetType, Type dictionaryType, Type keyType, Type elementType, PropertyInfo itemProperty, IEnumerable<string> names, bool ignoreDefault)
+    internal static IEmitComplexConverter? CreateDictionaryConverter(this IMapperOptions options, Type instanceType, Type? targetType, Type dictionaryType, Type keyType, Type elementType, PropertyInfo itemProperty, IEnumerable<string>? names, bool ignoreDefault)
     {
         var copier = options.CreateDictionaryCopier(instanceType, targetType ?? elementType, dictionaryType, keyType, elementType, itemProperty, names, ignoreDefault);
         if (copier is null)

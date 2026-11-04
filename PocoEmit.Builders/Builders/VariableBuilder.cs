@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq.Expressions;
 
 namespace PocoEmit.Builders;
@@ -11,6 +10,7 @@ namespace PocoEmit.Builders;
 public class VariableBuilder(ParameterExpression current, List<Expression> expressions)
     : EmitBuilder([current], expressions)
     , IVariableBuilder
+    //, IExpressionCreator
 {
     /// <summary>
     /// 变量构造器
@@ -22,10 +22,16 @@ public class VariableBuilder(ParameterExpression current, List<Expression> expre
     {
     }
     #region 配置
+    //private readonly Type _valueType = current.Type;
     /// <summary>
     /// 当前变量
     /// </summary>
     protected ParameterExpression _current = current;
+    ///// <summary>
+    ///// 值类型
+    ///// </summary>
+    //public Type ValueType
+    //    => _valueType;
     /// <summary>
     /// 当前变量
     /// </summary>
@@ -57,7 +63,7 @@ public class VariableBuilder(ParameterExpression current, List<Expression> expre
     /// <param name="initial"></param>
     /// <param name="name"></param>
     /// <returns></returns>
-    public static VariableBuilder New(Expression initial, string name = null)
+    public static VariableBuilder New(Expression initial, string? name = null)
     {
         var variable = Expression.Variable(initial.Type, name);
         return new VariableBuilder(variable, initial);
@@ -69,7 +75,7 @@ public class VariableBuilder(ParameterExpression current, List<Expression> expre
     /// <param name="initial"></param>
     /// <param name="name"></param>
     /// <returns></returns>
-    public static VariableBuilder New<T>(T initial, string name = null)
+    public static VariableBuilder New<T>(T initial, string? name = null)
     {
         var variable = Expression.Variable(typeof(T), name);
         return new VariableBuilder(variable, Expression.Constant(initial, typeof(T)));

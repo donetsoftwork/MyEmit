@@ -1,7 +1,5 @@
 using PocoEmit.Configuration;
 using PocoEmit.Dictionaries.Members;
-using System;
-using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -23,11 +21,11 @@ public static partial class PocoDictionariesServices
     /// <param name="names">成员名</param>
     /// <param name="ignoreDefault">是否忽略默认值</param>
     /// <returns></returns>
-    public static Action<TInstance, TDictionary> CreatetDictionaryCopyAction<TInstance, TTarget, TDictionary>(this IMapper mapper, IEnumerable<string> names = null, bool ignoreDefault = true)
+    public static Action<TInstance, TDictionary>? CreatetDictionaryCopyAction<TInstance, TTarget, TDictionary>(this IMapper mapper, IEnumerable<string>? names = null, bool ignoreDefault = true)
         where TDictionary : class
     {
         return ((IMapperOptions)mapper).CreateDictionaryCopier(typeof(TInstance), typeof(TTarget), typeof(TDictionary), names, ignoreDefault)
-            .CompileAction<TInstance, TDictionary>(mapper);
+            ?.CompileAction<TInstance, TDictionary>(mapper);
     }
     /// <summary>
     /// 构建复制到字典委托
@@ -38,11 +36,11 @@ public static partial class PocoDictionariesServices
     /// <param name="names">成员名</param>
     /// <param name="ignoreDefault">是否忽略默认值</param>
     /// <returns></returns>
-    public static Action<TInstance, TDictionary> CreatetDictionaryCopyAction<TInstance, TDictionary>(this IMapper mapper, IEnumerable<string> names = null, bool ignoreDefault = true)
+    public static Action<TInstance, TDictionary>? CreatetDictionaryCopyAction<TInstance, TDictionary>(this IMapper mapper, IEnumerable<string>? names = null, bool ignoreDefault = true)
         where TDictionary : class
     {
         return ((IMapperOptions)mapper).CreateDictionaryCopier(typeof(TInstance), null, typeof(TDictionary), names, ignoreDefault)
-            .CompileAction<TInstance, TDictionary>(mapper);
+            ?.CompileAction<TInstance, TDictionary>(mapper);
     }
     #endregion
     #region BuildDictionaryCopier
@@ -56,7 +54,7 @@ public static partial class PocoDictionariesServices
     /// <param name="names">成员名</param>
     /// <param name="ignoreDefault">是否忽略默认值</param>
     /// <returns></returns>
-    public static Expression<Action<TInstance, TDictionary>> BuildDictionaryCopier<TInstance, TTarget, TDictionary>(this IMapper mapper, IEnumerable<string> names = null, bool ignoreDefault = true)
+    public static Expression<Action<TInstance, TDictionary>>? BuildDictionaryCopier<TInstance, TTarget, TDictionary>(this IMapper mapper, IEnumerable<string>? names = null, bool ignoreDefault = true)
         where TDictionary : class
     {
         return ((IMapperOptions)mapper).CreateDictionaryCopier(typeof(TInstance), typeof(TTarget), typeof(TDictionary), names, ignoreDefault)
@@ -71,7 +69,7 @@ public static partial class PocoDictionariesServices
     /// <param name="names">成员名</param>
     /// <param name="ignoreDefault">是否忽略默认值</param>
     /// <returns></returns>
-    public static Expression<Action<TInstance, TDictionary>> BuildDictionaryCopier<TInstance, TDictionary>(this IMapper mapper, IEnumerable<string> names = null, bool ignoreDefault = true)
+    public static Expression<Action<TInstance, TDictionary>>? BuildDictionaryCopier<TInstance, TDictionary>(this IMapper mapper, IEnumerable<string>? names = null, bool ignoreDefault = true)
         where TDictionary : class
     {
         return ((IMapperOptions)mapper).CreateDictionaryCopier(typeof(TInstance), null, typeof(TDictionary), names, ignoreDefault)
@@ -89,7 +87,7 @@ public static partial class PocoDictionariesServices
     /// <param name="names"></param>
     /// <param name="ignoreDefault">是否忽略默认值</param>
     /// <returns></returns>
-    internal static DictionaryCopier CreateDictionaryCopier(this IMapperOptions options, Type instanceType, Type targetType, Type dictionaryType, IEnumerable<string> names, bool ignoreDefault)
+    internal static DictionaryCopier? CreateDictionaryCopier(this IMapperOptions options, Type instanceType, Type? targetType, Type dictionaryType, IEnumerable<string>? names, bool ignoreDefault)
     {
         if (options.CheckPrimitive(instanceType) || options.CheckPrimitive(dictionaryType))
             return null;
@@ -111,7 +109,7 @@ public static partial class PocoDictionariesServices
     /// <param name="names">成员名</param>
     /// <param name="ignoreDefault">是否忽略默认值</param>
     /// <returns></returns>
-    internal static DictionaryCopier CreateDictionaryCopier(this IMapperOptions options, Type instanceType, Type targetType, Type dictionaryType, Type keyType, Type elementType, PropertyInfo itemProperty, IEnumerable<string> names, bool ignoreDefault)
+    internal static DictionaryCopier? CreateDictionaryCopier(this IMapperOptions options, Type instanceType, Type? targetType, Type dictionaryType, Type keyType, Type elementType, PropertyInfo itemProperty, IEnumerable<string>? names, bool ignoreDefault)
     {
         var keyConverter = options.GetEmitConverter(typeof(string), keyType);
         if (keyConverter is null)
@@ -121,6 +119,8 @@ public static partial class PocoDictionariesServices
         if (MemberIndexVisitor.ValidateDictionary(options, bundle, targetType))
         {
             var elementConverter = options.GetEmitConverter(targetType, elementType);
+            if (elementConverter is null)
+                return null;
             MemberIndexVisitor visitor = new(options, bundle, targetType, names);
             return new(dictionaryType, keyType, elementType, itemProperty, visitor, keyConverter, elementConverter, ignoreDefault);
         }

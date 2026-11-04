@@ -10,7 +10,7 @@ namespace PocoEmit.Converters;
 /// 转化器工厂
 /// </summary>
 public sealed class ConverterFactory(IPocoOptions options)
-    : CacheFactoryBase<PairTypeKey, IEmitConverter>(options)
+    : CacheFactoryBase<PairTypeKey, IEmitConverter?>(options)
 {
     #region 配置
     private readonly IPocoOptions _options = options;
@@ -23,7 +23,7 @@ public sealed class ConverterFactory(IPocoOptions options)
     #endregion
     #region CacheBase
     /// <inheritdoc />
-    protected override IEmitConverter CreateNew(in PairTypeKey key)
+    protected override IEmitConverter? CreateNew(in PairTypeKey key)
         => _options.ConvertBuilder.Build(key.LeftType, key.RightType);
     #endregion
 

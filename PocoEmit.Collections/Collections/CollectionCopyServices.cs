@@ -30,7 +30,7 @@ public static partial class PocoCollectionServices
         {
             var name = kv.Key;
             var member = kv.Value;
-            var func = mapper.GetReadFunc(kv.Value);
+            var func = mapper.GetReadFunc<TInstance, object>(kv.Value);
             if (func == null)
                 continue;
             list.Add(func(instance));
@@ -44,17 +44,17 @@ public static partial class PocoCollectionServices
     /// <typeparam name="TInstance"></typeparam>
     /// <param name="mapper"></param>
     /// <returns></returns>
-    public static Action<TInstance, ICollection<object>> GetCollectionCopyAction<TInstance>(this IMapper mapper)
+    public static Action<TInstance, ICollection<object>>? GetCollectionCopyAction<TInstance>(this IMapper mapper)
     {
         var instanceType = typeof(TInstance);
         var bundle = mapper.MemberCacher.Get(instanceType);
         var members = bundle.ReadMembers;
-        Action<TInstance, ICollection<object>> actions = null;
+        Action<TInstance, ICollection<object>>? actions = null;
         foreach (var kv in members)
         {
             var name = kv.Key;
             var member = kv.Value;
-            var func = mapper.GetReadFunc(kv.Value);
+            var func = mapper.GetReadFunc<TInstance, object>(kv.Value);
             if (func == null)
                 continue;
             actions += (instance, list) => list.Add(func(instance));
@@ -70,11 +70,11 @@ public static partial class PocoCollectionServices
     /// <typeparam name="TCollection"></typeparam>
     /// <param name="mapper"></param>
     /// <returns></returns>
-    public static Action<TInstance, TCollection> CreatetCollectionCopy<TInstance, TCollection>(this IMapper mapper)
+    public static Action<TInstance, TCollection>? CreatetCollectionCopy<TInstance, TCollection>(this IMapper mapper)
         where TCollection : class
     {
         return CreateCollectionCopier((IMapperOptions)mapper, typeof(TInstance), typeof(TCollection))
-            .CompileAction<TInstance, TCollection>(mapper);
+            ?.CompileAction<TInstance, TCollection>(mapper);
     }
     #endregion
     #region BuildCollectionCopier
@@ -85,7 +85,7 @@ public static partial class PocoCollectionServices
     /// <typeparam name="TCollection"></typeparam>
     /// <param name="mapper"></param>
     /// <returns></returns>
-    public static Expression<Action<TInstance, TCollection>> BuildCollectionCopier<TInstance, TCollection>(this IMapper mapper)
+    public static Expression<Action<TInstance, TCollection>>? BuildCollectionCopier<TInstance, TCollection>(this IMapper mapper)
         where TCollection : class
     {
         var collectionType = typeof(TCollection);
@@ -101,7 +101,7 @@ public static partial class PocoCollectionServices
     /// <param name="instanceType">实体类型</param>
     /// <param name="collectionType">集合类型</param>
     /// <returns></returns>
-    internal static CollectionCopier CreateCollectionCopier(IMapperOptions options, Type instanceType, Type collectionType)
+    internal static CollectionCopier? CreateCollectionCopier(IMapperOptions options, Type instanceType, Type collectionType)
     {
         var elementType = ReflectionType.GetElementType(collectionType);
         if (elementType is null)
@@ -115,6 +115,8 @@ public static partial class PocoCollectionServices
         if (bundle is not null && MemberElementVisitor.ValidateCollection(options, bundle, elementType))
         {
             var elementConverter = options.GetEmitConverter(elementType, elementType);
+            if (elementConverter is null)
+                return null;
             MemberElementVisitor visitor = new(options, bundle, elementType);
             return new(instanceType, elementType, collectionType, elementType, saver, visitor, elementConverter, false);
         }

@@ -1,9 +1,6 @@
 using Hand.Cache;
 using Hand.Reflection;
-using PocoEmit.Collections;
 using PocoEmit.Configuration;
-using System;
-using System.Collections.Generic;
 
 namespace PocoEmit.Copies;
 
@@ -12,7 +9,7 @@ namespace PocoEmit.Copies;
 /// </summary>
 /// <param name="options"></param>
 public class CopierFactory(IMapperOptions options)
-    : CacheFactoryBase<PairTypeKey, IEmitCopier>(options)
+    : CacheFactoryBase<PairTypeKey, IEmitCopier?>(options)
 {
     #region 配置
     private readonly IMapperOptions _options = options;
@@ -24,7 +21,7 @@ public class CopierFactory(IMapperOptions options)
     #endregion
     #region CacheBase
     /// <inheritdoc />
-    protected override IEmitCopier CreateNew(in PairTypeKey key)
+    protected override IEmitCopier? CreateNew(in PairTypeKey key)
     {
         var destType = key.RightType;
         // 数组不支持复制
@@ -37,12 +34,12 @@ public class CopierFactory(IMapperOptions options)
         if (sourceType == destType)
             return _options.CopierBuilder.ToSelf(key);
         // 兼容类型
-        if (PairTypeKey.CheckValueType(sourceType, destType))
+        if (ReflectionType.IsCompatible(sourceType, destType))
             return _options.CopierBuilder.ToSelf(key);
         if (PairTypeKey.CheckNullable(ref sourceType, ref destType))
         {
             var originalKey = new PairTypeKey(sourceType, destType);
-            IEmitCopier original = Get(originalKey);
+            var original = Get(originalKey);
             if (original is null)
                 return null;
             // 可空类型
@@ -62,7 +59,7 @@ public class CopierFactory(IMapperOptions options)
     /// <param name="key"></param>
     /// <param name="original"></param>
     /// <returns></returns>
-    private IEmitCopier CheckMembers(in PairTypeKey key, IEmitCopier original)
+    private IEmitCopier? CheckMembers(in PairTypeKey key, IEmitCopier? original)
     {
         var checker = _options.GetCheckMembers(key);
         if(checker is null)

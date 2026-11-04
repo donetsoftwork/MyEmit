@@ -1,7 +1,5 @@
 using Hand.Creational;
-using PocoEmit.Builders;
-using System;
-using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace PocoEmit.Resolves;
 
@@ -12,6 +10,7 @@ namespace PocoEmit.Resolves;
 /// <typeparam name="TDest"></typeparam>
 public class SingleContext<TSource, TDest>(IPool<SingleContext<TSource, TDest>> pool)
     : IConvertContext
+    where TSource : notnull
 {
     #region 配置
     private readonly IPool<SingleContext<TSource, TDest>> _pool = pool;
@@ -19,7 +18,8 @@ public class SingleContext<TSource, TDest>(IPool<SingleContext<TSource, TDest>> 
     #endregion
     #region IConvertContext
     /// <inheritdoc />
-    public bool TryGetCache<S, T>(S s, out T t)
+    public bool TryGetCache<S, T>(S s, out T? t)
+        where S : notnull
     {
         if (s is TSource source)
         {
@@ -36,7 +36,8 @@ public class SingleContext<TSource, TDest>(IPool<SingleContext<TSource, TDest>> 
         return false;
     }
     /// <inheritdoc />
-    void IConvertContext.SetCache<S, T>(S s, T t)
+    public void SetCache<S, T>(S s, T t)
+        where S : notnull
     {
         if(s is TSource source && t is TDest dest)
         {

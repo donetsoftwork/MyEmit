@@ -7,8 +7,6 @@ using PocoEmit.Complexes;
 using PocoEmit.Configuration;
 using PocoEmit.Converters;
 using PocoEmit.Copies;
-using System;
-using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -24,7 +22,7 @@ namespace PocoEmit.Collections.Converters;
 /// <param name="capacityConstructor"></param>
 /// <param name="sourceCount"></param>
 /// <param name="copier"></param>
-public class CollectionConverter(IMapperOptions options, Type sourceType, Type collectionType, Type elementType, ConstructorInfo capacityConstructor, IEmitCounter sourceCount, IEmitCopier copier)
+public class CollectionConverter(IMapperOptions options, Type sourceType, Type collectionType, Type elementType, ConstructorInfo? capacityConstructor, IEmitCounter? sourceCount, IEmitCopier copier)
     : CollectionActivator(collectionType, elementType, capacityConstructor, sourceCount)
     , IEmitComplexConverter
     , ICreator<LambdaExpression>
@@ -69,11 +67,11 @@ public class CollectionConverter(IMapperOptions options, Type sourceType, Type c
     public LambdaExpression Build(IBuildContext context)
         => context.Context.Build(this);
     /// <inheritdoc />
-    public LambdaExpression BuildWithContext(IBuildContext context)
+    public LambdaExpression? BuildWithContext(IBuildContext context)
         => context.Context.BuildWithContext(this);
     #endregion
     /// <inheritdoc />
-    public Expression BuildFunc(IBuildContext context, IEmitBuilder builder, Expression source, ParameterExpression convertContext)
+    public Expression BuildFunc(IBuildContext context, IEmitBuilder builder, Expression source, ParameterExpression? convertContext)
     {
         var dest = builder.Declare(_collectionType, "dest");
         builder.Assign(dest, New(context, builder, source));

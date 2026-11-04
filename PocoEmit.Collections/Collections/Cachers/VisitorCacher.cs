@@ -2,7 +2,6 @@ using Hand.Cache;
 using PocoEmit.Collections.Bundles;
 using PocoEmit.Collections.Visitors;
 using PocoEmit.Dictionaries;
-using System;
 
 namespace PocoEmit.Collections.Cachers;
 
@@ -11,7 +10,7 @@ namespace PocoEmit.Collections.Cachers;
 /// </summary>
 /// <param name="container"></param>
 internal class VisitorCacher(CollectionContainer container)
-    : CacheFactoryBase<Type, IEmitElementVisitor>(container)
+    : CacheFactoryBase<Type, IEmitElementVisitor?>(container)
 {
     #region 配置
     private readonly CollectionContainer _container = container;
@@ -22,7 +21,7 @@ internal class VisitorCacher(CollectionContainer container)
         => _container;
     #endregion
     /// <inheritdoc />
-    protected override IEmitElementVisitor CreateNew(in Type key)
+    protected override IEmitElementVisitor? CreateNew(in Type key)
         => CreateByType(_container, key);
     /// <summary>
     /// 按类型构造集合访问者
@@ -30,7 +29,7 @@ internal class VisitorCacher(CollectionContainer container)
     /// <param name="container"></param>
     /// <param name="collectionType"></param>
     /// <returns></returns>
-    public static IEmitElementVisitor CreateByType(CollectionContainer container, Type collectionType)
+    public static IEmitElementVisitor? CreateByType(CollectionContainer container, Type collectionType)
     {
         if (collectionType.IsArray)
             return CreateByArray(collectionType);
@@ -54,9 +53,9 @@ internal class VisitorCacher(CollectionContainer container)
     /// </summary>
     /// <param name="arrayType"></param>
     /// <returns></returns>
-    public IEmitElementVisitor GetByByArray(Type arrayType)
+    public IEmitElementVisitor? GetByByArray(Type arrayType)
     {
-        if (TryGetCache(arrayType, out IEmitElementVisitor visitor))
+        if (TryGetCache(arrayType, out IEmitElementVisitor? visitor))
             return visitor;
         Save(arrayType, visitor = CreateByArray(arrayType));
         return visitor;
@@ -67,7 +66,7 @@ internal class VisitorCacher(CollectionContainer container)
     /// <param name="dictionaryType"></param>
     /// <param name="bundle"></param>
     /// <returns></returns>
-    private static DictionaryValuesVisitor CreateByDictionary(Type dictionaryType, DictionaryBundle bundle)
+    private static DictionaryValuesVisitor? CreateByDictionary(Type dictionaryType, DictionaryBundle bundle)
     {
         if (bundle is null)
             return null;
@@ -79,9 +78,9 @@ internal class VisitorCacher(CollectionContainer container)
     /// <param name="dictionaryType"></param>
     /// <param name="bundle"></param>
     /// <returns></returns>
-    public IEmitElementVisitor GetByDictionary(Type dictionaryType, DictionaryBundle bundle)
+    public IEmitElementVisitor? GetByDictionary(Type dictionaryType, DictionaryBundle bundle)
     {
-        if (TryGetCache(dictionaryType, out IEmitElementVisitor visitor))
+        if (TryGetCache(dictionaryType, out IEmitElementVisitor? visitor))
             return visitor;
         Save(dictionaryType, visitor = CreateByDictionary(dictionaryType, bundle));
         return visitor;
@@ -92,7 +91,7 @@ internal class VisitorCacher(CollectionContainer container)
     /// <param name="listType"></param>
     /// <param name="bundle"></param>
     /// <returns></returns>
-    private static ListVisitor CreateByList(Type listType, ListBundle bundle)
+    private static ListVisitor? CreateByList(Type listType, ListBundle bundle)
     {
         if (bundle is null)
             return null;
@@ -104,9 +103,9 @@ internal class VisitorCacher(CollectionContainer container)
     /// <param name="listType"></param>
     /// <param name="bundle"></param>
     /// <returns></returns>
-    public IEmitElementVisitor GetByList(Type listType, ListBundle bundle)
+    public IEmitElementVisitor? GetByList(Type listType, ListBundle bundle)
     {
-        if (TryGetCache(listType, out IEmitElementVisitor visitor))
+        if (TryGetCache(listType, out IEmitElementVisitor? visitor))
             return visitor;
         Save(listType, visitor = CreateByList(listType, bundle));
         return visitor;
@@ -117,7 +116,7 @@ internal class VisitorCacher(CollectionContainer container)
     /// <param name="enumerableType"></param>
     /// <param name="bundle"></param>
     /// <returns></returns>
-    private static EnumerableVisitor CreateByEnumerable(Type enumerableType, EnumerableBundle bundle)
+    private static EnumerableVisitor? CreateByEnumerable(Type enumerableType, EnumerableBundle bundle)
     {
         if (bundle is null)
             return null;
@@ -129,9 +128,9 @@ internal class VisitorCacher(CollectionContainer container)
     /// <param name="enumerableType"></param>
     /// <param name="bundle"></param>
     /// <returns></returns>
-    public IEmitElementVisitor GetByEnumerable(Type enumerableType, EnumerableBundle bundle)
+    public IEmitElementVisitor? GetByEnumerable(Type enumerableType, EnumerableBundle bundle)
     {
-        if (TryGetCache(enumerableType, out IEmitElementVisitor visitor))
+        if (TryGetCache(enumerableType, out IEmitElementVisitor? visitor))
             return visitor;
         Save(enumerableType, visitor = CreateByEnumerable(enumerableType, bundle));
         return visitor;

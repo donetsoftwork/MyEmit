@@ -3,7 +3,7 @@ namespace PocoEmitUnitTests.Supports;
 
 public class UserConverter
 {
-    public static User ToUser(UserDTO dto)
+    public static User FromDTO(UserDTO dto)
     {
         return new User(dto.UserId, dto.UserName);
     }

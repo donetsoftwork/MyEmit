@@ -7,7 +7,7 @@ using PocoEmit.Dictionaries;
 
 namespace MapperBench;
 
-[MemoryDiagnoser, SimpleJob(launchCount: 2, warmupCount: 10, iterationCount: 10, invocationCount: 20000000)]
+[MemoryDiagnoser, SimpleJob(launchCount: 2, warmupCount: 10, iterationCount: 10, invocationCount: 2000)]
 //[MemoryDiagnoser, SimpleJob(launchCount: 2, warmupCount: 10, iterationCount: 10, invocationCount: 100)]
 public class ToDictionaryBench
 {
@@ -23,16 +23,6 @@ public class ToDictionaryBench
     //{
     //    return _auto.Map<User, Dictionary<string, object>>(_user);
     //}
-    [Benchmark(Baseline = true)]
-    public IDictionary<string, object> ToDictionary()
-    {
-        return _poco.ToDictionary(_user);
-    }
-    [Benchmark]
-    public IDictionary<string, object> ToDictionaryFunc()
-    {
-        return _toDictionaryFunc(_user);
-    }
     [Benchmark]
     public IDictionary<string, object> Collection()
     {
@@ -44,6 +34,16 @@ public class ToDictionaryBench
         return _collectionFunc(_user);
     }
 
+    [Benchmark(Baseline = true)]
+    public IDictionary<string, object> ToDictionary()
+    {
+        return _poco.ToDictionary(_user);
+    }
+    [Benchmark]
+    public IDictionary<string, object> ToDictionaryFunc()
+    {
+        return _toDictionaryFunc(_user);
+    }
 
     [GlobalSetup]
     public void Setup()
@@ -54,12 +54,12 @@ public class ToDictionaryBench
         _poco = ConfigurePocoMapper();
         _collection = ConfigurCollection();
         _toDictionaryFunc = _poco.GetToDictionaryFunc<User>();
-        _collectionFunc = _collection.GetConvertFunc<User, IDictionary<string, object>>();
+        _collectionFunc = _collection.GetConvertFunc<User, IDictionary<string, object>>()!;
     }
 
     private static PocoEmit.IMapper ConfigurePocoMapper()
     {
-        var mapper = PocoEmit.Mapper.Create();        
+        var mapper = PocoEmit.Mapper.Create();
         return mapper;
     }
     private static PocoEmit.IMapper ConfigurCollection()
@@ -68,14 +68,14 @@ public class ToDictionaryBench
         mapper.UseCollection();
         return mapper;
     }
-    private static MapperConfiguration ConfigureAutoMapper()
-    {
-        return new MapperConfiguration(CreateMap, LoggerFactory.Create(_ => { }));
-    }
-    private static void CreateMap(IMapperConfigurationExpression cfg)
-    {
-        cfg.CreateMap<User, Dictionary<string, object>>()
-            .ForMember(dest => dest["Id"], opt => opt.MapFrom(src => src.Id))
-            .ForMember(dest => dest["Name"], opt => opt.MapFrom(src => src.Name));
-    }
+    //private static MapperConfiguration ConfigureAutoMapper()
+    //{
+    //    return new MapperConfiguration(CreateMap, LoggerFactory.Create(_ => { }));
+    //}
+    //private static void CreateMap(IMapperConfigurationExpression cfg)
+    //{
+    //    cfg.CreateMap<User, Dictionary<string, object>>()
+    //        .ForMember(dest => dest["Id"], opt => opt.MapFrom(src => src.Id))
+    //        .ForMember(dest => dest["Name"], opt => opt.MapFrom(src => src.Name));
+    //}
 }

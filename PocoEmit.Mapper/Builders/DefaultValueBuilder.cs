@@ -1,9 +1,6 @@
-using Hand.Creational;
 using Hand.Reflection;
 using PocoEmit.Configuration;
 using PocoEmit.Members;
-using System;
-using System.Collections.Generic;
 using System.Linq.Expressions;
 
 namespace PocoEmit.Builders;
@@ -24,6 +21,10 @@ public class DefaultValueBuilder(DefaultValueProvider provider)
     /// 默认值构造器
     /// </summary>
     private readonly DefaultValueProvider _provider = provider;
+    /// <summary>
+    /// 默认值变量
+    /// </summary>
+    private readonly Dictionary<Type, ParameterExpression> _defaultValues = [];
     #endregion
     #region Check
     /// <summary>
@@ -31,7 +32,7 @@ public class DefaultValueBuilder(DefaultValueProvider provider)
     /// </summary>
     /// <param name="entityType"></param>
     /// <returns></returns>
-    public virtual ICreator<Expression> Check(Type entityType)
+    public virtual IExpressionCreator? Check(Type entityType)
     {
         if (_options.TryGetConfig(entityType, out var config))
             return config;
@@ -42,14 +43,14 @@ public class DefaultValueBuilder(DefaultValueProvider provider)
         if (expr is null)
             return null;
         Add(expr);
-        return this;
+        return new ExpressionCreator(entityType, this);
     }
     #endregion
     /// <summary>
     /// 构建对象表达式
     /// </summary>
     /// <returns></returns>
-    public Expression Build(Type entityType)
+    public Expression? Build(Type entityType)
     {
         if (_options.TryGetConfig(entityType, out var memberBuilder))
             return this.Execute(memberBuilder);
@@ -73,7 +74,7 @@ public class DefaultValueBuilder(DefaultValueProvider provider)
     /// Emit新对象表达式
     /// </summary>
     /// <returns></returns>
-    private NewExpression New(Type entityType)
+    private NewExpression? New(Type entityType)
     {
         var constructor = _options.GetConstructor(entityType);
         if (constructor is not null)
@@ -95,38 +96,40 @@ public class DefaultValueBuilder(DefaultValueProvider provider)
     /// </summary>
     /// <param name="parameters"></param>
     /// <returns></returns>
-    private Expression[] CreateParameters(ConstructorParameterMember[] parameters)
+    private Expression[]? CreateParameters(ConstructorParameterMember[] parameters)
     {
         var arguments = new Expression[parameters.Length];
         var index = 0;
         foreach (var parameter in parameters)
         {
-            Expression expression;
-            var parameterType = parameter.ValueType; 
+            var parameterType = parameter.ValueType;
             if (_options.TryGetConfig(parameterType, out var builder))
-            {                
-                expression = this.Execute(builder);
+            {
+                arguments[index++] = this.Execute(builder);
             }
             else
             {
-                expression = parameter.DefaultValue ?? Build(parameterType);
+                var expression = parameter.DefaultValue ?? Build(parameterType);
+                if (expression is null)
+                    return null;
+                arguments[index++] = expression;
             }
-            if (expression is null)
-                return null;
-            arguments[index++] = expression;
         }
         return arguments;
     }
-    #region EmitBuilder
-    /// <inheritdoc />
-    protected internal override ParameterExpression CreateTemp(Type type)
+    /// <summary>
+    /// 循环引用检测(默认值专用)
+    /// </summary>
+    /// <param name="type"></param>
+    /// <returns></returns>
+    private new ParameterExpression? CreateTemp(Type type)
     {
         // 循环引用检测
-        if (_temps.ContainsKey(type))
+        // todo: 按类型排重太简单粗暴,会导致误伤(比如同类型的两个属性)
+        if (_defaultValues.ContainsKey(type))
             return null;
-        var temp = this.Declare(type, "t");
-        _temps.Add(type, temp);
-        return temp;
+        var defaultValue = this.Declare(type, "v");
+        _defaultValues.Add(type, defaultValue);
+        return defaultValue;
     }
-    #endregion
 }

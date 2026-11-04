@@ -1,6 +1,4 @@
-using Hand.Creational;
 using PocoEmit.Builders;
-using System;
 using System.Linq.Expressions;
 
 namespace PocoEmit.ServiceProvider.Builders;
@@ -11,8 +9,8 @@ namespace PocoEmit.ServiceProvider.Builders;
 /// <param name="provider"></param>
 /// <param name="serviceType"></param>
 /// <param name="serviceKey"></param>
-public class KeyedServiceBuilder(IServiceProviderBuilder provider, Type serviceType, object serviceKey)
-    : ICreator<Expression>
+public class KeyedServiceBuilder(IServiceProviderBuilder provider, Type serviceType, object? serviceKey)
+    : IExpressionCreator
 {
     #region 配置
     private readonly IServiceProviderBuilder _provider = provider;
@@ -33,6 +31,9 @@ public class KeyedServiceBuilder(IServiceProviderBuilder provider, Type serviceT
     /// </summary>
     public object ServiceKey
         => _serviceKey;
+    /// <inheritdoc />
+    Type IExpressionCreator.ValueType
+        => _serviceType;
     #endregion
     /// <inheritdoc />
     public Expression Create()

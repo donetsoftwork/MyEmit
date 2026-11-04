@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace PocoEmit.Enums;
 
 /// <summary>
@@ -29,5 +26,5 @@ public interface IEnumBundle
     /// </summary>
     /// <param name="name"></param>
     /// <returns></returns>
-    IEnumField GetFieldByName(string name);
+    IEnumField? GetFieldByName(string name);
 }

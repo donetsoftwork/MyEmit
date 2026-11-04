@@ -3,7 +3,7 @@ using PocoEmit.Configuration;
 using PocoEmit.Converters;
 using PocoEmit.Enums;
 using System;
-using System.Reflection;
+using System.Diagnostics.CodeAnalysis;
 
 namespace PocoEmit.Builders;
 
@@ -30,18 +30,18 @@ public class ConvertBuilder(IPocoOptions options)
     /// <param name="sourceType">源类型</param>
     /// <param name="destType">目标类型</param>
     /// <returns>转换器</returns>
-    public virtual IEmitConverter Build(Type sourceType, Type destType)
+    public virtual IEmitConverter? Build(Type sourceType, Type destType)
     {
-        // 同类型
+        // 相同类型
         if (sourceType == destType)
             return BuildForSelf(destType);
-        IEmitConverter converter = null;
+        IEmitConverter? converter = null;
         // object类型
-        if (TryBuildObject(sourceType, destType, ref converter))
-            return converter;
+        if (destType == typeof(object))
+            return BuildByEmit(sourceType, typeof(object));
         // 兼容类型
-        if (PairTypeKey.CheckValueType(sourceType, destType))
-            return BuildForSelf(destType);
+        if (ReflectionType.IsCompatible(sourceType, destType, out var nullable))
+            return nullable ? BuildByEmit(sourceType, destType) : BuildForSelf(destType);
         // 可空类型
         if (TryBuildNullable(sourceType, destType, ref converter))
             return converter;
@@ -54,7 +54,7 @@ public class ConvertBuilder(IPocoOptions options)
         // 系统类型转换
         if (TryBuildByConvert(sourceType, destType, ref converter))
             return converter;
-        return BuildOther(sourceType, destType) ?? BuildByEmit(sourceType, destType);
+        return BuildOther(sourceType, destType)/* ?? BuildByEmit(sourceType, destType)*/;
     }
     /// <summary>
     /// 通过Emit构建转换器
@@ -70,24 +70,24 @@ public class ConvertBuilder(IPocoOptions options)
     /// <param name="sourceType"></param>
     /// <param name="destType"></param>
     /// <returns></returns>
-    protected virtual IEmitConverter BuildOther(Type sourceType, Type destType)
+    protected virtual IEmitConverter? BuildOther(Type sourceType, Type destType)
         => null;
-    /// <summary>
-    /// 尝试object类型转化
-    /// </summary>
-    /// <param name="sourceType"></param>
-    /// <param name="destType"></param>
-    /// <param name="converter"></param>
-    /// <returns></returns>
-    protected static bool TryBuildObject(Type sourceType, Type destType, ref IEmitConverter converter)
-    {
-        if (sourceType == typeof(object) || destType == typeof(object))
-        {
-            converter = BuildByEmit(sourceType, destType);
-            return true;
-        }
-        return false;
-    }
+    ///// <summary>
+    ///// 尝试object类型转化
+    ///// </summary>
+    ///// <param name="sourceType"></param>
+    ///// <param name="destType"></param>
+    ///// <param name="converter"></param>
+    ///// <returns></returns>
+    //protected static bool TryBuildObject(Type sourceType, Type destType, [NotNullWhen(true)] ref IEmitConverter? converter)
+    //{
+    //    if (sourceType == typeof(object) || destType == typeof(object))
+    //    {
+    //        converter = BuildByEmit(sourceType, destType);
+    //        return true;
+    //    }
+    //    return false;
+    //}
     /// <summary>
     /// 尝试构建可空类型转换器
     /// </summary>
@@ -95,13 +95,13 @@ public class ConvertBuilder(IPocoOptions options)
     /// <param name="destType"></param>
     /// <param name="converter"></param>
     /// <returns></returns>
-    protected bool TryBuildNullable(Type sourceType, Type destType, ref IEmitConverter converter)
+    protected bool TryBuildNullable(Type sourceType, Type destType, [NotNullWhen(true)] ref IEmitConverter? converter)
     {
         var destType0 = destType;
         // 可空类型
         if (PairTypeKey.CheckNullable(ref sourceType, ref destType))
         {
-            IEmitConverter original = _options.GetEmitConverter(sourceType, destType);
+            var original = _options.GetEmitConverter(sourceType, destType);
             if (original is null)
                 return false;
             // 可空类型
@@ -117,17 +117,17 @@ public class ConvertBuilder(IPocoOptions options)
     /// <param name="destType"></param>
     /// <param name="converter"></param>
     /// <returns></returns>
-    protected bool TryBuildEnumConverter(Type sourceType, Type destType, ref IEmitConverter converter)
+    protected bool TryBuildEnumConverter(Type sourceType, Type destType, [NotNullWhen(true)] ref IEmitConverter? converter)
     {
         if (sourceType.IsEnum)
         {
             converter = _enumBuilder.FromEnum(sourceType, destType);
-            return true;
+            return converter is not null;
         }
         if (destType.IsEnum)
         {
             converter = _enumBuilder.ToEnum(sourceType, destType);
-            return true;
+            return converter is not null;
         }
         return false;
     }
@@ -161,28 +161,12 @@ public class ConvertBuilder(IPocoOptions options)
     /// <param name="destType"></param>
     /// <param name="converter"></param>
     /// <returns></returns>
-    protected virtual bool TryBuildByConvert(Type sourceType, Type destType, ref IEmitConverter converter)
+    protected virtual bool TryBuildByConvert(Type sourceType, Type destType, [NotNullWhen(true)] ref IEmitConverter? converter)
     {
         var method = typeof(Convert).GetMethod("To" + destType.Name, [sourceType]);
         if (method is null)
             return false;
         converter = new MethodConverter(null, method);
         return true;
-    }
-    /// <summary>
-    /// 判断是否为类型转化静态方法
-    /// </summary>
-    /// <param name="method"></param>
-    /// <param name="sourceType"></param>
-    /// <param name="destType"></param>
-    /// <returns></returns>
-    public static bool CheckStaticConvertMethod(MethodInfo method, Type sourceType, Type destType)
-    {
-        if (method.IsStatic && method.ReturnType == destType)
-        {
-            var parameters = method.GetParameters();
-            return parameters.Length == 1 && parameters[0].ParameterType == sourceType;
-        }
-        return false;
     }
 }

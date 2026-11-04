@@ -2,7 +2,6 @@
   <Import Project="..\package.props" />
   <PropertyGroup>
     <TargetFrameworks>net4.6.2;net4.7;net4.8;net7.0;net8.0;net9.0;net10.0;netstandard2.0;netstandard2.1</TargetFrameworks>
-    <PackageId>PocoEmit.Builders</PackageId>
     <Description>Emit工具类</Description>
     <PackageTags>Emit;</PackageTags>
     <Version>$(VersionBase).0-alpha</Version>
@@ -19,7 +18,7 @@
     <InternalsVisibleTo Include="PocoEmitUnitTests" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Hand.Core" Version="0.3.1-alpha" />
-    <PackageReference Include="Hand.Reflection" Version="0.2.2.1-alpha" />
+    <PackageReference Include="Hand.Core" Version="0.3.2.8-alpha" />
+    <PackageReference Include="Hand.Reflection" Version="0.3.2.4-alpha" />
   </ItemGroup>
 </Project>

@@ -55,6 +55,7 @@ public class TreeTests : CollectionTestBase
         var code = FastExpressionCompiler.ToCSharpPrinter.ToCSharpString(expression);
         Assert.NotNull(code);
         var func = mapper.GetConvertFunc<TreeBranch, TreeBranchDTO2>();
+        Assert.NotNull(func);
         TreeBranchDTO2 dto = func(trunk);
         Assert.NotNull(dto);
         var branches = dto.Branches;

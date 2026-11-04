@@ -1,15 +1,8 @@
 using Hand.Comparers;
-using Hand.Maping;
 using PocoEmit.Builders;
 using PocoEmit.Complexes;
 using PocoEmit.Configuration;
-using PocoEmit.Copies;
-using PocoEmit.Maping;
 using PocoEmit.Members;
-using System;
-using System.Collections.Generic;
-using System.Data.Common;
-using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -47,18 +40,37 @@ public class ParameterConstructorActivator(IMapperOptions options, Type returnTy
     public void Preview(IComplexBundle parent)
     {
         foreach (var reader in _readers)
-            parent.Visit(reader as ConvertValueReader);
+            parent.Visit(reader);
     }
+    //private void Preview(IComplexBundle parent, IEmitReader reader)
+    //{
+    //    if(reader is ConvertValueReader valueReader)
+    //        parent.Visit(valueReader);
+    //}
     /// <inheritdoc />
     public override Expression New(IBuildContext context, IEmitBuilder builder, Expression argument)
-        => Expression.New(_constructor, CreateParameters(context, builder, argument));
-    private Expression[] CreateParameters(IBuildContext context, IEmitBuilder builder, Expression source)
+        => Expression.New(_constructor, GetParameters(context, builder, _readers, argument));
+    /// <summary>
+    /// 获取参数
+    /// </summary>
+    /// <param name="context"></param>
+    /// <param name="builder"></param>
+    /// <param name="readers"></param>
+    /// <param name="source"></param>
+    /// <returns></returns>
+    private static Expression[]? GetParameters(IBuildContext context, IEmitBuilder builder, IEmitReader[] readers, Expression source)
     {
-        var arguments = new Expression[_readers.Length];
-        var i = 0;
-        foreach (var reader in _readers)
-            arguments[i++] = context.Read(builder, reader, source);
-        return arguments;
+        var count = readers.Length;
+        var list = new Expression[count];
+        for (int i = 0; i < count; i++)
+        {
+            var reader = readers[i];
+            var item = context.Read(builder, reader, source);
+            if (item is null)
+                return null;
+            list[i] = item;
+        }
+        return list;
     }
     /// <summary>
     /// 构建含参构造函数激活器
@@ -69,7 +81,7 @@ public class ParameterConstructorActivator(IMapperOptions options, Type returnTy
     /// <param name="constructor"></param>
     /// <param name="parameters"></param>
     /// <returns></returns>
-    public static ParameterConstructorActivator Create(IMapperOptions options, Type sourceType, Type destType, ConstructorInfo constructor, ParameterInfo[] parameters)
+    public static ParameterConstructorActivator? Create(IMapperOptions options, Type sourceType, Type destType, ConstructorInfo constructor, ParameterInfo[] parameters)
     {
         IEmitReader[] emitReaders = new IEmitReader[parameters.Length];
         var match = options.GetMemberMatch(sourceType, destType);
@@ -114,7 +126,7 @@ public class ParameterConstructorActivator(IMapperOptions options, Type returnTy
     /// <param name="options"></param>
     /// <param name="parameterMember"></param>
     /// <returns></returns>
-    public static IEmitReader CheckDefaultValue(IMapperOptions options, ConstructorParameterMember parameterMember)
+    public static IEmitReader? CheckDefaultValue(IMapperOptions options, ConstructorParameterMember parameterMember)
     {
         var builder = options.DefaultValueProvider.BuildCore(parameterMember);
         if (builder is null)
@@ -127,23 +139,21 @@ public class ParameterConstructorActivator(IMapperOptions options, Type returnTy
         return new BuilderReaderAdapter(builder);
     }
     /// <summary>
-    /// 获取读取器
+    /// 匹配读取器
     /// </summary>
     /// <param name="options"></param>
     /// <param name="parameter"></param>
     /// <param name="readers"></param>
     /// <returns></returns>
-    private static IEmitMemberReader GetReader(IMapperOptions options, ConstructorParameterMember parameter, IEnumerable<IEmitMemberReader> readers)
+    private static IEmitMemberReader? GetReader(IMapperOptions options, ConstructorParameterMember parameter, IEnumerable<IEmitMemberReader> readers)
     {
         var valueType = parameter.ValueType;
-        IEmitMemberReader emitMemberReader = null;
         foreach (var reader in readers)
         {
-            emitMemberReader = reader;
-            options.CheckValueType(ref emitMemberReader, valueType);
-            if (emitMemberReader is not null)
-                break;
+            var emitMemberReader = reader;
+            if (options.VerifyValueType(ref emitMemberReader, valueType))
+                return emitMemberReader;
         }
-        return emitMemberReader;
+        return null;
     }
 }

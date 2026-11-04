@@ -184,7 +184,7 @@ public class EnumToEnumConverter(IEnumBundle sourceBundle, IEnumBundle destBundl
     /// <param name="sourceField"></param>
     /// <param name="destBundle"></param>
     /// <returns></returns>
-    private static IEnumField Map(IEnumField sourceField, IEnumBundle destBundle)
+    private static IEnumField? Map(IEnumField sourceField, IEnumBundle destBundle)
         => destBundle.GetFieldByName(sourceField.Member) ?? destBundle.GetFieldByName(sourceField.Name);
     /// <summary>
     /// 按源字段映射到位域字段

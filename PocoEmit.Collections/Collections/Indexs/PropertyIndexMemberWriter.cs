@@ -1,6 +1,7 @@
 using Hand.Reflection;
 using PocoEmit.Indexs;
 using System;
+using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -28,13 +29,13 @@ public class PropertyIndexMemberWriter(PropertyInfo item)
     /// 获取Item索引器属性
     /// </summary>
     public static PropertyInfo GetItemProperty(Type listType)
-        => ReflectionMember.GetPropery(listType, property => property.Name == "Item" && property.CanWrite);
+        => ReflectionMember.GetProperties(listType, property => property.Name == "Item" && property.CanWrite).First();
     /// <summary>
     /// 构造索引方法写入器
     /// </summary>
     /// <param name="listType"></param>
     /// <returns></returns>
-    public static PropertyIndexMemberWriter Create(Type listType)
+    public static PropertyIndexMemberWriter? Create(Type listType)
     {
         var itemProperty = GetItemProperty(listType);
         if(itemProperty is null)

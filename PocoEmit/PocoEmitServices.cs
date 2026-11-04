@@ -18,7 +18,7 @@ public static partial class PocoEmitServices
     /// <param name="settings"></param>
     /// <param name="key"></param>
     /// <returns></returns>
-    internal static TValue GetCache<TKey, TValue>(this ICacher<TKey, TValue> settings, TKey key)
+    internal static TValue? GetCache<TKey, TValue>(this ICacher<TKey, TValue> settings, TKey key)
     {
         settings.TryGetCache(key, out var value);
         return value;

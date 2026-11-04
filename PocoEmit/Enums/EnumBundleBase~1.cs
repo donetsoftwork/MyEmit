@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace PocoEmit.Enums;
 
 /// <summary>
@@ -50,7 +46,7 @@ public abstract class EnumBundleBase<TField>(Type enumType, Type underType, int 
     /// </summary>
     /// <param name="name"></param>
     /// <returns></returns>
-    public IEnumField GetFieldByName(string name)
+    public IEnumField? GetFieldByName(string name)
     {
         if(string.IsNullOrEmpty(name))
             return null;

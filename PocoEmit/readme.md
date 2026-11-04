@@ -6,7 +6,7 @@
 >* 支持跨平台
 >* 支持.netframework4.6.2+;
 >* 支持.net7.0+
->* 支持netstandard1.1;netstandard1.3;netstandard1.6;netstandard2.0;netstandard2.1
+>* 支持netstandard2.0;netstandard2.1
 
 
 ## 一、成员读取

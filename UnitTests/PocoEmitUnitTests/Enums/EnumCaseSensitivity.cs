@@ -22,6 +22,8 @@ public class EnumCaseSensitivity : PocoConvertTestBase
     [Fact]
     public void First()
     {
+        //FirstEnum first = FirstEnum.Cat;
+        //first.HasFlag(FirstEnum.Cat);
         var expression = _poco.BuildConverter<FirstEnum, SecondEnum>();
         var code = FastExpressionCompiler.ToCSharpPrinter.ToCSharpString(expression);
         Assert.NotNull(code);

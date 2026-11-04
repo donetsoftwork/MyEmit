@@ -1,5 +1,4 @@
 using PocoEmit.Configuration;
-using System;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -10,7 +9,7 @@ namespace PocoEmit.Members;
 /// </summary>
 /// <param name="property"></param>
 public class PropertyAccessor(PropertyInfo property)
-    : MemberAccessor<PropertyInfo>(property.ReflectedType, property, property.Name, property.PropertyType)
+    : MemberAccessor<PropertyInfo>(property.ReflectedType ?? property.DeclaringType!, property, property.Name, property.PropertyType)
     , IEmitMemberReader, IEmitMemberWriter
 {
     #region 配置

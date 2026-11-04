@@ -1,7 +1,4 @@
-using Hand.Creational;
 using PocoEmit.Builders;
-using System;
-using System.Linq;
 using System.Linq.Expressions;
 
 namespace PocoEmit.ServiceProvider.Builders;
@@ -13,7 +10,7 @@ namespace PocoEmit.ServiceProvider.Builders;
 /// <param name="provider"></param>
 /// <param name="builder"></param>
 public class ProviderBuilder(Type providerType, Expression provider, EmitBuilder builder)
-    : ICreator<Expression>
+    : IExpressionCreator
 {
     #region 配置
     private readonly Type _providerType = providerType;
@@ -34,6 +31,9 @@ public class ProviderBuilder(Type providerType, Expression provider, EmitBuilder
     /// </summary>
     public EmitBuilder Builder
         => _builder;
+    /// <inheritdoc />
+    Type IExpressionCreator.ValueType
+        => _providerType;
     #endregion
     #region IBuilder<Expression>
     /// <inheritdoc />

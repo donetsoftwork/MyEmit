@@ -1,9 +1,7 @@
 using Hand.Reflection;
-using PocoEmit.Builders;
 using PocoEmit.Configuration;
 using PocoEmit.Converters;
 using System;
-using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -25,7 +23,7 @@ public class EnumFromUnderConverter(IEnumBundle bundle)
     /// <summary>
     /// ToObject方法
     /// </summary>    
-    private readonly MethodInfo _toObjectMethod = bundle.HasFlag ? typeof(Enum).GetMethod(nameof(Enum.ToObject), [typeof(Type), bundle.UnderType]) : null;
+    private readonly MethodInfo? _toObjectMethod = bundle.HasFlag ? typeof(Enum).GetMethod(nameof(Enum.ToObject), [typeof(Type), bundle.UnderType]) : null;
     /// <inheritdoc />
     public PairTypeKey Key
         => _key;
@@ -54,7 +52,7 @@ public class EnumFromUnderConverter(IEnumBundle bundle)
     public Expression ToFlag(Expression source)
     {
         return Expression.Convert(
-            Expression.Call(_toObjectMethod,
+            Expression.Call(_toObjectMethod!,
                 Expression.Constant(_enumType, typeof(Type)),
                 source
             ),
@@ -82,33 +80,33 @@ public class EnumFromUnderConverter(IEnumBundle bundle)
             cases
         );
     }
-    #region CreateConditions
-    /// <summary>
-    /// 构造条件分支
-    /// </summary>
-    /// <returns></returns>
-    public static List<KeyValuePair<Expression, Expression>> CreateConditions(Expression source, Expression dest, IEnumField[] destFields)
-    {
-        var conditions = new List<KeyValuePair<Expression, Expression>>(destFields.Length);
-        foreach (var field in destFields)
-        {
-            var under = field.Under;
-            if (System.Convert.ToUInt64(under.Value) == 0UL)
-                continue;
-            conditions.Add(new KeyValuePair<Expression, Expression>(
-                CreateFlagCondition(source, under),
-                Expression.OrAssign(dest, under)
-            ));
-        }
-        return conditions;
-    }
-    /// <summary>
-    /// 构造位域判断条件
-    /// </summary>
-    /// <param name="source"></param>
-    /// <param name="under"></param>
-    /// <returns></returns>
-    public static Expression CreateFlagCondition(Expression source, Expression under)
-        => Expression.Equal(under, Expression.And(source, under));
-    #endregion
+    //#region CreateConditions
+    ///// <summary>
+    ///// 构造条件分支
+    ///// </summary>
+    ///// <returns></returns>
+    //public static List<KeyValuePair<Expression, Expression>> CreateConditions(Expression source, Expression dest, IEnumField[] destFields)
+    //{
+    //    var conditions = new List<KeyValuePair<Expression, Expression>>(destFields.Length);
+    //    foreach (var field in destFields)
+    //    {
+    //        var under = field.Under;
+    //        if (System.Convert.ToUInt64(under.Value) == 0UL)
+    //            continue;
+    //        conditions.Add(new KeyValuePair<Expression, Expression>(
+    //            CreateFlagCondition(source, under),
+    //            Expression.OrAssign(dest, under)
+    //        ));
+    //    }
+    //    return conditions;
+    //}
+    ///// <summary>
+    ///// 构造位域判断条件
+    ///// </summary>
+    ///// <param name="source"></param>
+    ///// <param name="under"></param>
+    ///// <returns></returns>
+    //public static Expression CreateFlagCondition(Expression source, Expression under)
+    //    => Expression.Equal(under, Expression.And(source, under));
+    //#endregion
 }

@@ -87,11 +87,11 @@ public class CollectionArrayConverter(IMapperOptions options, Type sourceType, T
     public LambdaExpression Build(IBuildContext context)
         => context.Context.Build(this);
     /// <inheritdoc />
-    public LambdaExpression BuildWithContext(IBuildContext context)
+    public LambdaExpression? BuildWithContext(IBuildContext context)
         => context.Context.BuildWithContext(this);
     #endregion
     /// <inheritdoc />
-    public Expression BuildFunc(IBuildContext context, IEmitBuilder builder, Expression source, ParameterExpression convertContext)
+    public Expression BuildFunc(IBuildContext context, IEmitBuilder builder, Expression source, ParameterExpression? convertContext)
     {
         var dest = builder.Declare(_collectionType, "dest");
         var count = builder.Declare<int>("count");

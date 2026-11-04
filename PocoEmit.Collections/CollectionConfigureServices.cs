@@ -28,7 +28,7 @@ public static class CollectionConfigureServices
     /// </summary>
     /// <param name="mapper"></param>
     /// <returns></returns>
-    internal static CollectionCopierBuilder GetCollectionCopier(this IMapperOptions mapper)
+    internal static CollectionCopierBuilder? GetCollectionCopier(this IMapperOptions mapper)
     {
         if (mapper is not MapperConfigurationBase configuration)
             return null;

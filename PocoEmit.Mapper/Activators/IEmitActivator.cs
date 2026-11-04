@@ -15,7 +15,7 @@ public interface IEmitActivator
     /// </summary>
     Type ReturnType { get; }
     /// <summary>
-    /// 
+    /// 初始化
     /// </summary>
     /// <param name="context">复杂类型缓存</param>
     /// <param name="builder">复杂类型缓存</param>

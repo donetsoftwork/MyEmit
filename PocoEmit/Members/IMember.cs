@@ -1,4 +1,3 @@
-using System;
 using System.Reflection;
 
 namespace PocoEmit.Members;
@@ -16,10 +15,10 @@ public interface IMember
     /// 成员名
     /// </summary>
     string Name { get; }
-    /// <summary>
-    /// 值类型
-    /// </summary>
-    Type ValueType { get; }
+    ///// <summary>
+    ///// 值类型
+    ///// </summary>
+    //Type ValueType { get; }
 }
 /// <summary>
 /// 成员写入器

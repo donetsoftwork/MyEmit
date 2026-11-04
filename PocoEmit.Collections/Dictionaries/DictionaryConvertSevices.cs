@@ -4,8 +4,6 @@ using PocoEmit.Complexes;
 using PocoEmit.Configuration;
 using PocoEmit.Converters;
 using PocoEmit.Copies;
-using System;
-using System.Collections.Generic;
 
 namespace PocoEmit.Dictionaries;
 
@@ -29,16 +27,14 @@ public static partial class PocoDictionaryServices
             return dic0;
         var instanceType = typeof(TInstance);
         var bundle = mapper.MemberCacher.Get(instanceType);
-        var members = bundle.ReadMembers;
+        var members = bundle.EmitReaders;
         int count = members.Count;
         Dictionary<string, object> dic = new(count);
         if (count == 0)
             return dic;
         foreach (var kv in members)
         {
-            var readFunc = mapper.GetReadFunc(kv.Value);
-            if (readFunc == null)
-                continue;
+            var readFunc = mapper.GetReadFunc<TInstance, object>(kv.Value);
             var value = readFunc(instance);
             if (ignoreNull && value is null)
                 continue;
@@ -57,18 +53,16 @@ public static partial class PocoDictionaryServices
     /// <returns></returns>
     public static Func<TInstance, IDictionary<string, object>> GetToDictionaryFunc<TInstance>(this IMapper mapper, bool ignoreNull = true)
     {
-        if (PairTypeKey.CheckValueType(typeof(TInstance), typeof(IDictionary<string, object>)))
-            return instance => instance as IDictionary<string, object>;
+        if (ReflectionType.IsInterface(typeof(TInstance), typeof(IDictionary<string, object>)))
+            return instance => (IDictionary<string, object>)instance!;
         var instanceType = typeof(TInstance);
         var bundle = mapper.MemberCacher.Get(instanceType);
-        Action<Dictionary<string, object>, TInstance> actions = null;
+        Action<Dictionary<string, object>, TInstance>? actions = null;
         int index = 0;
-        var members = bundle.ReadMembers;
+        var members = bundle.EmitReaders;
         foreach (var kv in members)
         {
-            var readFunc = mapper.GetReadFunc(kv.Value);
-            if (readFunc == null)
-                continue;
+            var readFunc = mapper.GetReadFunc<TInstance, object>(kv.Value);
             Action<Dictionary<string, object>, TInstance> action;
             if (ignoreNull)
             {
@@ -120,21 +114,20 @@ public static partial class PocoDictionaryServices
         {
             var name = kv.Key;
             var member = kv.Value;
-            var writeAction = mapper.GetWriteAction(kv.Value.Info);
-            if (writeAction == null)
-                continue;
+            var writeAction = mapper.GetWriteAction<TInstance, object>(member);
             if (source.TryGetValue(name, out var value) && value is not null)
             {
                 var valueType = value.GetType();
                 var memberType = member.ValueType;
-                if (PairTypeKey.CheckValueType(valueType, memberType))
+                if (ReflectionType.IsCompatible(valueType, memberType))
                 {
                     writeAction(instance, value);
                 }
-                else
+                else if (mapper.GetObjectConverter(valueType, memberType) is IObjectConverter converter)
                 {
-                    if (mapper.GetObjectConverter(valueType, memberType) is IObjectConverter converter)
-                        writeAction(instance, converter.ConvertObject(value));
+                    var convertValue = converter.ConvertObject(value);
+                    if (convertValue is not null)
+                        writeAction(instance, convertValue);
                 }
             }
         }
@@ -151,33 +144,35 @@ public static partial class PocoDictionaryServices
     public static Func<IDictionary<string, object>, TInstance> GetFromDictionaryFunc<TInstance>(this IMapper mapper)
         where TInstance : class, new()
     {
-        if (PairTypeKey.CheckValueType(typeof(IDictionary<string, object>), typeof(TInstance)))
-            return dic => dic as TInstance;
+        if (ReflectionType.IsCompatible(typeof(IDictionary<string, object>), typeof(TInstance)))
+            return dic => (TInstance)dic;
         var instanceType = typeof(TInstance);
         var bundle = mapper.MemberCacher.Get(instanceType);
-        Action<TInstance, IDictionary<string, object>> actions = null;
+        Action<TInstance, IDictionary<string, object>>? actions = null;
         var members = bundle.EmitWriters;
         foreach (var kv in members)
         {
             var name = kv.Key;
             var member = kv.Value;
-            var writeAction = mapper.GetWriteAction(kv.Value.Info);
-            if (writeAction == null)
-                continue;
+            var writeAction = mapper.GetWriteAction<TInstance, object>(member);
             actions += (instance, source) =>
             {
                 if (source.TryGetValue(name, out var value) && value is not null)
                 {
                     var valueType = value.GetType();
                     var memberType = member.ValueType;
-                    if (PairTypeKey.CheckValueType(valueType, memberType))
+                    if (ReflectionType.IsCompatible(valueType, memberType))
                     {
                         writeAction(instance, value);
                     }
                     else
                     {
                         if (mapper.GetObjectConverter(valueType, memberType) is IObjectConverter converter)
-                            writeAction(instance, converter.ConvertObject(value));
+                        {
+                            var item = converter.ConvertObject(value);
+                            if (item is not null)
+                                writeAction(instance, item);
+                        }
                     }
                 }
             };

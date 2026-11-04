@@ -2,14 +2,14 @@
 
 public class Product
 {
-    public string ProductName { get; set; }
+    public int ProductNameCount { get; set; }
 
     public string CityName { get; set; }
 }
 
 public class ProductJson
 {
-    public string ProductNume { get; set; }
+    public int ProductNumeCount { get; set; }
 
     public string CityNume { get; set; }
 }

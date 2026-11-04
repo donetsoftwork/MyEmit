@@ -9,7 +9,7 @@ namespace PocoEmit.Members;
 /// <param name="constructor"></param>
 /// <param name="parameter"></param>
 public class ConstructorParameterMember(ConstructorInfo constructor, ParameterInfo parameter)
-    : MemberAccessor<ConstructorInfo>(constructor.DeclaringType, constructor, parameter.Name, parameter.ParameterType)
+    : MemberAccessor<ConstructorInfo>(constructor.DeclaringType!, constructor, parameter.Name!, parameter.ParameterType)
 {
     #region 配置
     private readonly ParameterInfo _parameter = parameter;
@@ -18,11 +18,16 @@ public class ConstructorParameterMember(ConstructorInfo constructor, ParameterIn
     /// </summary>
     public ParameterInfo Parameter 
         => _parameter;
-    private readonly ConstantExpression _defaultValue = CheckDefaultValue(parameter);
+    /// <summary>
+    /// 是否可选
+    /// </summary>
+    public bool IsOptional
+        => _parameter.IsOptional;
+    private readonly ConstantExpression? _defaultValue = CheckDefaultValue(parameter);
     /// <summary>
     /// 默认值
     /// </summary>
-    public ConstantExpression DefaultValue
+    public ConstantExpression? DefaultValue
         => _defaultValue;
     #endregion
     /// <summary>
@@ -37,8 +42,8 @@ public class ConstructorParameterMember(ConstructorInfo constructor, ParameterIn
     /// </summary>
     /// <param name="parameter"></param>
     /// <returns></returns>
-    public static ConstantExpression CheckDefaultValue(ParameterInfo parameter)
-    {        
+    public static ConstantExpression? CheckDefaultValue(ParameterInfo parameter)
+    {
         if (parameter.HasDefaultValue)
 #if NET8_0_OR_GREATER
             return Expression.Constant(parameter.DefaultValue, parameter.ParameterType);

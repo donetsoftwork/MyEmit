@@ -80,7 +80,7 @@ public class DictionaryCopier(Type dictionaryType, Type keyType, Type elementTyp
     public Expression CopyElement(IBuildContext context, IEmitBuilder builder, Expression dest, Expression sourceKey, Expression sourceElement, IEmitConverter keyConverter, IEmitConverter elementConverter)
     {        
         var scope = builder.CreateScope();
-        var key = scope.Declare(_keyType, "key");        
+        var key = scope.Declare(_keyType, "key");
         scope.Assign(key, context.Convert(scope, keyConverter, sourceKey));
         var sourceItem = scope.Temp(sourceElement.Type, sourceElement);
         var item = Expression.MakeIndex(dest, _itemProperty, [key]);

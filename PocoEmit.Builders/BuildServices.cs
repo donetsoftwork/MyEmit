@@ -18,7 +18,7 @@ public static class BuildServices
     /// <param name="type">类型</param>
     /// <param name="name">变量名</param>
     /// <returns></returns>
-    public static ParameterExpression Declare(this IEmitBuilder builder, Type type, string name = null)
+    public static ParameterExpression Declare(this IEmitBuilder builder, Type type, string? name = null)
     {
         var variable = Expression.Variable(type, name);
         builder.AddVariable(variable);
@@ -31,7 +31,7 @@ public static class BuildServices
     /// <param name="builder"></param>
     /// <param name="name">变量名</param>
     /// <returns></returns>
-    public static ParameterExpression Declare<T>(this IEmitBuilder builder, string name = null)
+    public static ParameterExpression Declare<T>(this IEmitBuilder builder, string? name = null)
         => Declare(builder, typeof(T), name);
     #endregion
     #region New
@@ -42,7 +42,7 @@ public static class BuildServices
     /// <param name="type">类型</param>
     /// <param name="name">变量名</param>
     /// <returns></returns>
-    public static ParameterExpression New(this IEmitBuilder builder, Type type, string name = null)
+    public static ParameterExpression New(this IEmitBuilder builder, Type type, string? name = null)
     {
         var variable = Declare(builder, type, name);
         builder.Assign(variable, Expression.New(type));
@@ -55,7 +55,7 @@ public static class BuildServices
     /// <param name="builder"></param>
     /// <param name="name">变量名</param>
     /// <returns></returns>
-    public static ParameterExpression New<T>(this IEmitBuilder builder, string name = null)
+    public static ParameterExpression New<T>(this IEmitBuilder builder, string? name = null)
         => New(builder, typeof(T), name);
     #endregion
     #region Temp

@@ -1,6 +1,5 @@
 using Hand.Cache;
 using Hand.Reflection;
-using PocoEmit.Cachers;
 using PocoEmit.Configuration;
 using PocoEmit.Copies;
 using PocoEmit.Members;
@@ -32,10 +31,10 @@ public abstract class CopierBuilderBase(IMapperOptions options)
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    public virtual IEmitCopier Build(in PairTypeKey key)
+    public virtual IEmitCopier? Build(in PairTypeKey key)
     {
         var destType = key.RightType;
-        TypeMemberCacher memberCacher = _options.MemberCacher;
+        var memberCacher = _options.MemberCacher;
         var dest = memberCacher.Get(destType);
         if (dest == null)
             return null;
@@ -74,7 +73,7 @@ public abstract class CopierBuilderBase(IMapperOptions options)
     private ComplexTypeCopier New(in PairTypeKey key, EventWaitHandle block, IEnumerable<IMemberConverter> members)
     {
         ComplexTypeCopier copier = new(_options, Wait(block, members));
-        ICacher<PairTypeKey, IEmitCopier> cacher = _options;
+        ICacher<PairTypeKey, IEmitCopier?> cacher = _options;
         // 提前设置复制器,避免重复构建
         cacher.TryCache(key, copier);
         return copier;

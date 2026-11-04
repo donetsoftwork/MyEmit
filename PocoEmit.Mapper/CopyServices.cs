@@ -3,9 +3,7 @@ using PocoEmit.Builders;
 using PocoEmit.Complexes;
 using PocoEmit.Configuration;
 using PocoEmit.Copies;
-using PocoEmit.Visitors;
 using System;
-using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -24,7 +22,7 @@ public static partial class MapperServices
     /// <typeparam name="TDest"></typeparam>
     /// <param name="mapper"></param>
     /// <returns></returns>
-    public static IPocoCopier<TSource, TDest> GetCopier<TSource, TDest>(this IMapper mapper)
+    public static IPocoCopier<TSource, TDest>? GetCopier<TSource, TDest>(this IMapper mapper)
         where TDest : class
     {
         var sourceType = typeof(TSource);
@@ -48,7 +46,7 @@ public static partial class MapperServices
     /// <param name="sourceType"></param>
     /// <param name="destType"></param>
     /// <returns></returns>
-    public static object GetObjectCopier(this IMapper mapper, Type sourceType, Type destType)
+    public static object? GetObjectCopier(this IMapper mapper, Type sourceType, Type destType)
     {
         var key = new PairTypeKey(sourceType, destType);
         var copier = mapper.GetEmitCopier(key);
@@ -70,7 +68,7 @@ public static partial class MapperServices
     /// <typeparam name="TDest"></typeparam>
     /// <param name="mapper"></param>
     /// <returns></returns>
-    public static Action<TSource, TDest> GetCopyAction<TSource, TDest>(this IMapper mapper)
+    public static Action<TSource, TDest>? GetCopyAction<TSource, TDest>(this IMapper mapper)
         where TDest : class
     {
         var sourceType = typeof(TSource);
@@ -94,7 +92,7 @@ public static partial class MapperServices
     /// <typeparam name="TDest"></typeparam>
     /// <param name="mapper"></param>
     /// <returns></returns>
-    public static IEmitCopier GetEmitCopier<TSource, TDest>(this IMapper mapper)
+    public static IEmitCopier? GetEmitCopier<TSource, TDest>(this IMapper mapper)
         => mapper.GetEmitCopier(new(typeof(TSource), typeof(TDest)));
     /// <summary>
     /// 获取Emit类型复制器
@@ -103,7 +101,7 @@ public static partial class MapperServices
     /// <param name="sourceType"></param>
     /// <param name="destType"></param>
     /// <returns></returns>
-    public static IEmitCopier GetEmitCopier(this IMapper mapper, Type sourceType, Type destType)
+    public static IEmitCopier? GetEmitCopier(this IMapper mapper, Type sourceType, Type destType)
         => mapper.GetEmitCopier(new(sourceType, destType));
     #endregion
     #region Copy
@@ -132,11 +130,11 @@ public static partial class MapperServices
     /// <typeparam name="TDest"></typeparam>
     /// <param name="mapper"></param>
     /// <returns></returns>
-    public static Expression<Action<TSource, TDest>> BuildCopier<TSource, TDest>(this IMapper mapper)
+    public static Expression<Action<TSource, TDest>>? BuildCopier<TSource, TDest>(this IMapper mapper)
         where TDest : class
     {
         return mapper.GetEmitCopier(new(typeof(TSource), typeof(TDest)))
-            .Build<TSource, TDest>(mapper);
+            ?.Build<TSource, TDest>(mapper);
     }
     /// <summary>
     /// 转换委托
@@ -210,7 +208,7 @@ public static partial class MapperServices
         /// <summary>
         /// 反射Compile方法
         /// </summary>
-        private static readonly MethodInfo CompileMethod = EmitHelper.GetActionMethodInfo<IEmitCopier, IMapper>((emit, mapper) => CompileCopier<long, object>(emit, mapper))
+        private static readonly MethodInfo CompileMethod = EmitHelper.GetActionMethodInfo<IEmitCopier, IMapper>((emit, mapper) => CompileCopier<long, object>(emit, mapper))!
             .GetGenericMethodDefinition();
         /// <summary>
         /// 反射调用编译方法
@@ -220,7 +218,7 @@ public static partial class MapperServices
         /// <param name="copier"></param>
         /// <param name="mapper"></param>
         /// <returns></returns>
-        internal static object Compile(Type sourceType, Type destType, IEmitCopier copier, IMapper mapper)
+        internal static object? Compile(Type sourceType, Type destType, IEmitCopier copier, IMapper mapper)
         {
             return CompileMethod.MakeGenericMethod(sourceType, destType)
                 .Invoke(null, [copier, mapper]);

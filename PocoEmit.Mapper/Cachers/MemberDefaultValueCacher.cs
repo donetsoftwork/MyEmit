@@ -1,8 +1,7 @@
 using Hand.Cache;
-using Hand.Creational;
+using PocoEmit.Builders;
 using PocoEmit.Configuration;
 using PocoEmit.Members;
-using System.Linq.Expressions;
 
 namespace PocoEmit.Cachers;
 
@@ -11,7 +10,7 @@ namespace PocoEmit.Cachers;
 /// </summary>
 /// <param name="provider"></param>
 public class MemberDefaultValueCacher(DefaultValueProvider provider)
-     : CacheFactoryBase<IEmitMemberWriter, ICreator<Expression>>()
+     : CacheFactoryBase<IEmitMemberWriter, IExpressionCreator?>()
 {
     #region 配置
     private readonly DefaultValueProvider _provider = provider;
@@ -22,8 +21,8 @@ public class MemberDefaultValueCacher(DefaultValueProvider provider)
         => _provider;
     #endregion
     /// <inheritdoc />
-    #region CacheFactoryBase<IEmitMemberWriter, ICreator<Expression>>
-    protected override ICreator<Expression> CreateNew(in IEmitMemberWriter key)
+    #region CacheFactoryBase<IEmitMemberWriter, IExpressionCreator>
+    protected override IExpressionCreator? CreateNew(in IEmitMemberWriter key)
         => _provider.BuildCore(key);
     #endregion
 }

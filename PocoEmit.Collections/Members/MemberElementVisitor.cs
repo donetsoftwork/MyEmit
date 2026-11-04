@@ -55,14 +55,14 @@ public class MemberElementVisitor(IMapperOptions options, MemberBundle bundle, T
         foreach (var member in bundle.EmitReaders.Values)
         {
             var itemType = member.ValueType;
-            if (PairTypeKey.CheckValueType(itemType, elementType))
+            if (ReflectionType.IsCompatible(itemType, elementType))
             {
                 return true;
             }
             else if (itemType.IsArray)
             {
                 if (itemType.GetElementType() is Type itemElementType
-                    && PairTypeKey.CheckValueType(itemElementType, elementType))
+                    && ReflectionType.IsCompatible(itemElementType, elementType))
                     return true;
             }
             else if(container.DictionaryCacher.Validate(itemType))
@@ -70,7 +70,7 @@ public class MemberElementVisitor(IMapperOptions options, MemberBundle bundle, T
                 var itemBundle = container.DictionaryCacher.Get(itemType);
                 if(itemBundle is null)
                     continue;
-                return PairTypeKey.CheckValueType(itemBundle.ValueType, elementType);
+                return ReflectionType.IsCompatible(itemBundle.ValueType, elementType);
 
             }
             else if (container.ListCacher.Validate(itemType))
@@ -78,14 +78,14 @@ public class MemberElementVisitor(IMapperOptions options, MemberBundle bundle, T
                 var itemBundle = container.ListCacher.Get(itemType);
                 if (itemBundle is null)
                     continue;
-                return PairTypeKey.CheckValueType(itemBundle.ElementType, elementType);
+                return ReflectionType.IsCompatible(itemBundle.ElementType, elementType);
             }
             else if (container.EnumerableCacher.Validate(itemType))
             {
                 var itemBundle = container.EnumerableCacher.Get(itemType);
                 if (itemBundle is null)
                     continue;
-                return PairTypeKey.CheckValueType(itemBundle.ElementType, elementType);
+                return ReflectionType.IsCompatible(itemBundle.ElementType, elementType);
             }
             else
             {
@@ -121,7 +121,7 @@ public class MemberElementVisitor(IMapperOptions options, MemberBundle bundle, T
         {
             var reader = kv.Value;
             var itemType = reader.ValueType;
-            if (PairTypeKey.CheckValueType(itemType, elementType))
+            if (ReflectionType.IsCompatible(itemType, elementType))
             {
                 builder.Add(callback(reader.Read(instance)));
             }
@@ -132,7 +132,7 @@ public class MemberElementVisitor(IMapperOptions options, MemberBundle bundle, T
             else if (itemType.IsArray)
             {
                 if (itemType.GetElementType() is Type itemElementType
-                    && PairTypeKey.CheckValueType(itemElementType, elementType))
+                    && ReflectionType.IsCompatible(itemElementType, elementType))
                 {
                     var array = builder.Declare(itemType, "array");
                     builder.Assign(array, reader.Read(instance));
@@ -170,13 +170,14 @@ public class MemberElementVisitor(IMapperOptions options, MemberBundle bundle, T
                 builder.Assign(enumerable, reader.Read(instance));
                 builder.Add(EnumerableVisitor.Travel(builder, enumerable, itemBundle, callback));
             }
-            else
-            {
+            //else
+            //{
 
-            }
+            //}
         }
         //return Expression.Block(expressions);
-        return null;
+        //return null;
+        return Expression.Empty();
     }
     /// <summary>
     /// 遍历成员
@@ -194,7 +195,7 @@ public class MemberElementVisitor(IMapperOptions options, MemberBundle bundle, T
         {
             var reader = kv.Value;
             var itemType = reader.ValueType;
-            if (PairTypeKey.CheckValueType(itemType, elementType))
+            if (ReflectionType.IsCompatible(itemType, elementType))
             {
                 builder.Add(callback(reader.Read(instance)));
             }
@@ -208,22 +209,25 @@ public class MemberElementVisitor(IMapperOptions options, MemberBundle bundle, T
                 TravelArray(options, builder, itemType, elementType, array, callback);
                 MergeItem(instance, builder, reader, array);
             }
-            else if (container.DictionaryCacher.Validate(itemType))
+            var dictionaryBundle = container.DictionaryCacher.Get(itemType);
+            if (dictionaryBundle is not null)
             {
                 var dictionary = builder.Declare(itemType, kv.Key);
-                TravelDictionary(options, builder, elementType, itemType, container.DictionaryCacher.Get(itemType), dictionary, callback);
+                TravelDictionary(options, builder, elementType, itemType, dictionaryBundle, dictionary, callback);
                 MergeItem(instance, builder, reader, dictionary);
             }
-            else if (container.ListCacher.Validate(itemType))
+            var listBundle = container.ListCacher.Get(itemType);
+            if (listBundle is not null)
             {
                 var list = builder.Declare(itemType, kv.Key);
-                TravelList(options, builder, itemType, elementType, container.ListCacher.Get(itemType), list, callback);
+                TravelList(options, builder, itemType, elementType, listBundle, list, callback);
                 MergeItem(instance, builder, reader, list);
             }
-            else if (container.EnumerableCacher.Validate(itemType))
+            var enumerableBundle = container.EnumerableCacher.Get(itemType);
+            if (enumerableBundle is not null)
             {
                 var enumerable = builder.Declare(itemType, kv.Key);
-                TravelEnumerable(options, builder, itemType, elementType, container.EnumerableCacher.Get(itemType), enumerable, callback);
+                TravelEnumerable(options, builder, itemType, elementType, enumerableBundle, enumerable, callback);
                 MergeItem(instance, builder, reader, enumerable);
             }
             else if(options.CheckPrimitive(itemType))
@@ -253,8 +257,8 @@ public class MemberElementVisitor(IMapperOptions options, MemberBundle bundle, T
     /// <param name="callback"></param>
     public static void TravelArray(IMapperOptions options, IEmitBuilder builder, Type arrayType, Type elementType, Expression array, Func<Expression, Expression> callback)
     {
-        var valueType = arrayType.GetElementType();
-        if (PairTypeKey.CheckValueType(valueType, elementType))
+        var valueType = arrayType.GetElementType()!;
+        if (ReflectionType.IsCompatible(valueType, elementType))
         {
             builder.Add(ArrayVisitor.Travel(builder, array, callback));
         }
@@ -283,7 +287,7 @@ public class MemberElementVisitor(IMapperOptions options, MemberBundle bundle, T
             return;
         var keyType = bundle.KeyType;
         var valueType = bundle.ValueType;
-        if (PairTypeKey.CheckValueType(valueType, elementType))
+        if (ReflectionType.IsCompatible(valueType, elementType))
         {
             builder.Add(DictionaryValuesVisitor.Travel(builder, dictionary, bundle.Values, callback));
         }
@@ -311,7 +315,7 @@ public class MemberElementVisitor(IMapperOptions options, MemberBundle bundle, T
         if (bundle is null)
             return;
         var valueType = bundle.ElementType;
-        if (PairTypeKey.CheckValueType(valueType, elementType))
+        if (ReflectionType.IsCompatible(valueType, elementType))
         {
             builder.Add(ListVisitor.Travel(builder, list, bundle.Count, bundle.Items, (_, item) => callback(item)));
         }
@@ -339,7 +343,7 @@ public class MemberElementVisitor(IMapperOptions options, MemberBundle bundle, T
         if (bundle is null)
             return;
         var valueType = bundle.ElementType;
-        if (PairTypeKey.CheckValueType(valueType, elementType))
+        if (ReflectionType.IsCompatible(valueType, elementType))
         {
             builder.Add(EnumerableVisitor.Travel(builder, enumerable, bundle, callback));
         }

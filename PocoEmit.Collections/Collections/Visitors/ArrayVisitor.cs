@@ -20,7 +20,7 @@ public class ArrayVisitor(Type arrayType, Type elementType)
     /// </summary>
     /// <param name="arrayType"></param>
     public ArrayVisitor(Type arrayType)
-        : this(arrayType, arrayType.GetElementType())
+        : this(arrayType, arrayType.GetElementType()!)
     {
     }
     #region 配置

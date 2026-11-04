@@ -1,7 +1,3 @@
-using Hand.Reflection;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 
 namespace PocoEmit.Reflection;
@@ -9,8 +5,8 @@ namespace PocoEmit.Reflection;
 /// <summary>
 /// 默认反射构造函数
 /// </summary>
-public class DefaultReflectionConstructor(bool parameterCountDesc)
-    : IReflectionConstructor
+public class DefaultReflectionMethod(bool parameterCountDesc)
+    : IReflectionMethod
 {
     #region 配置
     private readonly bool _parameterCountDesc = parameterCountDesc;
@@ -21,9 +17,21 @@ public class DefaultReflectionConstructor(bool parameterCountDesc)
         => _parameterCountDesc;
     #endregion
     /// <inheritdoc />
-    public virtual ConstructorInfo GetConstructor(Type instanceType)
+    public virtual ConstructorInfo? GetConstructor(Type instanceType)
     {
-        return Sort(GetConstructors(instanceType))
+        return Sort(instanceType.GetConstructors())
+            .FirstOrDefault();
+    }
+    /// <inheritdoc />
+    public virtual MethodInfo? GetStaticMethod(Type declareType, Type sourceType, Type destType)
+    {
+        return Sort(GetStaticMethods(declareType, sourceType, destType))
+            .FirstOrDefault();
+    }
+    /// <inheritdoc />
+    public virtual MethodInfo? GetInstanceMethod(Type instanceType, Type destType)
+    {
+        return Sort(GetInstanceMethods(instanceType, destType))
             .FirstOrDefault();
     }
     /// <summary>
@@ -31,22 +39,46 @@ public class DefaultReflectionConstructor(bool parameterCountDesc)
     /// </summary>
     /// <param name="list"></param>
     /// <returns></returns>
-    protected virtual IEnumerable<ConstructorInfo> Sort(IEnumerable<ConstructorInfo> list)
+    protected virtual IEnumerable<TMethod> Sort<TMethod>(IEnumerable<TMethod> list)
+        where TMethod : MethodBase
     {
         if (_parameterCountDesc)
             return list.OrderByDescending(c => c.GetParameters().Length);
         return list.OrderBy(c => c.GetParameters().Length);
     }
     /// <summary>
-    /// 获取所有构造函数
+    /// 获取转化类型静态方法
+    /// </summary>
+    /// <param name="declareType"></param>
+    /// <param name="sourceType"></param>
+    /// <param name="destType"></param>
+    /// <returns></returns>
+    public static IEnumerable<MethodInfo> GetStaticMethods(Type declareType, Type sourceType, Type destType)
+        => declareType.GetMethods()
+            .Where(method => CheckStaticConvertMethod(method, sourceType, destType));
+    /// <summary>
+    /// 获取转化类型实例方法
     /// </summary>
     /// <param name="instanceType"></param>
+    /// <param name="destType"></param>
     /// <returns></returns>
-    protected virtual IEnumerable<ConstructorInfo> GetConstructors(Type instanceType)
-        => instanceType.GetConstructors();
-
+    public static IEnumerable<MethodInfo> GetInstanceMethods(Type instanceType, Type destType)
+        => instanceType.GetMethods()
+            .Where(c => !c.IsStatic && c.ReturnType == destType);
     /// <summary>
-    /// 默认反射构造函数实例
+    /// 判断是否为类型转化静态方法
     /// </summary>
-    public static readonly DefaultReflectionConstructor Default = new(false);
+    /// <param name="method"></param>
+    /// <param name="sourceType"></param>
+    /// <param name="destType"></param>
+    /// <returns></returns>
+    public static bool CheckStaticConvertMethod(MethodInfo method, Type sourceType, Type destType)
+    {
+        if (method.IsStatic && method.ReturnType == destType)
+        {
+            var parameters = method.GetParameters();
+            return parameters.Length >= 1 && parameters[0].ParameterType.IsAssignableFrom(sourceType);
+        }
+        return false;
+    }
 }

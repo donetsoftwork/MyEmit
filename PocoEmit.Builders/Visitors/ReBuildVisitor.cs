@@ -50,8 +50,11 @@ public class ReBuildVisitor(IDictionary<ParameterExpression, ParameterExpression
     /// <returns></returns>
     private bool TryReplaceVariable(ParameterExpression variable, out ParameterExpression variable2)
     {
-        if (_parameters.TryGetValue(variable, out variable2))
+        if (_parameters.TryGetValue(variable, out var value))
+        {
+            variable2 = value;
             return true;
+        }
         variable2 = variable;
         return false;
     }
@@ -101,7 +104,12 @@ public class ReBuildVisitor(IDictionary<ParameterExpression, ParameterExpression
     internal protected override Expression VisitCore(Expression node)
     {
         if (node.NodeType == ExpressionType.Lambda && node is LambdaExpression lambda)
-            return Expression.Lambda(Visit(lambda.Body), lambda.Name, lambda.TailCall, CheckVariables(lambda.Parameters));
+        {
+            var body = Visit(lambda.Body);
+            if (body is not null)
+                return Expression.Lambda(body, lambda.Name, lambda.TailCall, CheckVariables(lambda.Parameters));
+        }
+            
         return base.VisitCore(node);
     }
     /// <summary>

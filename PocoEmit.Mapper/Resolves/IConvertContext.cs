@@ -1,5 +1,3 @@
-using System;
-
 namespace PocoEmit.Resolves;
 
 /// <summary>
@@ -12,7 +10,8 @@ public interface IConvertContext : IDisposable
     /// </summary>
     /// <param name="source"></param>
     /// <param name="dest"></param>
-    void SetCache<TSource, TDest>(TSource source, TDest dest);
+    void SetCache<TSource, TDest>(TSource source, TDest dest)
+         where TSource : notnull;
     /// <summary>
     /// 读取缓存
     /// </summary>
@@ -21,5 +20,6 @@ public interface IConvertContext : IDisposable
     /// <param name="source"></param>
     /// <param name="dest"></param>
     /// <returns></returns>
-    bool TryGetCache<TSource, TDest>(TSource source, out TDest dest);
+    bool TryGetCache<TSource, TDest>(TSource source, out TDest? dest)
+         where TSource : notnull;
 }

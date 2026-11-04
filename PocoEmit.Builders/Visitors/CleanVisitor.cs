@@ -33,6 +33,8 @@ public class CleanVisitor : ExpressionVisitor
                 {       
                     var replaceVisitor = new ReplaceVisitor(parameter, left);
                     var assignExpression = replaceVisitor.Visit(rightBlock);
+                    if (assignExpression is null)
+                        return base.VisitBinary(node);
                     if (assignExpression.NodeType == ExpressionType.Block && assignExpression is BlockExpression assignBlock)
                     {
                         if (assignBlock.Result == left)
@@ -68,6 +70,6 @@ public class CleanVisitor : ExpressionVisitor
     /// <param name="expressions"></param>
     /// <returns></returns>
     public static IEnumerable<Expression> Clean(IEnumerable<Expression> expressions)
-        => expressions.Select(Instance.Visit)
-            .Where(item => item.NodeType != ExpressionType.Default);
+        => expressions.Select(item => Instance.Visit(item))
+            .Where(item => item is not null && item.NodeType != ExpressionType.Default);
 }

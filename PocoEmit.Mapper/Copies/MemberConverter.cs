@@ -56,12 +56,13 @@ public sealed class MemberConverter(IMapperOptions options, IEmitReader sourceRe
     /// <inheritdoc />
     public Expression ConvertMember(IBuildContext context, IEmitBuilder builder, Expression sourceMember, Expression dest)
     {
-        var sourceType = sourceMember.Type;        
+        var sourceType = sourceMember.Type;
         // 基础类型直接赋值(忽略null判断)
         if (_options.CheckPrimitive(sourceType))
             return _destWriter.Write(dest, _converter.Convert(sourceMember));
         var scope = builder.CreateScope();
-        var destWrite = _destWriter.Write(dest, context.Convert(scope, _converter, sourceMember));
+        var value = context.Convert(scope, _converter, sourceMember);
+        var destWrite = _destWriter.Write(dest, value);
         scope.Add(destWrite);
         return Expression.IfThen(Expression.NotEqual(sourceMember, Expression.Constant(null)), scope.Create());
         //        var defaultValue = _options.DefaultValueBuilder.Build(_destWriter)

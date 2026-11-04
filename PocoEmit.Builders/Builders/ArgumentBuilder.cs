@@ -1,6 +1,4 @@
 using Hand.Reflection;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
 
 namespace PocoEmit.Builders;
@@ -50,7 +48,7 @@ public class ArgumentBuilder(ParameterExpression argument)
     {
         var destType = result.Type;
         var argumentType = _argument.Type;
-        var variables = CheckVariables(_variables, parameters);        
+        var variables = CheckVariables(_variables, parameters);
         if (checkNull && PairTypeKey.CheckNullCondition(argumentType))
         {
             var body = Create([], _expressions);

@@ -1,11 +1,8 @@
-using Hand.Creational;
 using Hand.Reflection;
 using PocoEmit.Builders;
 using PocoEmit.Cachers;
 using PocoEmit.Collections;
 using PocoEmit.Members;
-using System;
-using System.Collections.Generic;
 using System.Linq.Expressions;
 
 namespace PocoEmit.Configuration;
@@ -55,21 +52,21 @@ public class DefaultValueProvider
     /// </summary>
     /// <param name="entityType"></param>
     /// <returns></returns>
-    public ICreator<Expression> Build(Type entityType)
+    public IExpressionCreator? Build(Type entityType)
         => _typeCacher.Get(entityType);
     /// <summary>
     /// 构造属性默认值
     /// </summary>
     /// <param name="member"></param>
     /// <returns></returns>
-    public ICreator<Expression> Build(IEmitMemberWriter member)
+    public IExpressionCreator? Build(IEmitMemberWriter member)
         => _memberCacher.Get(member);
     /// <summary>
     /// 构造属性默认值
     /// </summary>
     /// <param name="parameter"></param>
     /// <returns></returns>
-    public ICreator<Expression> Build(ConstructorParameterMember parameter)
+    public IExpressionCreator? Build(ConstructorParameterMember parameter)
         => _parameterCacher.Get(parameter);
     #endregion
     #region BuildCore
@@ -78,7 +75,7 @@ public class DefaultValueProvider
     /// </summary>
     /// <param name="member"></param>
     /// <returns></returns>
-    internal protected virtual ICreator<Expression> BuildCore(IEmitMemberWriter member)
+    internal protected virtual IExpressionCreator? BuildCore(IEmitMemberWriter member)
     {
         // 属性(字段)注入配置
         if (_options.TryGetConfig(member.Info, out var memberBuilder))
@@ -90,14 +87,14 @@ public class DefaultValueProvider
     /// </summary>
     /// <param name="parameter"></param>
     /// <returns></returns>
-    internal protected virtual ICreator<Expression> BuildCore(ConstructorParameterMember parameter)
+    internal protected virtual IExpressionCreator? BuildCore(ConstructorParameterMember parameter)
         => BuildCore(parameter.ValueType);
     /// <summary>
     /// 类型默认值
     /// </summary>
     /// <param name="entityType"></param>
     /// <returns></returns>
-    internal protected virtual ICreator<Expression> BuildCore(Type entityType)
+    internal protected virtual IExpressionCreator? BuildCore(Type entityType)
     {
         var builder = new DefaultValueBuilder(this);
         return builder.Check(entityType);
@@ -137,7 +134,7 @@ public class DefaultValueProvider
     private void CheckMember(IEmitBuilder builder, Expression entity, IEmitMemberWriter memberWriter)
     {
         var memberType = memberWriter.ValueType;
-        Expression expression;          
+        Expression? expression;
         if (builder is DefaultValueBuilder defaultValueBuilder)
         {
             // 避免死循环
@@ -154,8 +151,9 @@ public class DefaultValueProvider
         {
             // 读取器缓存
             var readerCacher = MemberContainer.Instance.MemberReaderCacher;
+            var memberReader = readerCacher.Get(memberWriter.Info);
             // 如果存在读取器
-            if (readerCacher.Get(memberWriter.Info) is var memberReader)
+            if (memberReader is not null)
             {
                 // 为Default才注入属性(字段)
                 builder.IfDefault(

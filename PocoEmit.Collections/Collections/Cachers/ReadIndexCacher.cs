@@ -10,7 +10,7 @@ namespace PocoEmit.Collections.Cachers;
 /// 索引器缓存
 /// </summary>
 internal class ReadIndexCacher(CollectionContainer container)
-    : CacheFactoryBase<Type, IEmitIndexMemberReader>(container)
+    : CacheFactoryBase<Type, IEmitIndexMemberReader?>(container)
 {
     #region 配置
     private readonly CollectionContainer _container = container;
@@ -21,7 +21,7 @@ internal class ReadIndexCacher(CollectionContainer container)
         => _container;
     #endregion
     /// <inheritdoc />
-    protected override IEmitIndexMemberReader CreateNew(in Type key)
+    protected override IEmitIndexMemberReader? CreateNew(in Type key)
     {
         if (key.IsArray)
             return ArrayMemberIndex.Instance;
@@ -34,7 +34,7 @@ internal class ReadIndexCacher(CollectionContainer container)
     /// </summary>
     /// <param name="bundle"></param>
     /// <returns></returns>
-    private static PropertyIndexMemberReader CreateByList(ListBundle bundle)
+    private static PropertyIndexMemberReader? CreateByList(ListBundle bundle)
         => bundle == null ? null : new(bundle.Items);
     /// <summary>
     /// 获取列表索引读取器
@@ -42,9 +42,9 @@ internal class ReadIndexCacher(CollectionContainer container)
     /// <param name="listType"></param>
     /// <param name="bundle"></param>
     /// <returns></returns>
-    public IEmitIndexMemberReader GetByList(Type listType, ListBundle bundle)
+    public IEmitIndexMemberReader? GetByList(Type listType, ListBundle bundle)
     {
-        if (TryGetCache(listType, out IEmitIndexMemberReader reader))
+        if (TryGetCache(listType, out IEmitIndexMemberReader? reader))
             return reader;
         Save(listType, reader = CreateByList(bundle));
         return reader;

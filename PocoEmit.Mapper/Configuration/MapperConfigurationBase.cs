@@ -1,14 +1,13 @@
-using Hand.Creational;
 using Hand.Reflection;
 using PocoEmit.Activators;
 using PocoEmit.Builders;
+using PocoEmit.Cachers;
 using PocoEmit.Converters;
 using PocoEmit.Copies;
 using PocoEmit.Maping;
+using PocoEmit.Members;
 using PocoEmit.Reflection;
-using System;
 using System.Collections.Concurrent;
-using System.Linq.Expressions;
 using System.Reflection;
 
 namespace PocoEmit.Configuration;
@@ -28,31 +27,32 @@ public abstract partial class MapperConfigurationBase
     {
         // 初始化配置
         var concurrencyLevel = options.ConcurrencyLevel;
-
-        _copiers = new ConcurrentDictionary<PairTypeKey, IEmitCopier>(concurrencyLevel, options.CopierCapacity);
+        _activatorBundles = new ConcurrentDictionary<Type, ActivatorBundle?>(concurrencyLevel, options.MemberBundleCapacity);
+        _copiers = new ConcurrentDictionary<PairTypeKey, IEmitCopier?>(concurrencyLevel, options.CopierCapacity);
         _copyConfiguration = new ConcurrentDictionary<PairTypeKey, IEmitCopier>(concurrencyLevel, options.CopierConfigurationCapacity);
         _activeConfiguration = new ConcurrentDictionary<Type, IEmitActivator>(concurrencyLevel, options.ActivatorConfigurationCapacity);
         _argumentActiveConfiguration = new ConcurrentDictionary<PairTypeKey, IEmitActivator>(concurrencyLevel, options.ArgumentActivatorConfigurationCapacity);
         _checkMembers = new ConcurrentDictionary<PairTypeKey, Delegate>();
         _matchConfiguration = new ConcurrentDictionary<PairTypeKey, IMemberMatch>(concurrencyLevel, options.MatchCapacity);
         _primitiveTypes = new ConcurrentDictionary<Type, bool>(concurrencyLevel, options.PrimitiveCapacity);
-        _defaultValueConfiguration = new ConcurrentDictionary<Type, ICreator<Expression>>(concurrencyLevel, options.DefaultValueCapacity);
+        _defaultValueConfiguration = new ConcurrentDictionary<Type, IExpressionCreator>(concurrencyLevel, options.DefaultValueCapacity);
         _defaultValueConfiguration.TryAdd(typeof(IMapper), ConstantBuilder.Create<IMapper>(this));
-        _memberDefaultValueConfiguration = new ConcurrentDictionary<MemberInfo, ICreator<Expression>>(concurrencyLevel, options.MemberDefaultValueCapacity);
-        _contextConverters = new ConcurrentDictionary<PairTypeKey, IEmitContextConverter>(concurrencyLevel, options.ContextConverterCapacity);
-        _reflectionConstructor = DefaultReflectionConstructor.Default;        
-        _recognizer = new Recognizer(options.Comparison);
-        _defaultMatcher = new MemberNameMatcher(_recognizer);                
+        _memberDefaultValueConfiguration = new ConcurrentDictionary<MemberInfo, IExpressionCreator>(concurrencyLevel, options.MemberDefaultValueCapacity);
+        _contextConverters = new ConcurrentDictionary<PairTypeKey, IEmitContextConverter?>(concurrencyLevel, options.ContextConverterCapacity);
+        _reflectionMethod = new DefaultReflectionMethod(options.ParameterCountDesc);
+        _recognizer = new MapRecognizer(options.Comparison);
+        _defaultMatcher = new MemberNameMatcher(_recognizer);
         ConvertBuilder = new ComplexConvertBuilder(this);
         _copierBuilder = new CopierBuilder(this);
         _copierFactory = new CopierFactory(this);
         _primitives = new PrimitiveConfiguration(this);
         _defaultValueProvider = new DefaultValueProvider(this);
         _cached = options.Cached;
+        _activatorBundleCacher = new(this);
     }
     #region 配置
     private CopierBuilder _copierBuilder;
-    private IReflectionConstructor _reflectionConstructor;
+    private IReflectionMethod _reflectionMethod;
     /// <summary>
     /// 默认成员匹配
     /// </summary>
@@ -60,7 +60,8 @@ public abstract partial class MapperConfigurationBase
     /// <summary>
     /// 识别器
     /// </summary>
-    private readonly Recognizer _recognizer;
+    private readonly MapRecognizer _recognizer;
+    private readonly ActivatorBundleCacher _activatorBundleCacher;
     /// <summary>
     /// 复制器
     /// </summary>
@@ -80,10 +81,10 @@ public abstract partial class MapperConfigurationBase
     /// <summary>
     /// 反射获取构造函数
     /// </summary>
-    public IReflectionConstructor ReflectionConstructor
+    public IReflectionMethod ReflectionMethod
     {
-        get => _reflectionConstructor;
-        internal set => _reflectionConstructor = value;
+        get => _reflectionMethod;
+        internal set => _reflectionMethod = value;
     }
     #endregion
     #region IMapperOptions
@@ -94,8 +95,11 @@ public abstract partial class MapperConfigurationBase
         set => _defaultMatcher = value ?? throw new ArgumentNullException(nameof(value));
     }
     /// <inheritdoc />
-    public Recognizer Recognizer 
+    public MapRecognizer Recognizer 
         => _recognizer;
+    /// <inheritdoc />
+    public ActivatorBundleCacher ActivatorBundleCacher
+        => _activatorBundleCacher;
     /// <inheritdoc />
     public CopierBuilder CopierBuilder 
     { 
@@ -120,7 +124,7 @@ public abstract partial class MapperConfigurationBase
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    public virtual IEmitCopier GetEmitCopier(in PairTypeKey key)
+    public virtual IEmitCopier? GetEmitCopier(in PairTypeKey key)
         => _copierFactory.Get(key);
     /// <summary>
     /// 是否基础类型
@@ -129,13 +133,21 @@ public abstract partial class MapperConfigurationBase
     /// <returns></returns>
     public bool CheckPrimitive(Type type)
         => _primitives.Get(type);
+    #region IReflectionMethod
     /// <inheritdoc />
-    public virtual ConstructorInfo GetConstructor(Type instanceType)
-        => _reflectionConstructor.GetConstructor(instanceType);
+    public virtual ConstructorInfo? GetConstructor(Type instanceType)
+        => _reflectionMethod.GetConstructor(instanceType);
     /// <inheritdoc />
-    public IEmitActivator GetEmitActivator(in PairTypeKey key)
+    public virtual MethodInfo? GetStaticMethod(Type declareType, Type sourceType, Type destType)
+        => _reflectionMethod.GetStaticMethod(declareType, sourceType, destType);
+    /// <inheritdoc />
+    public virtual MethodInfo? GetInstanceMethod(Type declareType, Type destType)
+        => _reflectionMethod.GetInstanceMethod(declareType, destType);
+    #endregion
+    /// <inheritdoc />
+    public IEmitActivator? GetEmitActivator(in PairTypeKey key)
     {
-        if (_argumentActiveConfiguration.TryGetValue(key, out IEmitActivator activator) || _activeConfiguration.TryGetValue(key.RightType, out activator))
+        if (_argumentActiveConfiguration.TryGetValue(key, out var activator) || _activeConfiguration.TryGetValue(key.RightType, out activator))
             return activator;
         return activator;
     }

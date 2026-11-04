@@ -1,7 +1,6 @@
 using Hand.Creational;
 using PocoEmit.Builders;
 using PocoEmit.Configuration;
-using System;
 using System.Linq.Expressions;
 
 namespace PocoEmit;
@@ -17,7 +16,7 @@ public static partial class MapperServices
     /// <typeparam name="TValue"></typeparam>
     /// <param name="mapper"></param>
     /// <returns></returns>
-    public static Expression<Func<TValue>> BuildCreateFunc<TValue>(this IMapper mapper)
+    public static Expression<Func<TValue>>? BuildCreateFunc<TValue>(this IMapper mapper)
     {
         IMapperOptions options = (IMapperOptions)mapper;
         var builder = options.DefaultValueProvider.BuildCore(typeof(TValue));
@@ -33,7 +32,7 @@ public static partial class MapperServices
     /// <typeparam name="TValue"></typeparam>
     /// <param name="mapper"></param>
     /// <returns></returns>
-    public static Func<TValue> GetCreateFunc<TValue>(this IMapper mapper)
+    public static Func<TValue>? GetCreateFunc<TValue>(this IMapper mapper)
     {
         IMapperOptions options = (IMapperOptions)mapper;
         var builder = options.DefaultValueProvider.BuildCore(typeof(TValue));
@@ -53,7 +52,7 @@ public static partial class MapperServices
     /// <typeparam name="TValue"></typeparam>
     /// <param name="mapper"></param>
     /// <returns></returns>
-    public static Expression<Action<TValue>> BuildCheckAction<TValue>(this IMapper mapper)
+    public static Expression<Action<TValue>>? BuildCheckAction<TValue>(this IMapper mapper)
     {
         IMapperOptions options = (IMapperOptions)mapper;
         var entity = Expression.Parameter(typeof(TValue), "entity");

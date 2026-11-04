@@ -1,8 +1,10 @@
 <Project>
 
 	<PropertyGroup>
-		<VersionBase>0.8.8</VersionBase>
+		<VersionBase>0.8.9</VersionBase>
 		<LangVersion>Latest</LangVersion>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
 		<Authors>jiangxiangji</Authors>
 		<Company>MyEmit</Company>

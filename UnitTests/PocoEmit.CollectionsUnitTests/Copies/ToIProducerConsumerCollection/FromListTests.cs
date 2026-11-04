@@ -34,6 +34,7 @@ public class FromListTests : CollectionTestBase
         AutoUserDTO[] source = [new AutoUserDTO { UserId = "222", UserName = "Jxj" }, new AutoUserDTO { UserId = "333", UserName = "李四" }];
         IProducerConsumerCollection<User> result = new ConcurrentBag<User>();
         var copier = _mapper.GetCopier<AutoUserDTO[], IProducerConsumerCollection<User>>();
+        Assert.NotNull(copier);
         copier.Copy(source, result);
         Assert.Equal(source.Length, result.Count);
     }

@@ -10,5 +10,5 @@ public interface IObjectConverter
     /// </summary>
     /// <param name="source"></param>
     /// <returns></returns>
-    object ConvertObject(object source);
+    object? ConvertObject(object source);
 }

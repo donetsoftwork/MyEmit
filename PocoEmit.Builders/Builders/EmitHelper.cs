@@ -16,14 +16,14 @@ public static class EmitHelper
     /// </summary>
     /// <param name="delegate"></param>
     /// <returns></returns>
-    public static Expression CheckMethodCallInstance(Delegate @delegate)
+    public static Expression? CheckMethodCallInstance(Delegate @delegate)
         => CheckMethodCallInstance(@delegate.Target);
     /// <summary>
     /// 检查调用对象
     /// </summary>
     /// <param name="instance"></param>
     /// <returns></returns>
-    public static Expression CheckMethodCallInstance(object instance)
+    public static Expression? CheckMethodCallInstance(object? instance)
     {
         if (instance is null)
             return null;
@@ -101,7 +101,7 @@ public static class EmitHelper
     /// <typeparam name="T"></typeparam>
     /// <param name="expression"></param>
     /// <returns></returns>
-    public static MethodInfo GetMethodInfo<T>(Expression<Func<T>> expression)
+    public static MethodInfo? GetMethodInfo<T>(Expression<Func<T>> expression)
         => GetBodyMethod(expression);
     /// <summary>
     /// 从表达式提取方法
@@ -110,7 +110,7 @@ public static class EmitHelper
     /// <typeparam name="TResult"></typeparam>
     /// <param name="expression"></param>
     /// <returns></returns>
-    public static MethodInfo GetMethodInfo<TArgument, TResult>(Expression<Func<TArgument, TResult>> expression)
+    public static MethodInfo? GetMethodInfo<TArgument, TResult>(Expression<Func<TArgument, TResult>> expression)
         => GetBodyMethod(expression);
     /// <summary>
     /// 从表达式提取方法
@@ -120,14 +120,14 @@ public static class EmitHelper
     /// <typeparam name="TResult"></typeparam>
     /// <param name="expression"></param>
     /// <returns></returns>
-    public static MethodInfo GetMethodInfo<T1, T2, TResult>(Expression<Func<T1, T2, TResult>> expression)
+    public static MethodInfo? GetMethodInfo<T1, T2, TResult>(Expression<Func<T1, T2, TResult>> expression)
         => GetBodyMethod(expression);
     /// <summary>
     /// 从表达式提取方法
     /// </summary>
     /// <param name="expression"></param>
     /// <returns></returns>
-    public static MethodInfo GetActionMethodInfo(Expression<Action> expression)
+    public static MethodInfo? GetActionMethodInfo(Expression<Action> expression)
         => GetBodyMethod(expression);
     /// <summary>
     /// 从表达式提取方法
@@ -135,7 +135,7 @@ public static class EmitHelper
     /// <typeparam name="TArgument"></typeparam>
     /// <param name="expression"></param>
     /// <returns></returns>
-    public static MethodInfo GetActionMethodInfo<TArgument>(Expression<Action<TArgument>> expression)
+    public static MethodInfo? GetActionMethodInfo<TArgument>(Expression<Action<TArgument>> expression)
         => GetBodyMethod(expression);
     /// <summary>
     /// 从表达式提取方法
@@ -144,7 +144,7 @@ public static class EmitHelper
     /// <typeparam name="T2"></typeparam>
     /// <param name="expression"></param>
     /// <returns></returns>
-    public static MethodInfo GetActionMethodInfo<T1, T2>(Expression<Action<T1, T2>> expression)
+    public static MethodInfo? GetActionMethodInfo<T1, T2>(Expression<Action<T1, T2>> expression)
         => GetBodyMethod(expression);
     /// <summary>
     /// 从表达式提取属性
@@ -153,7 +153,7 @@ public static class EmitHelper
     /// <typeparam name="TProperty"></typeparam>
     /// <param name="expression"></param>
     /// <returns></returns>
-    public static PropertyInfo GetPropertyInfo<TInstance, TProperty>(Expression<Func<TInstance, TProperty>> expression)
+    public static PropertyInfo? GetPropertyInfo<TInstance, TProperty>(Expression<Func<TInstance, TProperty>> expression)
     {
         if(GetBodyMember(expression) is PropertyInfo property)
             return property;
@@ -164,7 +164,7 @@ public static class EmitHelper
     /// </summary>
     /// <param name="expression"></param>
     /// <returns></returns>
-    private static MethodInfo GetBodyMethod(LambdaExpression expression)
+    private static MethodInfo? GetBodyMethod(LambdaExpression expression)
     {
         if(expression.Body is MethodCallExpression callExpression)
             return callExpression.Method;
@@ -175,7 +175,7 @@ public static class EmitHelper
     /// </summary>
     /// <param name="expression"></param>
     /// <returns></returns>
-    private static MemberInfo GetBodyMember(LambdaExpression expression)
+    private static MemberInfo? GetBodyMember(LambdaExpression expression)
     {
         if (expression.Body is MemberExpression memberExpression)
             return memberExpression.Member;
@@ -231,7 +231,7 @@ public static class EmitHelper
     /// <returns></returns>
     public static Expression CheckType(Expression value, Type valueType)
     {
-        if (PairTypeKey.CheckValueType(value.Type, valueType))
+        if (ReflectionType.IsCompatible(value.Type, valueType))
             return value;
         return Expression.Convert(value, valueType);
     }

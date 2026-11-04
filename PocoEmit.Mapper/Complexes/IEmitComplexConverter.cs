@@ -22,11 +22,11 @@ public interface IEmitComplexConverter
     /// </summary>
     /// <param name="context"></param>
     /// <returns></returns>
-    LambdaExpression Build(IBuildContext context);
+    LambdaExpression? Build(IBuildContext context);
     /// <summary>
     /// 构造上下文表达式
     /// </summary>
     /// <param name="context"></param>
     /// <returns></returns>
-    LambdaExpression BuildWithContext(IBuildContext context);
+    LambdaExpression? BuildWithContext(IBuildContext context);
 }

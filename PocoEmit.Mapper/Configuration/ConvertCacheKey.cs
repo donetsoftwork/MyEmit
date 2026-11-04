@@ -36,7 +36,7 @@ public readonly struct ConvertCacheKey(object source, Type destType)
     public bool Equals(ConvertCacheKey other)
         => _destType.Equals(other._destType) && _source.Equals(other._source);
     /// <inheritdoc />
-    public override bool Equals(object other)
+    public override bool Equals(object? other)
         => other is ConvertCacheKey key && Equals(key);
     #endregion
 }

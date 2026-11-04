@@ -35,6 +35,6 @@ public class EmitDispose
     /// <summary>
     /// 获取Dispose方法
     /// </summary>
-    private static readonly MethodInfo _disposeMethod = EmitHelper.GetActionMethodInfo((IDisposable disposable) => disposable.Dispose());
+    private static readonly MethodInfo _disposeMethod = EmitHelper.GetActionMethodInfo((IDisposable disposable) => disposable.Dispose())!;
     #endregion
 }

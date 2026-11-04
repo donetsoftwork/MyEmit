@@ -2,7 +2,6 @@ using Hand.Reflection;
 using PocoEmit.Collections.Bundles;
 using PocoEmit.Collections.Copies;
 using PocoEmit.Configuration;
-using System;
 
 namespace PocoEmit.Copies;
 
@@ -27,7 +26,7 @@ public class CopyToCollection(IMapperOptions options)
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    public IEmitCopier ToCollection(in PairTypeKey key)
+    public IEmitCopier? ToCollection(in PairTypeKey key)
         => Create(key.LeftType, key.RightType, true);
     /// <summary>
     /// 构造复制器
@@ -36,13 +35,13 @@ public class CopyToCollection(IMapperOptions options)
     /// <param name="destType"></param>
     /// <param name="clear"></param>
     /// <returns></returns>
-    public IEmitCopier Create(Type sourceType, Type destType, bool clear = true)
+    public IEmitCopier? Create(Type sourceType, Type destType, bool clear = true)
     {
         var container = CollectionContainer.Instance;
         if(!container.CollectionCacher.Validate(destType, out var destBundle))
             return null;
         if(sourceType.IsArray)
-            return ArrayToCollection(sourceType, sourceType.GetElementType(), destType, destBundle, clear);
+            return ArrayToCollection(sourceType, sourceType.GetElementType()!, destType, destBundle, clear);
         if(container.DictionaryCacher.Validate(sourceType, out var dictionaryBundle))
             return DictionaryToCollection(sourceType, dictionaryBundle, destType, destBundle, clear);
         if (container.ListCacher.Validate(sourceType, out var listBundle))
@@ -81,7 +80,7 @@ public class CopyToCollection(IMapperOptions options)
     /// <param name="destBundle"></param>
     /// <param name="clear"></param>
     /// <returns></returns>
-    public CollectionCopier ArrayToCollection(Type sourceType, Type sourceElementType, Type destType, CollectionBundle destBundle, bool clear = true)
+    public CollectionCopier? ArrayToCollection(Type sourceType, Type sourceElementType, Type destType, CollectionBundle destBundle, bool clear = true)
     {
         var sourceVisitor = CollectionContainer.Instance.VisitorCacher.GetByByArray(sourceType);
         if (sourceVisitor is null)
@@ -104,7 +103,7 @@ public class CopyToCollection(IMapperOptions options)
     /// <param name="destBundle"></param>
     /// <param name="clear"></param>
     /// <returns></returns>
-    public CollectionCopier DictionaryToCollection(Type sourceType, DictionaryBundle sourceBundle, Type destType, CollectionBundle destBundle, bool clear = true)
+    public CollectionCopier? DictionaryToCollection(Type sourceType, DictionaryBundle sourceBundle, Type destType, CollectionBundle destBundle, bool clear = true)
     {
         var saver = CollectionContainer.Instance.SaveCacher.GetByCollection(destType, destBundle);
         if (saver is null)
@@ -128,7 +127,7 @@ public class CopyToCollection(IMapperOptions options)
     /// <param name="destBundle"></param>
     /// <param name="clear"></param>
     /// <returns></returns>
-    public IEmitCopier ListToCollection(Type sourceType, ListBundle sourceBundle, Type destType, CollectionBundle destBundle, bool clear = true)
+    public IEmitCopier? ListToCollection(Type sourceType, ListBundle sourceBundle, Type destType, CollectionBundle destBundle, bool clear = true)
     {
         var saver = CollectionContainer.Instance.SaveCacher.GetByCollection(destType, destBundle);
         if (saver is null)
@@ -152,7 +151,7 @@ public class CopyToCollection(IMapperOptions options)
     /// <param name="destBundle"></param>
     /// <param name="clear"></param>
     /// <returns></returns>
-    public IEmitCopier EnumerableToCollection(Type sourceType, EnumerableBundle sourceBundle, Type destType, CollectionBundle destBundle, bool clear = true)
+    public IEmitCopier? EnumerableToCollection(Type sourceType, EnumerableBundle sourceBundle, Type destType, CollectionBundle destBundle, bool clear = true)
     {
         var saver = CollectionContainer.Instance.SaveCacher.GetByCollection(destType, destBundle);
         if (saver is null)

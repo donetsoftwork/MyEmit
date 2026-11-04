@@ -11,9 +11,11 @@ public class InstanceFieldHelperTests
     public void GetReadFuncId0()
     {
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         int id = 40;
         var instance = new InstanceFieldHelperTests { Id = id };
         var getter = InstanceHelper.GetReadFunc<InstanceFieldHelperTests, int>(field);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(id, value);
     }
@@ -24,6 +26,7 @@ public class InstanceFieldHelperTests
         int id = 41;
         var instance = new InstanceFieldHelperTests { Id = id };
         var getter = InstanceHelper.GetReadFunc<InstanceFieldHelperTests, int>(nameof(Id));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(id, value);
     }
@@ -34,6 +37,7 @@ public class InstanceFieldHelperTests
         int id = 42;
         var instance = new InstanceFieldHelperTests { Id = id };
         var getter = InstanceHelper.GetReadFunc<InstanceFieldHelperTests, object>(nameof(Id));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(id, value);
     }
@@ -44,7 +48,9 @@ public class InstanceFieldHelperTests
         int id = 43;
         var instance = new InstanceFieldHelperTests { Id = id };
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         var getter = InstanceHelper.GetReadFunc<object, int>(field);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(id, value);
     }
@@ -55,7 +61,9 @@ public class InstanceFieldHelperTests
         int id = 44;
         var instance = new InstanceFieldHelperTests { Id = id };
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         var getter = InstanceHelper.GetReadFunc<object, object>(field);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(id, value);
     }
@@ -65,9 +73,11 @@ public class InstanceFieldHelperTests
     public void GetReadFuncName00()
     {
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         string? name = "Test0";
         var instance = new InstanceFieldHelperTests { Name = name };
         var getter = InstanceHelper.GetReadFunc<InstanceFieldHelperTests, string?>(field);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -78,6 +88,7 @@ public class InstanceFieldHelperTests
         string? name = "Test1";
         var instance = new InstanceFieldHelperTests { Name = name };
         var getter = InstanceHelper.GetReadFunc<InstanceFieldHelperTests, string?>(nameof(Name));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -88,6 +99,7 @@ public class InstanceFieldHelperTests
         string? name = "Test2";
         var instance = new InstanceFieldHelperTests { Name = name };
         var getter = InstanceHelper.GetReadFunc<InstanceFieldHelperTests, object>(nameof(Name));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -98,7 +110,9 @@ public class InstanceFieldHelperTests
         string? name = "Test3";
         var instance = new InstanceFieldHelperTests { Name = name };
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         var getter = InstanceHelper.GetReadFunc<object, string?>(field);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -109,7 +123,9 @@ public class InstanceFieldHelperTests
         string? name = "Test4";
         var instance = new InstanceFieldHelperTests { Name = name };
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         var getter = InstanceHelper.GetReadFunc<object, object>(field);
+        Assert.NotNull(getter);
         var value = getter(instance);
         object expected = name;
         Assert.Equal(expected, value);
@@ -120,9 +136,11 @@ public class InstanceFieldHelperTests
     public void GetReadFuncName0()
     {
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         string name = "Test0";
         var instance = new InstanceFieldHelperTests { Name = name };
         var getter = InstanceHelper.GetReadFunc<InstanceFieldHelperTests, string>(field);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -133,6 +151,7 @@ public class InstanceFieldHelperTests
         string name = "Test1";
         var instance = new InstanceFieldHelperTests { Name = name };
         var getter = InstanceHelper.GetReadFunc<InstanceFieldHelperTests, string>(nameof(Name));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -143,6 +162,7 @@ public class InstanceFieldHelperTests
         string name = "Test2";
         var instance = new InstanceFieldHelperTests { Name = name };
         var getter = InstanceHelper.GetReadFunc<InstanceFieldHelperTests, object>(nameof(Name));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -153,7 +173,9 @@ public class InstanceFieldHelperTests
         string name = "Test3";
         var instance = new InstanceFieldHelperTests { Name = name };
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         var getter = InstanceHelper.GetReadFunc<object, string>(field);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -164,7 +186,9 @@ public class InstanceFieldHelperTests
         string name = "Test4";
         var instance = new InstanceFieldHelperTests { Name = name };
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         var getter = InstanceHelper.GetReadFunc<object, object>(field);
+        Assert.NotNull(getter);
         var value = getter(instance);
         object expected = name;
         Assert.Equal(expected, value);
@@ -175,9 +199,11 @@ public class InstanceFieldHelperTests
     public void GetReadFuncPublishedAt0()
     {
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(PublishedAt), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstanceFieldHelperTests { PublishedAt = publishedAt };
         var getter = InstanceHelper.GetReadFunc<InstanceFieldHelperTests, DateTime?>(field);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(publishedAt, value);
     }
@@ -188,6 +214,7 @@ public class InstanceFieldHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstanceFieldHelperTests { PublishedAt = publishedAt };
         var getter = InstanceHelper.GetReadFunc<InstanceFieldHelperTests, DateTime?>(nameof(PublishedAt));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(publishedAt, value);
     }
@@ -198,6 +225,7 @@ public class InstanceFieldHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstanceFieldHelperTests { PublishedAt = publishedAt };
         var getter = InstanceHelper.GetReadFunc<InstanceFieldHelperTests, object>(nameof(PublishedAt));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(publishedAt, value);
     }
@@ -208,7 +236,9 @@ public class InstanceFieldHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstanceFieldHelperTests { PublishedAt = publishedAt };
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(PublishedAt), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         var getter = InstanceHelper.GetReadFunc<object, DateTime?>(field);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(publishedAt, value);
     }
@@ -219,7 +249,9 @@ public class InstanceFieldHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstanceFieldHelperTests { PublishedAt = publishedAt };
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(PublishedAt), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         var getter = InstanceHelper.GetReadFunc<object, object>(field);
+        Assert.NotNull(getter);
         var value = getter(instance);
         object expected = publishedAt;
         Assert.Equal(expected, value);
@@ -232,9 +264,11 @@ public class InstanceFieldHelperTests
     public void GetWriteActionId0()
     {
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         int id = 40;
         var instance = new InstanceFieldHelperTests { Id = id };
         var setter = InstanceHelper.GetWriteAction<InstanceFieldHelperTests, int>(field);
+        Assert.NotNull(setter);
         setter(instance, id);
         Assert.Equal(id, instance.Id);
     }
@@ -245,6 +279,7 @@ public class InstanceFieldHelperTests
         int id = 41;
         var instance = new InstanceFieldHelperTests { Id = id };
         var setter = InstanceHelper.GetWriteAction<InstanceFieldHelperTests, int>(nameof(Id));
+        Assert.NotNull(setter);
         setter(instance, id);
         Assert.Equal(id, instance.Id);
     }
@@ -255,6 +290,7 @@ public class InstanceFieldHelperTests
         int id = 42;
         var instance = new InstanceFieldHelperTests { Id = id };
         var setter = InstanceHelper.GetWriteAction<InstanceFieldHelperTests, object>(nameof(Id));
+        Assert.NotNull(setter);
         setter(instance, id);
         Assert.Equal(id, instance.Id);
     }
@@ -265,7 +301,9 @@ public class InstanceFieldHelperTests
         int id = 43;
         var instance = new InstanceFieldHelperTests { Id = id };
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         var setter = InstanceHelper.GetWriteAction<object, int>(field);
+        Assert.NotNull(setter);
         setter(instance, id);
         Assert.Equal(id, instance.Id);
     }
@@ -276,7 +314,9 @@ public class InstanceFieldHelperTests
         int id = 44;
         var instance = new InstanceFieldHelperTests { Id = id };
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         var setter = InstanceHelper.GetWriteAction<object, object>(field);
+        Assert.NotNull(setter);
         setter(instance, id);
         Assert.Equal(id, instance.Id);
     }
@@ -286,9 +326,11 @@ public class InstanceFieldHelperTests
     public void GetWriteActionName00()
     {
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         string? name = "Test0";
         var instance = new InstanceFieldHelperTests { Name = name };
         var setter = InstanceHelper.GetWriteAction<InstanceFieldHelperTests, string?>(field);
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -299,6 +341,7 @@ public class InstanceFieldHelperTests
         string? name = "Test1";
         var instance = new InstanceFieldHelperTests { Name = name };
         var setter = InstanceHelper.GetWriteAction<InstanceFieldHelperTests, string?>(nameof(Name));
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -309,6 +352,7 @@ public class InstanceFieldHelperTests
         string? name = "Test2";
         var instance = new InstanceFieldHelperTests { Name = name };
         var setter = InstanceHelper.GetWriteAction<InstanceFieldHelperTests, object>(nameof(Name));
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -319,7 +363,9 @@ public class InstanceFieldHelperTests
         string? name = "Test3";
         var instance = new InstanceFieldHelperTests { Name = name };
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         var setter = InstanceHelper.GetWriteAction<object, string?>(field);
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -330,7 +376,9 @@ public class InstanceFieldHelperTests
         string? name = "Test4";
         var instance = new InstanceFieldHelperTests { Name = name };
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         var setter = InstanceHelper.GetWriteAction<object, object>(field);
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -340,9 +388,11 @@ public class InstanceFieldHelperTests
     public void GetWriteActionName0()
     {
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         string name = "Test0";
         var instance = new InstanceFieldHelperTests { Name = name };
         var setter = InstanceHelper.GetWriteAction<InstanceFieldHelperTests, string>(field);
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -353,6 +403,7 @@ public class InstanceFieldHelperTests
         string name = "Test1";
         var instance = new InstanceFieldHelperTests { Name = name };
         var setter = InstanceHelper.GetWriteAction<InstanceFieldHelperTests, string>(nameof(Name));
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -363,6 +414,7 @@ public class InstanceFieldHelperTests
         string name = "Test2";
         var instance = new InstanceFieldHelperTests { Name = name };
         var setter = InstanceHelper.GetWriteAction<InstanceFieldHelperTests, object>(nameof(Name));
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -373,7 +425,9 @@ public class InstanceFieldHelperTests
         string name = "Test3";
         var instance = new InstanceFieldHelperTests { Name = name };
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         var setter = InstanceHelper.GetWriteAction<object, string>(field);
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -384,7 +438,9 @@ public class InstanceFieldHelperTests
         string name = "Test4";
         var instance = new InstanceFieldHelperTests { Name = name };
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         var setter = InstanceHelper.GetWriteAction<object, object>(field);
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -394,9 +450,11 @@ public class InstanceFieldHelperTests
     public void GetWriteActionPublishedAt0()
     {
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(PublishedAt), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstanceFieldHelperTests { PublishedAt = publishedAt };
         var setter = InstanceHelper.GetWriteAction<InstanceFieldHelperTests, DateTime?>(field);
+        Assert.NotNull(setter);
         setter(instance, publishedAt);
         Assert.Equal(publishedAt, instance.PublishedAt);
     }
@@ -407,6 +465,7 @@ public class InstanceFieldHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstanceFieldHelperTests { PublishedAt = publishedAt };
         var setter = InstanceHelper.GetWriteAction<InstanceFieldHelperTests, DateTime?>(nameof(PublishedAt));
+        Assert.NotNull(setter);
         setter(instance, publishedAt);
         Assert.Equal(publishedAt, instance.PublishedAt);
     }
@@ -417,6 +476,7 @@ public class InstanceFieldHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstanceFieldHelperTests { PublishedAt = publishedAt };
         var setter = InstanceHelper.GetWriteAction<InstanceFieldHelperTests, object>(nameof(PublishedAt));
+        Assert.NotNull(setter);
         setter(instance, publishedAt);
         Assert.Equal(publishedAt, instance.PublishedAt);
     }
@@ -427,7 +487,9 @@ public class InstanceFieldHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstanceFieldHelperTests { PublishedAt = publishedAt };
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(PublishedAt), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         var setter = InstanceHelper.GetWriteAction<object, DateTime?>(field);
+        Assert.NotNull(setter);
         setter(instance, publishedAt);
         Assert.Equal(publishedAt, instance.PublishedAt);
     }
@@ -438,7 +500,9 @@ public class InstanceFieldHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstanceFieldHelperTests { PublishedAt = publishedAt };
         var field = typeof(InstanceFieldHelperTests).GetField(nameof(PublishedAt), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(field);
         var setter = InstanceHelper.GetWriteAction<object, object>(field);
+        Assert.NotNull(setter);
         setter(instance, publishedAt);
         Assert.Equal(publishedAt, instance.PublishedAt);
     }

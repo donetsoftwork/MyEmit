@@ -3,8 +3,7 @@ using PocoEmit.Activators;
 using PocoEmit.Configuration;
 using PocoEmit.Converters;
 using PocoEmit.Members;
-using System;
-using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace PocoEmit.Builders;
 
@@ -27,18 +26,18 @@ public class ComplexConvertBuilder(IMapperOptions options)
         => _options;
     #endregion
     /// <inheritdoc />
-    public override IEmitConverter Build(Type sourceType, Type destType)
+    public override IEmitConverter? Build(Type sourceType, Type destType)
     {
-        // 同类型
+        // 相同类型
         if (sourceType == destType)
             return BuildForSelf(destType);
-        IEmitConverter converter = null;
+        IEmitConverter? converter = null;
         // object类型
-        if (TryBuildObject(sourceType, destType, ref converter))
-            return converter;
+        if (destType == typeof(object))
+            return BuildByEmit(sourceType, typeof(object));
         // 兼容类型
-        if (PairTypeKey.CheckValueType(sourceType, destType))
-            return BuildForSelf(destType);
+        if (ReflectionType.IsCompatible(sourceType, destType, out var nullable))
+            return nullable ? BuildByEmit(sourceType, destType) : BuildForSelf(destType);
         // 可空类型
         if (TryBuildNullable(sourceType, destType, ref converter))
             return converter;
@@ -51,10 +50,10 @@ public class ComplexConvertBuilder(IMapperOptions options)
         return BuildOther(sourceType, destType);
     }
     /// <inheritdoc />
-    protected override IEmitConverter BuildOther(Type sourceType, Type destType)
+    protected override IEmitConverter? BuildOther(Type sourceType, Type destType)
     {
         var sourceIsPrimitive = _options.CheckPrimitive(sourceType);
-        IEmitConverter converter = null;
+        IEmitConverter? converter = null;
         // 基础类型没有成员
         if (!sourceIsPrimitive && TryBuildByMember(sourceType, destType, ref converter))
             return converter;
@@ -84,7 +83,7 @@ public class ComplexConvertBuilder(IMapperOptions options)
     /// <summary>
     /// 尝试构造函数转化器
     /// </summary>
-    public static bool TryBuildByConstructor(Type sourceType, Type destType, ref IEmitConverter converter)
+    public static bool TryBuildByConstructor(Type sourceType, Type destType, [NotNullWhen(true)] ref IEmitConverter? converter)
     {
         // 按构造函数
         var constructor = ReflectionMember.GetConstructorByParameterType(destType, sourceType);
@@ -113,9 +112,9 @@ public class ComplexConvertBuilder(IMapperOptions options)
     /// <param name="sourceType"></param>
     /// <param name="destType"></param>
     /// <returns></returns>
-    protected IEmitConverter BuildByConvert(Type sourceType, Type destType)
+    protected IEmitConverter? BuildByConvert(Type sourceType, Type destType)
     {
-        IEmitConverter converter = null;
+        IEmitConverter? converter = null;
         TryBuildByConvert(sourceType, destType, ref converter);
         return converter;
     }
@@ -126,7 +125,7 @@ public class ComplexConvertBuilder(IMapperOptions options)
     /// <param name="destType"></param>
     /// <param name="converter"></param>
     /// <returns></returns>
-    protected bool TryBuildByMember(Type sourceType, Type destType, ref IEmitConverter converter)
+    protected bool TryBuildByMember(Type sourceType, Type destType, [NotNullWhen(true)] ref IEmitConverter? converter)
     {
         var bundle = _options.MemberCacher.Get(sourceType);
         if (bundle is null)
@@ -152,24 +151,21 @@ public class ComplexConvertBuilder(IMapperOptions options)
     protected static bool CheckReader(IMapperOptions options, ref IEmitMemberReader reader, Type destType)
     {
         var valueType = reader.ValueType;
-        if (PairTypeKey.CheckValueType(valueType, destType))
+        if (ReflectionType.IsCompatible(valueType, destType))
             return true;
         bool isNullable = false;
         if (ReflectionType.IsNullable(valueType))
         {
-            valueType = Nullable.GetUnderlyingType(valueType);
+            valueType = Nullable.GetUnderlyingType(valueType)!;
             isNullable = true;
         }
         if (ReflectionType.IsNullable(destType))
         {
             isNullable = true;
-            destType = Nullable.GetUnderlyingType(destType);
+            destType = Nullable.GetUnderlyingType(destType)!;
         }
-        if(isNullable && PairTypeKey.CheckValueType(valueType, destType))
-        {
-            options.CheckValueType(ref reader, destType);
-            return true;
-        }
+        if(isNullable && ReflectionType.IsCompatible(valueType, destType))
+            return options.VerifyValueType(ref reader, destType);
         return false;
     }
     /// <summary>
@@ -178,16 +174,11 @@ public class ComplexConvertBuilder(IMapperOptions options)
     /// <param name="sourceType"></param>
     /// <param name="destType"></param>
     /// <returns></returns>
-    public IEmitActivator CreateDefaultActivator(Type sourceType, Type destType)
+    public IEmitActivator? CreateDefaultActivator(Type sourceType, Type destType)
     {
-        var constructor = _options.GetConstructor(destType);
-        if (constructor is not null)
-        {
-            var parameters = constructor.GetParameters();
-            if (parameters.Length == 0)
-                return new ConstructorActivator(destType, constructor);
-            return ParameterConstructorActivator.Create(_options, sourceType, destType, constructor, parameters);
-        }
+        var bundle = _options.ActivatorBundleCacher.Get(destType);
+        if (bundle is not null)
+            return bundle.CreateActivator(sourceType);
         if (destType.IsValueType)
             return new TypeActivator(destType);
         return null;

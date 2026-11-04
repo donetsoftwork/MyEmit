@@ -19,10 +19,12 @@ public class BuilderReaderAdapter(ICreator<Expression> builder)
     /// </summary>
     public ICreator<Expression> Builder
         => _builder;
-    private readonly IEmitExecuter _executer = builder as IEmitExecuter;
+    private readonly IEmitExecuter? _executer = builder as IEmitExecuter;
     /// <inheritdoc />
     bool ICompileInfo.Compiled
         => false;
+    /// <inheritdoc />
+    Type IEmitReader.ValueType => throw new NotImplementedException();
 
     #endregion
     /// <inheritdoc />

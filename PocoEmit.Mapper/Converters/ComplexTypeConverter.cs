@@ -17,7 +17,7 @@ namespace PocoEmit.Converters;
 /// <param name="key"></param>
 /// <param name="destActivator"></param>
 /// <param name="copier"></param>
-public class ComplexTypeConverter(IMapperOptions options,in PairTypeKey key, IEmitActivator destActivator, IEmitCopier copier)
+public class ComplexTypeConverter(IMapperOptions options,in PairTypeKey key, IEmitActivator destActivator, IEmitCopier? copier)
     : IEmitComplexConverter
     , ICreator<LambdaExpression>
 {
@@ -30,7 +30,7 @@ public class ComplexTypeConverter(IMapperOptions options,in PairTypeKey key, IEm
     private readonly Type _sourceType = key.LeftType; 
     private readonly Type _destType = key.RightType;
     private readonly IEmitActivator _destActivator = destActivator;
-    private readonly IEmitCopier _copier = copier;
+    private readonly IEmitCopier? _copier = copier;
 
     /// <summary>
     /// Emit配置
@@ -58,7 +58,7 @@ public class ComplexTypeConverter(IMapperOptions options,in PairTypeKey key, IEm
     /// <summary>
     /// 复制
     /// </summary>
-    public IEmitCopier Copier 
+    public IEmitCopier? Copier 
         => _copier;
     /// <inheritdoc />
     bool ICompileInfo.Compiled
@@ -88,17 +88,20 @@ public class ComplexTypeConverter(IMapperOptions options,in PairTypeKey key, IEm
     public LambdaExpression Build(IBuildContext context)
         => context.Context.Build(this);
     /// <inheritdoc />
-    public LambdaExpression BuildWithContext(IBuildContext context)
+    public LambdaExpression? BuildWithContext(IBuildContext context)
         => context.Context.BuildWithContext(this);
     #endregion
     /// <inheritdoc />
-    public Expression BuildFunc(IBuildContext context, IEmitBuilder builder, Expression source, ParameterExpression convertContex)
+    public Expression BuildFunc(IBuildContext context, IEmitBuilder builder, Expression source, ParameterExpression? convertContex)
     {
         var dest = builder.Declare(_destType, "dest");
         builder.Assign(dest, _destActivator.New(context, builder, source));
-        var cache = context.SetCache(convertContex, _key, source, dest);
-        if (cache is not null)
-            builder.Add(cache);
+        if(convertContex is not null)
+        {
+            var cache = context.SetCache(convertContex, _key, source, dest);
+            if (cache is not null)
+                builder.Add(cache);
+        }
         _copier?.BuildAction(context, builder, source, dest);
         return dest;
     }

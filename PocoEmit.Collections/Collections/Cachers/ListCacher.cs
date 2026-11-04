@@ -1,8 +1,7 @@
 using Hand.Cache;
 using Hand.Reflection;
 using PocoEmit.Collections.Bundles;
-using System;
-using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace PocoEmit.Collections.Cachers;
 
@@ -11,7 +10,7 @@ namespace PocoEmit.Collections.Cachers;
 /// </summary>
 /// <param name="container"></param>
 internal class ListCacher(CollectionContainer container)
-    : CacheFactoryBase<Type, ListBundle>(container)
+    : CacheFactoryBase<Type, ListBundle?>(container)
 {
     #region 配置
     private readonly CollectionContainer _container = container;
@@ -22,7 +21,7 @@ internal class ListCacher(CollectionContainer container)
         => _container;
     #endregion
     /// <inheritdoc />
-    protected override ListBundle CreateNew(in Type key)
+    protected override ListBundle? CreateNew(in Type key)
     {
         if (!ReflectionType.HasGenericType(key, typeof(IList<>)))
             return null;
@@ -41,7 +40,7 @@ internal class ListCacher(CollectionContainer container)
     /// <param name="listType"></param>
     /// <param name="bundle"></param>
     /// <returns></returns>
-    public bool Validate(Type listType, out ListBundle bundle)
+    public bool Validate(Type listType,[NotNullWhen(true)] out ListBundle? bundle)
     {
         if (ReflectionType.HasGenericType(listType, typeof(IList<>)))
             return (bundle = Get(listType)) is not null;
@@ -53,7 +52,7 @@ internal class ListCacher(CollectionContainer container)
     /// <param name="container"></param>
     /// <param name="listType"></param>
     /// <returns></returns>
-    public static ListBundle CreateByType(CollectionContainer container, Type listType)
+    public static ListBundle? CreateByType(CollectionContainer container, Type listType)
     {
         var collection = container.CollectionCacher.Get(listType);
         if (collection is null)

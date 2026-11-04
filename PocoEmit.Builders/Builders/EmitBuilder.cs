@@ -1,7 +1,4 @@
 using Hand.Creational;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
 
 namespace PocoEmit.Builders;
@@ -137,6 +134,7 @@ public class EmitBuilder(List<ParameterExpression> variables, List<Expression> e
     /// <inheritdoc />
     public ParameterExpression Temp(Type type, Expression initial)
     {
+        // todo: 同类型临时变量应该支持多个,用完应该释放,多层级作用域避免冲突
         var temp = CreateTemp(type);
         this.Assign(temp, initial);
         return temp;

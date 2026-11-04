@@ -42,15 +42,15 @@ public class EnumerableVisitor(Type collectionType, Type elementType, MethodInfo
     /// <inheritdoc />
     Expression IEmitElementVisitor.Travel(IEmitBuilder builder, Expression collection, Func<Expression, Expression> callback)
         => Travel(builder, CheckInstance(collection), _elementType, _enumeratorType,_getEnumeratorMethod, _moveNextMethod, _currentProperty, callback);
-    /// <summary>
-    /// 遍历
-    /// </summary>
-    /// <param name="builder"></param>
-    /// <param name="collection"></param>
-    /// <param name="callback"></param>
-    /// <returns></returns>
-    public static Expression Travel(IEmitBuilder builder, Expression collection, Func<Expression, Expression> callback)
-        => Travel(builder, collection, CollectionContainer.Instance.EnumerableCacher.Get(collection.Type), callback);
+    ///// <summary>
+    ///// 遍历
+    ///// </summary>
+    ///// <param name="builder"></param>
+    ///// <param name="collection"></param>
+    ///// <param name="callback"></param>
+    ///// <returns></returns>
+    //public static Expression Travel(IEmitBuilder builder, Expression collection, Func<Expression, Expression> callback)
+    //    => Travel(builder, collection, CollectionContainer.Instance.EnumerableCacher.Get(collection.Type), callback);
     /// <summary>
     /// 遍历
     /// </summary>

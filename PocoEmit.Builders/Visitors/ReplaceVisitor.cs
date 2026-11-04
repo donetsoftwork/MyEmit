@@ -58,7 +58,7 @@ public class ReplaceVisitor(ParameterExpression old, Expression @new)
     /// <param name="parameters">形参</param>
     /// <param name="arguments">实参</param>
     /// <returns></returns>
-    public static ReplaceVisitor Create(bool reBuild, IList<ParameterExpression> parameters, params Expression[] arguments)
+    public static ReplaceVisitor? Create(bool reBuild, IList<ParameterExpression> parameters, params Expression[] arguments)
     {
         var count = parameters.Count;
         if (count != arguments.Length)

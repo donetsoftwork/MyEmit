@@ -10,7 +10,7 @@ namespace PocoEmit.Converters;
 /// </summary>
 public interface ICompiledConverter
     : IEmitConverter
-    , ICreator<LambdaExpression>
+    , ICreator<LambdaExpression?>
     , IWrapper<IEmitConverter>
     , IDelegateCompile
 {

@@ -3,7 +3,6 @@ using PocoEmit.Collections.Bundles;
 using PocoEmit.Collections.Converters;
 using PocoEmit.Complexes;
 using PocoEmit.Configuration;
-using System;
 
 namespace PocoEmit.Converters;
 
@@ -28,13 +27,15 @@ public class ConvertToArray(IMapperOptions options)
     /// <param name="isPrimitive"></param>
     /// <param name="destType"></param>
     /// <returns></returns>
-    public IEmitComplexConverter ToArray(Type sourceType, bool isPrimitive, Type destType)
+    public IEmitComplexConverter? ToArray(Type sourceType, bool isPrimitive, Type destType)
     {
         //不支持多维数组
         if (destType.GetArrayRank() > 1)
             return null;
         var destElementType = destType.GetElementType();
-        if(isPrimitive || PairTypeKey.CheckValueType(sourceType, destElementType))
+        if (destElementType is null)
+            return null;
+        if (isPrimitive || ReflectionType.IsCompatible(sourceType, destElementType))
             return ElementToArray(sourceType, destType, destElementType);
         if (sourceType.IsArray)
         {
@@ -44,12 +45,12 @@ public class ConvertToArray(IMapperOptions options)
             return ArrayToArray(sourceType, destType, destElementType);
         }
         var container = CollectionContainer.Instance;
-        if (container.DictionaryCacher.Validate(sourceType))
-            return DictionaryToArray(sourceType, container.DictionaryCacher.Get(sourceType), destType, destElementType);
-        else if (container.ListCacher.Validate(sourceType))
-            return ListToArray(sourceType, container.ListCacher.Get(sourceType), destType, destElementType);
-        else if (container.EnumerableCacher.Validate(sourceType))
-            return EnumerableToArray(sourceType, container.EnumerableCacher.Get(sourceType), destType, destElementType);
+        if (container.DictionaryCacher.Validate(sourceType, out var dictionaryBundle))
+            return DictionaryToArray(sourceType, dictionaryBundle, destType, destElementType);
+        else if (container.ListCacher.Validate(sourceType, out var listBundle))
+            return ListToArray(sourceType, listBundle, destType, destElementType);
+        if (container.EnumerableCacher.Validate(sourceType, out var enumerableBundle))
+            return EnumerableToArray(sourceType, enumerableBundle, destType, destElementType);
         return null;
     }
     ///// <summary>
@@ -86,7 +87,7 @@ public class ConvertToArray(IMapperOptions options)
     /// <param name="arrayType"></param>
     /// <param name="elementType"></param>
     /// <returns></returns>
-    public IEmitComplexConverter ElementToArray(Type sourceType, Type arrayType, Type elementType)
+    public IEmitComplexConverter? ElementToArray(Type sourceType, Type arrayType, Type elementType)
     {
         var elementConverter = _options.GetEmitConverter(sourceType, elementType);
         if (elementConverter is null)
@@ -104,9 +105,11 @@ public class ConvertToArray(IMapperOptions options)
     /// <param name="destType"></param>
     /// <param name="destElementType"></param>
     /// <returns></returns>
-    public ArrayConverter ArrayToArray(Type sourceType, Type destType, Type destElementType)
+    public ArrayConverter? ArrayToArray(Type sourceType, Type destType, Type destElementType)
     {
         var sourceElementType = sourceType.GetElementType();
+        if (sourceElementType is null)
+            return null;
         var elementConverter = _options.GetEmitConverter(sourceElementType, destElementType);
         if (elementConverter is null)
             return null;
@@ -120,7 +123,7 @@ public class ConvertToArray(IMapperOptions options)
     /// <param name="destType"></param>
     /// <param name="destElementType"></param>
     /// <returns></returns>
-    public IndexArrayConverter ListToArray(Type sourceType, ListBundle bundle, Type destType, Type destElementType)
+    public IndexArrayConverter? ListToArray(Type sourceType, ListBundle bundle, Type destType, Type destElementType)
     {
         if (bundle is null)
             return null;
@@ -145,7 +148,7 @@ public class ConvertToArray(IMapperOptions options)
     /// <param name="destType"></param>
     /// <param name="destElementType"></param>
     /// <returns></returns>
-    public CollectionArrayConverter EnumerableToArray(Type sourceType, EnumerableBundle bundle, Type destType, Type destElementType)
+    public CollectionArrayConverter? EnumerableToArray(Type sourceType, EnumerableBundle bundle, Type destType, Type destElementType)
     {
         if (bundle is null)
             return null;
@@ -166,7 +169,7 @@ public class ConvertToArray(IMapperOptions options)
     /// 字典转数组
     /// </summary>
     /// <returns></returns>
-    public CollectionArrayConverter DictionaryToArray(Type sourceType, DictionaryBundle bundle, Type destType, Type destElementType)
+    public CollectionArrayConverter? DictionaryToArray(Type sourceType, DictionaryBundle bundle, Type destType, Type destElementType)
     {
         if (bundle is null)
             return null;

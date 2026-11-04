@@ -1,7 +1,6 @@
 using Hand.Reflection;
 using PocoEmit.Builders;
 using PocoEmit.Configuration;
-using System;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -36,19 +35,19 @@ public class CloneConverter(Type clonedType)
     /// <summary>
     /// Clone方法
     /// </summary>
-    private static readonly MethodInfo _cloneMethod = EmitHelper.GetActionMethodInfo((ICloneable cloneable) => cloneable.Clone());
+    private static readonly MethodInfo _cloneMethod = EmitHelper.GetActionMethodInfo((ICloneable cloneable) => cloneable.Clone())!;
     #endregion
     /// <summary>
     /// 获取复制器
     /// </summary>
     /// <param name="clonedType"></param>
     /// <returns></returns>
-    public static IEmitConverter GetCloner(Type clonedType)
+    public static IEmitConverter? GetCloner(Type clonedType)
     {
         var cloneMethod = clonedType.GetMethod("Clone", []);
         if (cloneMethod is not null)
             return new TypedCloneConverter(clonedType, cloneMethod);
-        if (PairTypeKey.CheckValueType(clonedType, typeof(ICloneable)))
+        if (ReflectionType.IsInterface(clonedType, typeof(ICloneable)))
             return new CloneConverter(clonedType);
         return null;
     }
@@ -57,6 +56,6 @@ public class CloneConverter(Type clonedType)
     /// </summary>
     /// <typeparam name="TCloned"></typeparam>
     /// <returns></returns>
-    public static IEmitConverter GetCloner<TCloned>()
+    public static IEmitConverter? GetCloner<TCloned>()
         => GetCloner(typeof(TCloned));
 }

@@ -9,6 +9,10 @@ namespace PocoEmit.Members;
 public interface IEmitWriter : ICompileInfo
 {
     /// <summary>
+    /// 值类型
+    /// </summary>
+    Type ValueType { get; }
+    /// <summary>
     /// 写入
     /// </summary>
     /// <param name="instance"></param>

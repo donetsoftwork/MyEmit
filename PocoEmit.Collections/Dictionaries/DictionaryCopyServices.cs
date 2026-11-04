@@ -27,7 +27,7 @@ public static partial class PocoDictionaryServices
         var members = bundle.ReadMembers;
         foreach (var kv in members)
         {
-            var func = mapper.GetReadFunc(kv.Value);
+            var func = mapper.GetReadFunc<TInstance, object>(kv.Value);
             if (func == null)
                 continue;
             dic[kv.Key] = func(instance);
@@ -46,10 +46,10 @@ public static partial class PocoDictionaryServices
         var instanceType = typeof(TInstance);
         var bundle = mapper.MemberCacher.Get(instanceType);
         var members = bundle.ReadMembers;
-        Action<TInstance, IDictionary<string, object>> actions = null;
+        Action<TInstance, IDictionary<string, object>>? actions = null;
         foreach (var kv in members)
         {
-            var func = mapper.GetReadFunc(kv.Value);
+            var func = mapper.GetReadFunc<TInstance, object>(kv.Value);
             if (func == null)
                 continue;
             actions += (instance, dic) => dic[kv.Key] = func(instance);

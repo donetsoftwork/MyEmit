@@ -30,7 +30,7 @@ public class AddStaticConverterTests
         // Assert
         Assert.NotNull(converter);
         var source = new UserDTO(1, "Jxj");
-        var expected = UserConverter.ToUser(source);
+        var expected = UserConverter.FromDTO(source);
         Assert.Equal(expected, converter(source));
     }
 }

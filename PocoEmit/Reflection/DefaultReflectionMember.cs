@@ -1,4 +1,3 @@
-using Hand.Reflection;
 using PocoEmit.Collections;
 using PocoEmit.Members;
 using System;
@@ -35,6 +34,7 @@ public class DefaultReflectionMember(StringComparer comparer, bool includeField 
     public bool IncludeField
         => _includeField;
     #endregion
+    private static readonly char[] _fieldTrimChars = ['_'];
     /// <inheritdoc />
     public MemberBundle GetMembers(Type instanceType)
     {
@@ -55,7 +55,7 @@ public class DefaultReflectionMember(StringComparer comparer, bool includeField 
         {
             foreach (var field in GetFields(instanceType))
             {
-                var name = field.Name;
+                var name = field.Name.TrimStart(_fieldTrimChars);
                 if (!readMembers.ContainsKey(name))
                     readMembers.Add(name, field);
                 if (!writeMembers.ContainsKey(name))
@@ -73,7 +73,7 @@ public class DefaultReflectionMember(StringComparer comparer, bool includeField 
     /// </summary>
     /// <param name="readers"></param>
     /// <param name="members"></param>
-    private static void CheckReader(ICollection<IEmitMemberReader> readers, IEnumerable<MemberInfo> members)
+    private static void CheckReader(List<IEmitMemberReader> readers, IEnumerable<MemberInfo> members)
     {
         var readerCacher = MemberContainer.Instance.MemberReaderCacher;
         foreach (var member in members)
@@ -89,7 +89,7 @@ public class DefaultReflectionMember(StringComparer comparer, bool includeField 
     /// </summary>
     /// <param name="writers"></param>
     /// <param name="members"></param>
-    private static void CheckWriter(ICollection<IEmitMemberWriter> writers, IEnumerable<MemberInfo> members)
+    private static void CheckWriter(List<IEmitMemberWriter> writers, IEnumerable<MemberInfo> members)
     {
         var writerCacher = MemberContainer.Instance.MemberWriterCacher;
         foreach (var member in members)
@@ -106,14 +106,14 @@ public class DefaultReflectionMember(StringComparer comparer, bool includeField 
     /// <param name="instanceType"></param>
     /// <returns></returns>
     protected virtual IEnumerable<PropertyInfo> GetProperties(Type instanceType)
-        => ReflectionMember.GetProperties(instanceType);
+        => instanceType.GetProperties(BindingFlags.Instance | BindingFlags.Public);
     /// <summary>
     /// 获取所有字段
     /// </summary>
     /// <param name="instanceType"></param>
     /// <returns></returns>
     protected virtual IEnumerable<FieldInfo> GetFields(Type instanceType)
-        => ReflectionMember.GetFields(instanceType);
+        => instanceType.GetFields(BindingFlags.Instance | BindingFlags.Public);
     /// <summary>
     /// 默认反射成员实例
     /// </summary>

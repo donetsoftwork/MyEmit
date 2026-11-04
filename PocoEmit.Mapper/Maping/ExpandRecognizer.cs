@@ -11,7 +11,7 @@ namespace PocoEmit.Maping;
 /// 扩展识别器
 /// </summary>
 public class ExpandRecognizer
-    : Recognizer
+    : MapRecognizer
 {
     /// <summary>
     /// 扩展识别器
@@ -20,7 +20,7 @@ public class ExpandRecognizer
     /// <param name="filterSource"></param>
     /// <param name="comparison"></param>
     /// <param name="inherit"></param>
-    public ExpandRecognizer(Recognizer inner, bool filterSource, StringComparison comparison, bool inherit = true)
+    public ExpandRecognizer(MapRecognizer inner, bool filterSource, StringComparison comparison, bool inherit = true)
         : base(comparison, [], [])
     {
         _filterSource = filterSource;

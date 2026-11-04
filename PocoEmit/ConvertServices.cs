@@ -22,7 +22,7 @@ public static partial class PocoEmitServices
     /// <typeparam name="TDest"></typeparam>
     /// <param name="poco"></param>
     /// <returns></returns>
-    public static IPocoConverter<TSource, TDest> GetConverter<TSource, TDest>(this IPoco poco)
+    public static IPocoConverter<TSource, TDest>? GetConverter<TSource, TDest>(this IPoco poco)
     {
         var sourceType = typeof(TSource);
         var key = new PairTypeKey(sourceType, typeof(TDest));
@@ -44,7 +44,7 @@ public static partial class PocoEmitServices
     /// <param name="sourceType"></param>
     /// <param name="destType"></param>
     /// <returns></returns>
-    public static object GetObjectConverter(this IPoco poco, Type sourceType, Type destType)
+    public static object? GetObjectConverter(this IPoco poco, Type sourceType, Type destType)
         => GetObjectConverter(poco, new PairTypeKey(sourceType, destType));
     /// <summary>
     /// 获取弱类型转化(IObjectConverter)
@@ -52,7 +52,7 @@ public static partial class PocoEmitServices
     /// <param name="poco"></param>
     /// <param name="key"></param>
     /// <returns></returns>
-    public static object GetObjectConverter(this IPoco poco, in PairTypeKey key)
+    public static object? GetObjectConverter(this IPoco poco, in PairTypeKey key)
     {
         var converter = poco.GetEmitConverter(key);
         if (converter is null)
@@ -73,7 +73,7 @@ public static partial class PocoEmitServices
     /// <typeparam name="TDest"></typeparam>
     /// <param name="poco"></param>
     /// <returns></returns>
-    public static Func<TSource, TDest> GetConvertFunc<TSource, TDest>(this IPoco poco)
+    public static Func<TSource, TDest>? GetConvertFunc<TSource, TDest>(this IPoco poco)
     {
         var sourceType = typeof(TSource);
         var key = new PairTypeKey(sourceType, typeof(TDest));
@@ -112,7 +112,7 @@ public static partial class PocoEmitServices
     /// <typeparam name="TDest"></typeparam>
     /// <param name="poco"></param>
     /// <returns></returns>
-    public static IEmitConverter GetEmitConverter<TSource, TDest>(this IPoco poco)
+    public static IEmitConverter? GetEmitConverter<TSource, TDest>(this IPoco poco)
         => GetEmitConverter(poco, typeof(TSource), typeof(TDest));
     /// <summary>
     /// 获取Emit类型转化
@@ -121,8 +121,12 @@ public static partial class PocoEmitServices
     /// <param name="sourceType"></param>
     /// <param name="destType"></param>
     /// <returns></returns>
-    public static IEmitConverter GetEmitConverter(this IPoco poco, Type sourceType, Type destType)
-        => poco.GetEmitConverter(new PairTypeKey(sourceType, destType));
+    public static IEmitConverter? GetEmitConverter(this IPoco poco, Type sourceType, Type destType)
+    {
+        if (sourceType == destType)
+            return new PassConverter(sourceType);
+        return poco.GetEmitConverter(new PairTypeKey(sourceType, destType));
+    }
     #endregion
     #region Build
     /// <summary>
@@ -132,9 +136,9 @@ public static partial class PocoEmitServices
     /// <typeparam name="TDest"></typeparam>
     /// <param name="poco"></param>
     /// <returns></returns>
-    public static Expression<Func<TSource, TDest>> BuildConverter<TSource, TDest>(this IPoco poco)
+    public static Expression<Func<TSource, TDest>>? BuildConverter<TSource, TDest>(this IPoco poco)
     {
-        return poco.GetEmitConverter<TSource, TDest>()
+        return poco.GetEmitConverter<TSource, TDest>()?
             .Build<TSource, TDest>();
     }
     /// <summary>
@@ -144,7 +148,7 @@ public static partial class PocoEmitServices
     /// <typeparam name="TDest"></typeparam>
     /// <param name="emit"></param>
     /// <returns></returns>
-    public static Expression<Func<TSource, TDest>> Build<TSource, TDest>(this IEmitConverter emit)
+    public static Expression<Func<TSource, TDest>>? Build<TSource, TDest>(this IEmitConverter emit)
     {
         if(emit is ICreator<LambdaExpression> builder)
             return builder.Create() as Expression<Func<TSource, TDest>>;
@@ -160,7 +164,12 @@ public static partial class PocoEmitServices
     /// <param name="converter"></param>
     /// <returns></returns>
     public static Func<TSource, TDest> CompileFunc<TSource, TDest>(this IEmitConverter converter)
-        => Compiler._instance.CompileDelegate(converter.Build<TSource, TDest>());
+    {
+        var lambda = converter.Build<TSource, TDest>();
+        if (lambda is null)
+            throw new NullReferenceException(nameof(lambda));
+        return Compiler._instance.CompileDelegate(lambda);
+    }
     /// <summary>
     /// 编译
     /// </summary>
@@ -187,7 +196,7 @@ public static partial class PocoEmitServices
         /// <summary>
         /// 反射Compile方法
         /// </summary>
-        private static readonly MethodInfo ConvertCompilerMethod = EmitHelper.GetActionMethodInfo<IPocoOptions>(poco => CompileConverter<long, object>(poco, new PairTypeKey(null, null), null))
+        private static readonly MethodInfo ConvertCompilerMethod = EmitHelper.GetActionMethodInfo<IPocoOptions>(poco => CompileConverter<long, object>(poco, new PairTypeKey(default!, default!), default!))!
             .GetGenericMethodDefinition();
         /// <summary>
         /// 反射调用编译方法
@@ -196,7 +205,7 @@ public static partial class PocoEmitServices
         /// <param name="key"></param>
         /// <param name="emitConverter"></param>
         /// <returns></returns>
-        internal static object Compile(IPocoOptions poco, in PairTypeKey key, IEmitConverter emitConverter)
+        internal static object? Compile(IPocoOptions poco, in PairTypeKey key, IEmitConverter emitConverter)
         {
             return ConvertCompilerMethod.MakeGenericMethod(key.LeftType, key.RightType)
                 .Invoke(null, [poco, key, emitConverter]);

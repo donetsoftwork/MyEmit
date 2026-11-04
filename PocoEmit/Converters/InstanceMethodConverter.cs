@@ -1,7 +1,6 @@
 using Hand.Reflection;
 using PocoEmit.Builders;
 using PocoEmit.Configuration;
-using System;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -39,7 +38,7 @@ public sealed class SelfMethodConverter(in PairTypeKey key, MethodInfo method)
     /// <summary>
     /// ToString方法信息
     /// </summary>
-    public static readonly MethodInfo ToStringMethod = EmitHelper.GetMethodInfo<object, string>(obj => obj.ToString());
+    public static readonly MethodInfo ToStringMethod = EmitHelper.GetMethodInfo<object, string>(obj => obj.ToString()!)!;
     /// <summary>
     /// ToString
     /// </summary>

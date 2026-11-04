@@ -1,5 +1,6 @@
 using Hand.Creational;
 using Microsoft.Extensions.DependencyInjection;
+using PocoEmit.Builders;
 using PocoEmit.Configuration;
 using PocoEmit.Members;
 using PocoEmit.ServiceProvider.Builders;
@@ -31,7 +32,7 @@ public class ServiceDefaultValueProvider(IMapperOptions options, IServiceProvide
     #endregion
     #region DefaultValueBuilder
     /// <inheritdoc />
-    internal protected override ICreator<Expression> BuildCore(ConstructorParameterMember parameter)
+    internal protected override IExpressionCreator BuildCore(ConstructorParameterMember parameter)
     {
         var info = parameter.Parameter;
         // 参数支持FromKeyedServicesAttribute
@@ -41,7 +42,7 @@ public class ServiceDefaultValueProvider(IMapperOptions options, IServiceProvide
         return BuildFromKeyed(parameter.ValueType, keyed);
     }
     /// <inheritdoc />
-    internal protected override ICreator<Expression> BuildCore(IEmitMemberWriter member)
+    internal protected override IExpressionCreator BuildCore(IEmitMemberWriter member)
     {
         // 按属性配置默认值
         if(_options.TryGetConfig(member.Info, out var serviceBuilder))
@@ -49,7 +50,7 @@ public class ServiceDefaultValueProvider(IMapperOptions options, IServiceProvide
         return BuildCore(member.ValueType);
     }
     /// <inheritdoc />
-    internal protected override ICreator<Expression> BuildCore(Type entityType)
+    internal protected override IExpressionCreator BuildCore(Type entityType)
     {
         // 按类型配置默认值
         if (_options.TryGetConfig(entityType, out var config))
@@ -102,7 +103,7 @@ public class ServiceDefaultValueProvider(IMapperOptions options, IServiceProvide
     /// <param name="serviceType"></param>
     /// <param name="serviceBuilder"></param>
     /// <returns></returns>
-    public bool TryGetConfig(Type serviceType, out ICreator<Expression> serviceBuilder)
+    public bool TryGetConfig(Type serviceType, out IExpressionCreator? serviceBuilder)
         => _options.TryGetConfig(serviceType, out serviceBuilder);
     /// <summary>
     /// 按属性获取配置
@@ -110,7 +111,7 @@ public class ServiceDefaultValueProvider(IMapperOptions options, IServiceProvide
     /// <param name="member"></param>
     /// <param name="serviceBuilder"></param>
     /// <returns></returns>
-    public bool TryGetConfig(MemberInfo member, out ICreator<Expression> serviceBuilder)
+    public bool TryGetConfig(MemberInfo member, out IExpressionCreator? serviceBuilder)
         => _options.TryGetConfig(member, out serviceBuilder);
     #endregion
 }

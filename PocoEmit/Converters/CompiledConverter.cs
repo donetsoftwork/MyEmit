@@ -2,7 +2,6 @@ using Hand.Reflection;
 using Hand.Structural;
 using PocoEmit.Builders;
 using PocoEmit.Configuration;
-using System;
 using System.Linq.Expressions;
 
 namespace PocoEmit.Converters;
@@ -17,7 +16,7 @@ namespace PocoEmit.Converters;
 /// <param name="original"></param>
 /// <param name="lambda"></param>
 /// <param name="convertFunc"></param>
-public sealed class CompiledConverter<TSource, TDest>(IPocoOptions options,in PairTypeKey key, IEmitConverter original, LambdaExpression lambda, Func<TSource, TDest> convertFunc)
+public sealed class CompiledConverter<TSource, TDest>(IPocoOptions options,in PairTypeKey key, IEmitConverter original, LambdaExpression? lambda, Func<TSource, TDest>? convertFunc)
     : ArgumentFuncCallBuilder(options, key, lambda)
     , IPocoConverter<TSource, TDest>
     , IWrapper<IEmitConverter>
@@ -40,12 +39,12 @@ public sealed class CompiledConverter<TSource, TDest>(IPocoOptions options,in Pa
     /// </summary>
     public IEmitConverter Original
         => _original;
-    private Func<TSource, TDest> _convertFunc = convertFunc;
+    private Func<TSource, TDest>? _convertFunc = convertFunc;
     /// <summary>
     /// 类型转化方法
     /// </summary>
     public Func<TSource, TDest> ConvertFunc
-        => _convertFunc;
+        => _convertFunc ?? throw new ArgumentNullException(nameof(ConvertFunc));
     /// <inheritdoc />
     bool ICompileInfo.Compiled
         => _convertFunc is not null;
@@ -55,10 +54,10 @@ public sealed class CompiledConverter<TSource, TDest>(IPocoOptions options,in Pa
         => Call(source);
     /// <inheritdoc />
     public TDest Convert(TSource source)
-        => _convertFunc(source);
+        => ConvertFunc(source);
     /// <inheritdoc />
-    object IObjectConverter.ConvertObject(object source)
-        => _convertFunc((TSource)source);
+    object? IObjectConverter.ConvertObject(object source)
+        => ConvertFunc((TSource)source);
     /// <inheritdoc />
     public bool CompileDelegate(LambdaExpression lambda)
     {

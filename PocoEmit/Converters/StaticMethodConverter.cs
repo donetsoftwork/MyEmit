@@ -12,7 +12,7 @@ namespace PocoEmit.Converters;
 /// <param name="method"></param>
 /// <param name="sourceType"></param>
 /// <param name="destType"></param>
-public class MethodConverter(Expression target, MethodInfo method, Type sourceType, Type destType)
+public class MethodConverter(Expression? target, MethodInfo method, Type sourceType, Type destType)
     : IEmitConverter
 {
     /// <summary>
@@ -20,12 +20,12 @@ public class MethodConverter(Expression target, MethodInfo method, Type sourceTy
     /// </summary>
     /// <param name="target"></param>
     /// <param name="method"></param>
-    public MethodConverter(Expression target, MethodInfo method)
+    public MethodConverter(Expression? target, MethodInfo method)
         : this(target, method, method.GetParameters()[0].ParameterType, method.ReturnType)
     {
     }
     #region 配置
-    private readonly Expression _target = target;
+    private readonly Expression? _target = target;
     /// <summary>
     /// 方法
     /// </summary>
@@ -33,7 +33,7 @@ public class MethodConverter(Expression target, MethodInfo method, Type sourceTy
     /// <summary>
     /// 实例
     /// </summary>
-    public Expression Target
+    public Expression? Target
         => _target;
     /// <summary>
     /// 方法
@@ -62,7 +62,7 @@ public class MethodConverter(Expression target, MethodInfo method, Type sourceTy
     /// <inheritdoc />
     public virtual Expression Convert(Expression value)
     {
-        if (_method.IsStatic)
+        if (_method.IsStatic || _target is null)
             return Expression.Convert(value, _method.ReturnType, _method);
         return Expression.Call(_target, _method, value);
     }

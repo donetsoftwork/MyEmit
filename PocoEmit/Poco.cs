@@ -39,11 +39,11 @@ public sealed class Poco
     /// <summary>
     /// 全局配置
     /// </summary>
-    private static Action<PocoOptions> _globalOptions = null;
+    private static Action<PocoOptions>? _globalOptions = null;
     /// <summary>
     /// 全局配置
     /// </summary>
-    private static Action<IPoco> _globalConfiguration = null;
+    private static Action<IPoco>? _globalConfiguration = null;
     /// <summary>
     /// 全局配置
     /// </summary>

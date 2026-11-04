@@ -1,8 +1,8 @@
 using Hand.Reflection;
 using PocoEmit.Builders;
 using PocoEmit.Collections;
+using PocoEmit.Converters;
 using PocoEmit.Members;
-using System;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -22,7 +22,7 @@ public static partial class PocoEmitServices
     /// <param name="poco"></param>
     /// <param name="memberName"></param>
     /// <returns></returns>
-    public static Action<TInstance, TValue> GetWriteAction<TInstance, TValue>(this IPoco poco, string memberName)
+    public static Action<TInstance, TValue>? GetWriteAction<TInstance, TValue>(this IPoco poco, string memberName)
     {
         var writer = poco.GetEmitWriter<TInstance>(memberName);
         if (writer is null)
@@ -37,7 +37,7 @@ public static partial class PocoEmitServices
     /// <param name="poco"></param>
     /// <param name="member"></param>
     /// <returns></returns>
-    public static Action<TInstance, TValue> GetWriteAction<TInstance, TValue>(this IPoco poco, MemberInfo member)
+    public static Action<TInstance, TValue>? GetWriteAction<TInstance, TValue>(this IPoco poco, MemberInfo member)
     {
         var emitWriter = MemberContainer.Instance.MemberWriterCacher.Get(member);
         if (emitWriter is null)
@@ -56,18 +56,15 @@ public static partial class PocoEmitServices
     {
         var instanceType = typeof(TInstance);
         var valueType = typeof(TValue);
-        var noConvert = CheckType(poco, ref emitWriter, instanceType, valueType);
-        if (noConvert)
+        var checkInstance = CheckInstanceType(poco, ref emitWriter, instanceType);
+        var checkValue = CheckValueType(poco, ref emitWriter, valueType);
+        if (checkInstance && checkValue)
         {
             if (emitWriter.Compiled && emitWriter is ICompiledWriter<TInstance, TValue> typeWriter)
                 return typeWriter.WriteAction;
             var writeAction = CompileAction<TInstance, TValue>(emitWriter);
             MemberContainer.Instance.MemberWriterCacher.Save(emitWriter.Info, new CompiledWriter<TInstance, TValue>(emitWriter, writeAction));
             return writeAction;
-        }
-        else if (emitWriter == null)
-        {
-            return null;
         }
         return CompileAction<TInstance, TValue>(emitWriter);
     }
@@ -81,7 +78,7 @@ public static partial class PocoEmitServices
     /// <param name="poco"></param>
     /// <param name="memberName"></param>
     /// <returns></returns>
-    public static IMemberWriter<TInstance, TValue> GetMemberWriter<TInstance, TValue>(this IPoco poco, string memberName)
+    public static IMemberWriter<TInstance, TValue>? GetMemberWriter<TInstance, TValue>(this IPoco poco, string memberName)
     {
         var writer = poco.GetEmitWriter<TInstance>(memberName);
         if (writer is null)
@@ -96,7 +93,7 @@ public static partial class PocoEmitServices
     /// <param name="poco"></param>
     /// <param name="member"></param>
     /// <returns></returns>
-    public static IMemberWriter<TInstance, TValue> GetMemberWriter<TInstance, TValue>(this IPoco poco, MemberInfo member)
+    public static IMemberWriter<TInstance, TValue>? GetMemberWriter<TInstance, TValue>(this IPoco poco, MemberInfo member)
     {
         var emitWriter = MemberContainer.Instance.MemberWriterCacher.Get(member);
         if (emitWriter is null)
@@ -115,8 +112,9 @@ public static partial class PocoEmitServices
     {
         var instanceType = typeof(TInstance);
         var valueType = typeof(TValue);
-        var noConvert = CheckType(poco, ref emitWriter, instanceType, valueType);
-        if (noConvert)
+        var checkInstance = CheckInstanceType(poco, ref emitWriter, instanceType);
+        var checkValue = CheckValueType(poco, ref emitWriter, valueType);
+        if (checkInstance && checkValue)
         {
             if (emitWriter.Compiled && emitWriter is ICompiledWriter<TInstance, TValue> compiledWriter)
                 return compiledWriter;
@@ -124,37 +122,32 @@ public static partial class PocoEmitServices
             MemberContainer.Instance.MemberWriterCacher.Save(emitWriter.Info, compiledWriter);
             return compiledWriter;
         }
-        else if (emitWriter == null)
-        {
-            return null;
-        }
         return new CompiledWriter<TInstance, TValue>(emitWriter, CompileAction<TInstance, TValue>(emitWriter));
     }
     #endregion
     #region Check
+    ///// <summary>
+    ///// 检查类型
+    ///// </summary>
+    ///// <param name="poco"></param>
+    ///// <param name="emitWriter"></param>
+    ///// <param name="instanceType"></param>
+    ///// <param name="valueType"></param>
+    ///// <param name="noConvert"></param>
+    ///// <returns></returns>
+    //public static bool CheckType(this IPoco poco, ref IEmitMemberWriter emitWriter, Type instanceType, Type valueType, out bool noConvert)
+    //{
+    //    if (CheckInstanceType(poco, ref emitWriter, instanceType, out noConvert)
+    //        && CheckValueType(poco, ref emitWriter, valueType, out var noConvert2))
+    //    {
+    //        if (!noConvert2)
+    //            noConvert = false;
+    //        return true;
+    //    }
+    //    return false;
+    //}
     /// <summary>
-    /// 检查类型
-    /// </summary>
-    /// <param name="poco"></param>
-    /// <param name="emitWriter"></param>
-    /// <param name="instanceType"></param>
-    /// <param name="valueType"></param>
-    /// <returns></returns>
-    public static bool CheckType(this IPoco poco, ref IEmitMemberWriter emitWriter, Type instanceType, Type valueType)
-    {
-        bool noConvert = true;
-        if (CheckInstanceType(poco, ref emitWriter, instanceType))
-        {
-            if (emitWriter is null)
-                return false;
-            noConvert = false;
-        }
-        if (CheckValueType(poco, ref emitWriter, valueType))
-            return false;
-        return noConvert;
-    }
-    /// <summary>
-    /// 检查实例类型是否需要兼容
+    /// 处理实例类型转化
     /// </summary>
     /// <param name="poco"></param>
     /// <param name="emitWriter"></param>
@@ -163,17 +156,14 @@ public static partial class PocoEmitServices
     public static bool CheckInstanceType(this IPoco poco, ref IEmitMemberWriter emitWriter, Type instanceType)
     {
         var instanceType0 = emitWriter.InstanceType;
-        if (PairTypeKey.CheckValueType(instanceType, instanceType0))
-            return false;
-        var emitConverter = poco.GetEmitConverter(instanceType, instanceType0);
-        if (emitConverter is null)
-            emitWriter = null;
-        else
-            emitWriter = new ConvertInstanceWriter(emitConverter, emitWriter);
-        return true;
+        if (instanceType == instanceType0)
+            return true;
+        var emitConverter = poco.GetEmitConverter(instanceType, instanceType0) ?? new EmitConverter(false, new(instanceType, instanceType0));
+        emitWriter = new ConvertInstanceWriter(emitConverter, emitWriter);
+        return false;
     }
     /// <summary>
-    /// 检查值类型是否需要转化
+    /// 处理值类型转化
     /// </summary>
     /// <param name="poco"></param>
     /// <param name="emitWriter"></param>
@@ -182,14 +172,11 @@ public static partial class PocoEmitServices
     public static bool CheckValueType(this IPoco poco, ref IEmitMemberWriter emitWriter, Type valueType)
     {
         var valueType0 = emitWriter.ValueType;
-        if (PairTypeKey.CheckValueType(valueType, valueType0))
-            return false;
-        var emitConverter = poco.GetEmitConverter(valueType, valueType0);
-        if (emitConverter is null)
-            emitWriter = null;
-        else
-            emitWriter = new ConvertValueWriter(emitConverter, emitWriter);
-        return true;
+        if (valueType == valueType0)
+            return true;
+        var emitConverter = poco.GetEmitConverter(valueType, valueType0) ?? new EmitConverter(false, new(valueType, valueType0));
+        emitWriter = new ConvertValueWriter(emitConverter, emitWriter);
+        return false;
     }
     #endregion
     #region Build

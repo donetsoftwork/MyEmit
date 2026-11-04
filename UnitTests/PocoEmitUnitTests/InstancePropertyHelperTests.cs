@@ -11,9 +11,11 @@ public class InstancePropertyHelperTests
     public void GetReadFuncId0()
     {
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         int id = 40;
         var instance = new InstancePropertyHelperTests { Id = id };
         var getter = InstanceHelper.GetReadFunc<InstancePropertyHelperTests, int>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(id, value);
     }
@@ -24,6 +26,7 @@ public class InstancePropertyHelperTests
         int id = 41;
         var instance = new InstancePropertyHelperTests { Id = id };
         var getter = InstanceHelper.GetReadFunc<InstancePropertyHelperTests, int>(nameof(Id));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(id, value);
     }
@@ -34,6 +37,7 @@ public class InstancePropertyHelperTests
         int id = 42;
         var instance = new InstancePropertyHelperTests { Id = id };
         var getter = InstanceHelper.GetReadFunc<InstancePropertyHelperTests, object>(nameof(Id));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(id, value);
     }
@@ -44,7 +48,9 @@ public class InstancePropertyHelperTests
         int id = 43;
         var instance = new InstancePropertyHelperTests { Id = id };
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var getter = InstanceHelper.GetReadFunc<object, int>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(id, value);
     }
@@ -55,7 +61,9 @@ public class InstancePropertyHelperTests
         int id = 44;
         var instance = new InstancePropertyHelperTests { Id = id };
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var getter = InstanceHelper.GetReadFunc<object, object>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(id, value);
     }
@@ -65,7 +73,9 @@ public class InstancePropertyHelperTests
         int? id = 55;
         var instance = new InstancePropertyHelperTests { Id = id.Value };
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var getter = InstanceHelper.GetReadFunc<object, int?>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(id, value);
     }
@@ -75,7 +85,9 @@ public class InstancePropertyHelperTests
         short id = 66;
         var instance = new InstancePropertyHelperTests { Id = id };
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var getter = InstanceHelper.GetReadFunc<object, short>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(id, value);
     }
@@ -85,7 +97,9 @@ public class InstancePropertyHelperTests
         ulong id = 77;
         var instance = new InstancePropertyHelperTests { Id = (int)id };
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var getter = InstanceHelper.GetReadFunc<object, ulong>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(id, value);
     }
@@ -95,7 +109,9 @@ public class InstancePropertyHelperTests
         decimal id = 88.0M;
         var instance = new InstancePropertyHelperTests { Id = (int)id };
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var getter = InstanceHelper.GetReadFunc<object, decimal>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(id, value);
     }
@@ -115,9 +131,11 @@ public class InstancePropertyHelperTests
     public void GetReadFuncName00()
     {
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         string? name = "Test0";
         var instance = new InstancePropertyHelperTests { Name = name };
         var getter = InstanceHelper.GetReadFunc<InstancePropertyHelperTests, string?>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -127,6 +145,7 @@ public class InstancePropertyHelperTests
         string? name = "Test1";
         var instance = new InstancePropertyHelperTests { Name = name };
         var getter = InstanceHelper.GetReadFunc<InstancePropertyHelperTests, string?>(nameof(Name));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -137,6 +156,7 @@ public class InstancePropertyHelperTests
         string? name = "Test2";
         var instance = new InstancePropertyHelperTests { Name = name };
         var getter = InstanceHelper.GetReadFunc<InstancePropertyHelperTests, object>(nameof(Name));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -147,7 +167,9 @@ public class InstancePropertyHelperTests
         string? name = "Test3";
         var instance = new InstancePropertyHelperTests { Name = name };
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var getter = InstanceHelper.GetReadFunc<object, string?>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -158,7 +180,9 @@ public class InstancePropertyHelperTests
         string? name = "Test4";
         var instance = new InstancePropertyHelperTests { Name = name };
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var getter = InstanceHelper.GetReadFunc<object, object>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         object expected = name;
         Assert.Equal(expected, value);
@@ -169,9 +193,11 @@ public class InstancePropertyHelperTests
     public void GetReadFuncName0()
     {
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         string name = "Test0";
         var instance = new InstancePropertyHelperTests { Name = name };
         var getter = InstanceHelper.GetReadFunc<InstancePropertyHelperTests, string>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -182,6 +208,7 @@ public class InstancePropertyHelperTests
         string name = "Test1";
         var instance = new InstancePropertyHelperTests { Name = name };
         var getter = InstanceHelper.GetReadFunc<InstancePropertyHelperTests, string>(nameof(Name));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -192,6 +219,7 @@ public class InstancePropertyHelperTests
         string name = "Test2";
         var instance = new InstancePropertyHelperTests { Name = name };
         var getter = InstanceHelper.GetReadFunc<InstancePropertyHelperTests, object>(nameof(Name));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -202,7 +230,9 @@ public class InstancePropertyHelperTests
         string name = "Test3";
         var instance = new InstancePropertyHelperTests { Name = name };
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var getter = InstanceHelper.GetReadFunc<object, string>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -213,7 +243,9 @@ public class InstancePropertyHelperTests
         string name = "Test4";
         var instance = new InstancePropertyHelperTests { Name = name };
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var getter = InstanceHelper.GetReadFunc<object, object>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         object expected = name;
         Assert.Equal(expected, value);
@@ -224,9 +256,11 @@ public class InstancePropertyHelperTests
     public void GetReadFuncPublishedAt0()
     {
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(PublishedAt), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstancePropertyHelperTests { PublishedAt = publishedAt };
         var getter = InstanceHelper.GetReadFunc<InstancePropertyHelperTests, DateTime?>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(publishedAt, value);
     }
@@ -237,6 +271,7 @@ public class InstancePropertyHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstancePropertyHelperTests { PublishedAt = publishedAt };
         var getter = InstanceHelper.GetReadFunc<InstancePropertyHelperTests, DateTime?>(nameof(PublishedAt));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(publishedAt, value);
     }
@@ -247,6 +282,7 @@ public class InstancePropertyHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstancePropertyHelperTests { PublishedAt = publishedAt };
         var getter = InstanceHelper.GetReadFunc<InstancePropertyHelperTests, object>(nameof(PublishedAt));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(publishedAt, value);
     }
@@ -257,7 +293,9 @@ public class InstancePropertyHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstancePropertyHelperTests { PublishedAt = publishedAt };
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(PublishedAt), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var getter = InstanceHelper.GetReadFunc<object, DateTime?>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(publishedAt, value);
     }
@@ -268,7 +306,9 @@ public class InstancePropertyHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstancePropertyHelperTests { PublishedAt = publishedAt };
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(PublishedAt), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var getter = InstanceHelper.GetReadFunc<object, object>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         object expected = publishedAt;
         Assert.Equal(expected, value);
@@ -279,7 +319,9 @@ public class InstancePropertyHelperTests
         DateTime publishedAt = DateTime.Now;
         var instance = new InstancePropertyHelperTests { PublishedAt = publishedAt };
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(PublishedAt), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var getter = InstanceHelper.GetReadFunc<object, DateTime>(property);
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(publishedAt, value);
     }
@@ -291,9 +333,11 @@ public class InstancePropertyHelperTests
     public void GetWriteActionId0()
     {
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         int id = 40;
         var instance = new InstancePropertyHelperTests();
         var setter = InstanceHelper.GetWriteAction<InstancePropertyHelperTests, int>(property);
+        Assert.NotNull(setter);
         setter(instance, id);
         Assert.Equal(id, instance.Id);
     }
@@ -304,6 +348,7 @@ public class InstancePropertyHelperTests
         int id = 41;
         var instance = new InstancePropertyHelperTests();
         var setter = InstanceHelper.GetWriteAction<InstancePropertyHelperTests, int>(nameof(Id));
+        Assert.NotNull(setter);
         setter(instance, id);
         Assert.Equal(id, instance.Id);
     }
@@ -314,6 +359,7 @@ public class InstancePropertyHelperTests
         int id = 42;
         var instance = new InstancePropertyHelperTests();
         var setter = InstanceHelper.GetWriteAction<InstancePropertyHelperTests, object>(nameof(Id));
+        Assert.NotNull(setter);
         setter(instance, id);
         Assert.Equal(id, instance.Id);
     }
@@ -324,7 +370,9 @@ public class InstancePropertyHelperTests
         int id = 43;
         var instance = new InstancePropertyHelperTests();
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var setter = InstanceHelper.GetWriteAction<object, int>(property);
+        Assert.NotNull(setter);
         setter(instance, id);
         Assert.Equal(id, instance.Id);
     }
@@ -335,7 +383,9 @@ public class InstancePropertyHelperTests
         int id = 44;
         var instance = new InstancePropertyHelperTests();
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var setter = InstanceHelper.GetWriteAction<object, object>(property);
+        Assert.NotNull(setter);
         setter(instance, id);
         Assert.Equal(id, instance.Id);
     }
@@ -345,7 +395,9 @@ public class InstancePropertyHelperTests
         int? id = 55;
         var instance = new InstancePropertyHelperTests();
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Id), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var setter = InstanceHelper.GetWriteAction<object, int?>(property);
+        Assert.NotNull(setter);
         setter(instance, id);
         Assert.Equal(id, instance.Id);
     }
@@ -355,9 +407,11 @@ public class InstancePropertyHelperTests
     public void GetWriteActionName00()
     {
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         string? name = "Test0";
         var instance = new InstancePropertyHelperTests();
         var setter = InstanceHelper.GetWriteAction<InstancePropertyHelperTests, string?>(property);
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -368,6 +422,7 @@ public class InstancePropertyHelperTests
         string? name = "Test1";
         var instance = new InstancePropertyHelperTests ();
         var setter = InstanceHelper.GetWriteAction<InstancePropertyHelperTests, string?>(nameof(Name));
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -378,6 +433,7 @@ public class InstancePropertyHelperTests
         string? name = "Test2";
         var instance = new InstancePropertyHelperTests();
         var setter = InstanceHelper.GetWriteAction<InstancePropertyHelperTests, object>(nameof(Name));
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -388,7 +444,9 @@ public class InstancePropertyHelperTests
         string? name = "Test3";
         var instance = new InstancePropertyHelperTests ();
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var setter = InstanceHelper.GetWriteAction<object, string?>(property);
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -399,7 +457,9 @@ public class InstancePropertyHelperTests
         string? name = "Test4";
         var instance = new InstancePropertyHelperTests ();
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var setter = InstanceHelper.GetWriteAction<object, object>(property);
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -409,9 +469,11 @@ public class InstancePropertyHelperTests
     public void GetWriteActionName0()
     {
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         string name = "Test0";
         var instance = new InstancePropertyHelperTests ();
         var setter = InstanceHelper.GetWriteAction<InstancePropertyHelperTests, string>(property);
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -422,6 +484,7 @@ public class InstancePropertyHelperTests
         string name = "Test1";
         var instance = new InstancePropertyHelperTests ();
         var setter = InstanceHelper.GetWriteAction<InstancePropertyHelperTests, string>(nameof(Name));
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -432,6 +495,7 @@ public class InstancePropertyHelperTests
         string name = "Test2";
         var instance = new InstancePropertyHelperTests ();
         var setter = InstanceHelper.GetWriteAction<InstancePropertyHelperTests, object>(nameof(Name));
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -442,7 +506,9 @@ public class InstancePropertyHelperTests
         string name = "Test3";
         var instance = new InstancePropertyHelperTests ();
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var setter = InstanceHelper.GetWriteAction<object, string>(property);
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -453,7 +519,9 @@ public class InstancePropertyHelperTests
         string name = "Test4";
         var instance = new InstancePropertyHelperTests ();
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(Name), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var setter = InstanceHelper.GetWriteAction<object, object>(property);
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -463,9 +531,11 @@ public class InstancePropertyHelperTests
     public void GetWriteActionPublishedAt0()
     {
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(PublishedAt), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstancePropertyHelperTests ();
         var setter = InstanceHelper.GetWriteAction<InstancePropertyHelperTests, DateTime?>(property);
+        Assert.NotNull(setter);
         setter(instance, publishedAt);
         Assert.Equal(publishedAt, instance.PublishedAt);
     }
@@ -476,6 +546,7 @@ public class InstancePropertyHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstancePropertyHelperTests ();
         var setter = InstanceHelper.GetWriteAction<InstancePropertyHelperTests, DateTime?>(nameof(PublishedAt));
+        Assert.NotNull(setter);
         setter(instance, publishedAt);
         Assert.Equal(publishedAt, instance.PublishedAt);
     }
@@ -486,6 +557,7 @@ public class InstancePropertyHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstancePropertyHelperTests ();
         var setter = InstanceHelper.GetWriteAction<InstancePropertyHelperTests, object>(nameof(PublishedAt));
+        Assert.NotNull(setter);
         setter(instance, publishedAt);
         Assert.Equal(publishedAt, instance.PublishedAt);
     }
@@ -496,7 +568,9 @@ public class InstancePropertyHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstancePropertyHelperTests ();
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(PublishedAt), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var setter = InstanceHelper.GetWriteAction<object, DateTime?>(property);
+        Assert.NotNull(setter);
         setter(instance, publishedAt);
         Assert.Equal(publishedAt, instance.PublishedAt);
     }
@@ -507,7 +581,9 @@ public class InstancePropertyHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstancePropertyHelperTests ();
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(PublishedAt), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var setter = InstanceHelper.GetWriteAction<object, object>(property);
+        Assert.NotNull(setter);
         setter(instance, publishedAt);
         Assert.Equal(publishedAt, instance.PublishedAt);
     }
@@ -518,7 +594,9 @@ public class InstancePropertyHelperTests
         DateTime publishedAt = DateTime.Now;
         var instance = new InstancePropertyHelperTests();
         var property = typeof(InstancePropertyHelperTests).GetProperty(nameof(PublishedAt), BindingFlags.Instance | BindingFlags.Public);
+        Assert.NotNull(property);
         var setter = InstanceHelper.GetWriteAction<object, DateTime>(property);
+        Assert.NotNull(setter);
         setter(instance, publishedAt);
         Assert.Equal(publishedAt, instance.PublishedAt);
     }

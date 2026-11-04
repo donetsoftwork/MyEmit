@@ -19,8 +19,8 @@ public static partial class PocoEmitCollectionServices
     /// <typeparam name="TCollection">集合类型</typeparam>
     /// <param name="container">集合容器</param>
     /// <returns></returns>
-    public static Func<TCollection, int> GetCountFunc<TCollection>(this CollectionContainer container)
-        => GetCountFuncCore<TCollection>(container, ReflectionType.GetElementType(typeof(TCollection)));
+    public static Func<TCollection, int>? GetCountFunc<TCollection>(this CollectionContainer container)
+        => GetCountFuncCore<TCollection>(container, ReflectionType.GetElementType(typeof(TCollection))!);
     /// <summary>
     /// 子元素数量获取器
     /// </summary>
@@ -28,7 +28,7 @@ public static partial class PocoEmitCollectionServices
     /// <typeparam name="TElement">子元素类型</typeparam>
     /// <param name="container">集合容器</param>
     /// <returns></returns>
-    public static Func<TCollection, int> GetCountFunc<TCollection, TElement>(this CollectionContainer container)
+    public static Func<TCollection, int>? GetCountFunc<TCollection, TElement>(this CollectionContainer container)
         => GetCountFuncCore<TCollection>(container, typeof(TElement));
     /// <summary>
     /// 子元素数量获取器
@@ -37,7 +37,7 @@ public static partial class PocoEmitCollectionServices
     /// <param name="container"></param>
     /// <param name="elementType"></param>
     /// <returns></returns>
-    private static Func<TCollection, int> GetCountFuncCore<TCollection>(CollectionContainer container, Type elementType)
+    private static Func<TCollection, int>? GetCountFuncCore<TCollection>(CollectionContainer container, Type elementType)
     {
         var key = new PairTypeKey(typeof(TCollection), elementType);
         var emitCounter = container.CountCacher.Get(key);
@@ -57,8 +57,8 @@ public static partial class PocoEmitCollectionServices
     /// <typeparam name="TCollection">集合类型</typeparam>
     /// <param name="container">集合容器</param>
     /// <returns></returns>
-    public static ICounter<TCollection> GetCounter<TCollection>(this CollectionContainer container)
-        => GetCounterCore<TCollection>(container, ReflectionType.GetElementType(typeof(TCollection)));
+    public static ICounter<TCollection>? GetCounter<TCollection>(this CollectionContainer container)
+        => GetCounterCore<TCollection>(container, ReflectionType.GetElementType(typeof(TCollection))!);
     /// <summary>
     /// 子元素数量获取器
     /// </summary>
@@ -66,7 +66,7 @@ public static partial class PocoEmitCollectionServices
     /// <typeparam name="TElement">子元素类型</typeparam>
     /// <param name="container">集合容器</param>
     /// <returns></returns>
-    public static ICounter<TCollection> GetCounter<TCollection, TElement>(this CollectionContainer container)
+    public static ICounter<TCollection>? GetCounter<TCollection, TElement>(this CollectionContainer container)
         => GetCounterCore<TCollection>(container, typeof(TElement));
     /// <summary>
     /// 子元素数量获取器
@@ -75,7 +75,7 @@ public static partial class PocoEmitCollectionServices
     /// <param name="container"></param>
     /// <param name="elementType"></param>
     /// <returns></returns>
-    private static ICounter<TCollection> GetCounterCore<TCollection>(CollectionContainer container, Type elementType)
+    private static ICounter<TCollection>? GetCounterCore<TCollection>(CollectionContainer container, Type elementType)
     {
         var key = new PairTypeKey(typeof(TCollection), elementType);
         var emitCounter = container.CountCacher.Get(key);
@@ -125,15 +125,15 @@ public static partial class PocoEmitCollectionServices
     /// <param name="container">集合容器</param>
     /// <param name="collectionType">集合类型</param>
     /// <returns></returns>
-    internal static IEmitElementCounter GetEmitCounter(this CollectionContainer container, Type collectionType)
-        => container.CountCacher.Get(collectionType, ReflectionType.GetElementType(collectionType));
+    internal static IEmitElementCounter? GetEmitCounter(this CollectionContainer container, Type collectionType)
+        => container.CountCacher.Get(collectionType, ReflectionType.GetElementType(collectionType)!);
     /// <summary>
     /// 子元素数量获取器
     /// </summary>
     /// <typeparam name="TCollection">集合类型</typeparam>
     /// <param name="container">集合容器</param>
     /// <returns></returns>
-    public static IEmitElementCounter GetEmitCounter<TCollection>(this CollectionContainer container)
+    public static IEmitElementCounter? GetEmitCounter<TCollection>(this CollectionContainer container)
         => GetEmitCounter(container, typeof(TCollection));
     /// <summary>
     /// 子元素数量获取器
@@ -142,7 +142,7 @@ public static partial class PocoEmitCollectionServices
     /// <typeparam name="TElement">子元素类型</typeparam>
     /// <param name="container">集合容器</param>
     /// <returns></returns>
-    public static IEmitElementCounter GetEmitCounter<TCollection, TElement>(this CollectionContainer container)
+    public static IEmitElementCounter? GetEmitCounter<TCollection, TElement>(this CollectionContainer container)
         => container.CountCacher.Get(typeof(TCollection), typeof(TElement));
     #endregion
     #region Build

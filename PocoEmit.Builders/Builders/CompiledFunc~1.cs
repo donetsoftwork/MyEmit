@@ -26,7 +26,7 @@ public class CompiledFunc<TValue>(ICreator<Expression<Func<TValue>>> original, F
     /// <summary>
     /// 原始执行器
     /// </summary>
-    private readonly IEmitExecuter _executer = original as IEmitExecuter;
+    private readonly IEmitExecuter? _executer = original as IEmitExecuter;
     /// <inheritdoc />
     bool ICompileInfo.Compiled
         => true;

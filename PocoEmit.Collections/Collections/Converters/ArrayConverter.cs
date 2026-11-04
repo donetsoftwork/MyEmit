@@ -6,7 +6,6 @@ using PocoEmit.Collections.Counters;
 using PocoEmit.Complexes;
 using PocoEmit.Configuration;
 using PocoEmit.Converters;
-using System;
 using System.Linq.Expressions;
 
 namespace PocoEmit.Collections.Converters;
@@ -69,11 +68,11 @@ public class ArrayConverter(IMapperOptions options, Type sourceType, Type source
     public LambdaExpression Build(IBuildContext context)
         => context.Context.Build(this);
     /// <inheritdoc />
-    public LambdaExpression BuildWithContext(IBuildContext context)
+    public LambdaExpression? BuildWithContext(IBuildContext context)
         => context.Context.BuildWithContext(this);
     #endregion
     /// <inheritdoc />
-    public Expression BuildFunc(IBuildContext context, IEmitBuilder builder, Expression source, ParameterExpression convertContext)
+    public Expression BuildFunc(IBuildContext context, IEmitBuilder builder, Expression source, ParameterExpression? convertContext)
     {
         var dest = builder.Declare(_collectionType, "dest");
         var count = builder.Declare<int>("count");

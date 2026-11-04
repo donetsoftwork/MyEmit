@@ -25,7 +25,7 @@ public class EnumBuilder(IPocoOptions poco)
     /// <param name="sourceType"></param>
     /// <param name="destType"></param>
     /// <returns></returns>
-    public IEmitConverter FromEnum(Type sourceType, Type destType)
+    public IEmitConverter? FromEnum(Type sourceType, Type destType)
     {
         var enumBundle = MemberContainer.Instance.Enums.Get(sourceType);
         if (destType == typeof(string))
@@ -39,7 +39,7 @@ public class EnumBuilder(IPocoOptions poco)
             if(destBundle is not null)
                 return EnumToEnum(enumBundle, destBundle);
         }
-        IEmitConverter original = _poco.GetEmitConverter(underlyingType, destType);
+        var original = _poco.GetEmitConverter(underlyingType, destType);
         if (original is null)
             return null;
         return new EnumToCompatibleConverter(enumBundle, original);
@@ -50,7 +50,7 @@ public class EnumBuilder(IPocoOptions poco)
     /// <param name="sourceType"></param>
     /// <param name="destType"></param>
     /// <returns></returns>
-    public IEmitConverter ToEnum(Type sourceType, Type destType)
+    public IEmitConverter? ToEnum(Type sourceType, Type destType)
     {
         var enumBundle = MemberContainer.Instance.Enums.Get(destType);
         if (sourceType == typeof(string))
@@ -58,7 +58,7 @@ public class EnumBuilder(IPocoOptions poco)
         var underType = enumBundle.UnderType;
         if (sourceType == underType)
             return EnumFromUnderlying(enumBundle);
-        IEmitConverter original = _poco.GetEmitConverter(sourceType, underType);
+        var original = _poco.GetEmitConverter(sourceType, underType);
         if (original is null)
             return null;
         return new EnumFromCompatibleConverter(enumBundle, original);

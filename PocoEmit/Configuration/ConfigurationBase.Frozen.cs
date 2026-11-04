@@ -19,7 +19,7 @@ public abstract partial class ConfigurationBase
     /// <summary>
     /// 转换器缓存
     /// </summary>
-    private readonly ConcurrentDictionary<PairTypeKey, IEmitConverter> _converters;
+    private readonly ConcurrentDictionary<PairTypeKey, IEmitConverter?> _converters;
         /// <summary>
     /// 转换器配置
     /// </summary>
@@ -35,13 +35,13 @@ public abstract partial class ConfigurationBase
     #endregion
     #region ICacher<PairTypeKey, IEmitConverter>
     /// <inheritdoc />
-    bool ICacher<PairTypeKey, IEmitConverter>.ContainsKey(in PairTypeKey key)
+    bool ICacher<PairTypeKey, IEmitConverter?>.ContainsKey(in PairTypeKey key)
         => _converters.ContainsKey(key);
     /// <inheritdoc />
-    void IStore<PairTypeKey, IEmitConverter>.Save(in PairTypeKey key, IEmitConverter value)
+    void IStore<PairTypeKey, IEmitConverter?>.Save(in PairTypeKey key, IEmitConverter? value)
         => _converters[key] = value;
     /// <inheritdoc />
-    bool ICacher<PairTypeKey, IEmitConverter>.TryGetCache(in PairTypeKey key, out IEmitConverter cached)
+    bool ICacher<PairTypeKey, IEmitConverter?>.TryGetCache(in PairTypeKey key, out IEmitConverter? cached)
         => _converters.TryGetValue(key, out cached) || _convertConfiguration.TryGetValue(key, out cached);
     #endregion
     #region ICacher<Type, MemberBundle>
@@ -52,7 +52,7 @@ public abstract partial class ConfigurationBase
     void IStore<Type, MemberBundle>.Save(in Type key, MemberBundle value)
         => _memberBundles[key] = value;
     /// <inheritdoc />
-    bool ICacher<Type, MemberBundle>.TryGetCache(in Type key, out MemberBundle cached)
+    bool ICacher<Type, MemberBundle>.TryGetCache(in Type key, out MemberBundle? cached)
         => _memberBundles.TryGetValue(key, out cached);
     #endregion
 }

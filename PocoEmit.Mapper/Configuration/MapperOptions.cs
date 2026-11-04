@@ -8,6 +8,10 @@ namespace PocoEmit.Configuration;
 public class MapperOptions : PocoOptions
 {
     /// <summary>
+    /// 参数数量排序(默认升序)
+    /// </summary>
+    public bool ParameterCountDesc = false;
+    /// <summary>
     /// 转化器数量
     /// </summary>
     public int CopierCapacity = 31;

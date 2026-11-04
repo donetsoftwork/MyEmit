@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 
 namespace PocoEmit.Visitors;
@@ -21,7 +21,7 @@ public abstract class CheckVisitor : ExpressionVisitor
     /// <param name="variable"></param>
     /// <param name="replacement"></param>
     /// <returns></returns>
-    protected bool TryReplace(Expression variable, out Expression replacement)
+    protected bool TryReplace(Expression variable,[NotNullWhen(true)] out Expression? replacement)
     {
         if(variable is null)
         {
@@ -38,7 +38,7 @@ public abstract class CheckVisitor : ExpressionVisitor
     /// </summary>
     /// <param name="node"></param>
     /// <returns></returns>
-    public override Expression Visit(Expression node)
+    public override Expression? Visit(Expression? node)
     {
         if(node is null) 
             return node;
@@ -86,9 +86,15 @@ public abstract class CheckVisitor : ExpressionVisitor
         foreach (var expression in expressions)
         {
             if (TryReplace(expression, out var replacement))
+            {
                 yield return replacement;
+            }
             else
-                yield return Visit(expression);
+            {
+                replacement = Visit(expression);
+                if (replacement is not null)
+                    yield return replacement;
+            }
         }
     }
 }

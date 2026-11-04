@@ -1,8 +1,6 @@
 using Hand.Reflection;
 using PocoEmit.Builders;
 using PocoEmit.Collections.Saves;
-using PocoEmit.Configuration;
-using System;
 using System.Linq.Expressions;
 
 namespace PocoEmit.Collections;
@@ -20,7 +18,7 @@ public static partial class PocoEmitCollectionServices
     /// <typeparam name="TElement"></typeparam>
     /// <param name="container"></param>
     /// <returns></returns>
-    public static Action<TCollection, TElement> GetSaveAction<TCollection, TElement>(this CollectionContainer container)
+    public static Action<TCollection, TElement>? GetSaveAction<TCollection, TElement>(this CollectionContainer container)
     {
         var key = new PairTypeKey(typeof(TCollection), typeof(TElement));
         var emitSaver = container.SaveCacher.Get(key);
@@ -41,7 +39,7 @@ public static partial class PocoEmitCollectionServices
     /// <typeparam name="TElement"></typeparam>
     /// <param name="container"></param>
     /// <returns></returns>
-    public static ICollectionSaver<TCollection, TElement> GetSaver<TCollection, TElement>(this CollectionContainer container)
+    public static ICollectionSaver<TCollection, TElement>? GetSaver<TCollection, TElement>(this CollectionContainer container)
     {
         var key = new PairTypeKey(typeof(TCollection), typeof(TElement));
         var emitSaver = container.SaveCacher.Get(key);
@@ -78,7 +76,7 @@ public static partial class PocoEmitCollectionServices
     /// <typeparam name="TElement">子元素类型</typeparam>
     /// <param name="container">集合容器</param>
     /// <returns></returns>
-    public static IEmitElementSaver GetEmitSaver<TCollection, TElement>(this CollectionContainer container)
+    public static IEmitElementSaver? GetEmitSaver<TCollection, TElement>(this CollectionContainer container)
         => container.SaveCacher.Get(typeof(TCollection), typeof(TElement));
     #endregion
     #region Build

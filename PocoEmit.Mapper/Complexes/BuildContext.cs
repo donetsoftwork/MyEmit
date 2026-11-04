@@ -4,8 +4,6 @@ using PocoEmit.Builders;
 using PocoEmit.Configuration;
 using PocoEmit.Converters;
 using PocoEmit.Resolves;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -34,8 +32,8 @@ public class BuildContext(IMapperOptions options, ComplexCached complexCached)
     private readonly Dictionary<PairTypeKey, ComplexBundle> _collections = [];
     private readonly Dictionary<PairTypeKey, ComplexBundle> _readies = [];
     private readonly Dictionary<PairTypeKey, ICompiledConverter> _achieves = [];
-    private readonly Dictionary<PairTypeKey, IEmitContextConverter> _contextAchieves = [];
-    private MethodInfo _createConvertContextMethod = null;
+    private readonly Dictionary<PairTypeKey, IEmitContextConverter?> _contextAchieves = [];
+    private MethodInfo? _createConvertContextMethod = null;
     /// <summary>
     /// Emit配置
     /// </summary>
@@ -59,12 +57,12 @@ public class BuildContext(IMapperOptions options, ComplexCached complexCached)
     /// <summary>
     /// 上下文构建结果
     /// </summary>
-    public IEnumerable<IEmitContextConverter> ContextAchieves
+    public IEnumerable<IEmitContextConverter?> ContextAchieves
         => _contextAchieves.Values;
     /// <summary>
     /// 环状引用上下文
     /// </summary>
-    ParameterExpression IBuildContext.ConvertContextParameter
+    ParameterExpression? IBuildContext.ConvertContextParameter
         => null;
     bool IBuildContext.HasCache
         => false;
@@ -74,10 +72,15 @@ public class BuildContext(IMapperOptions options, ComplexCached complexCached)
     /// <inheritdoc />
     IComplexBundle IBuildContext.Bundle
          => this;
+    /// <summary>
+    /// 
+    /// </summary>
+    public MethodInfo? CreateConvertContextMethod
+        => _createConvertContextMethod;
     #endregion
     #region IBuildContext
     /// <inheritdoc />
-    public ComplexBundle GetBundle(in PairTypeKey key)
+    public ComplexBundle? GetBundle(in PairTypeKey key)
     {
         if (_collections.TryGetValue(key, out var bundle) || _readies.TryGetValue(key, out bundle))
             return bundle;
@@ -95,7 +98,7 @@ public class BuildContext(IMapperOptions options, ComplexCached complexCached)
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    public IEmitContextConverter GetContexAchieve(in PairTypeKey key)
+    public IEmitContextConverter? GetContexAchieve(in PairTypeKey key)
     {
         if(_contextAchieves.TryGetValue(key, out var achieved))
             return achieved;
@@ -104,7 +107,7 @@ public class BuildContext(IMapperOptions options, ComplexCached complexCached)
             return null;
         if(bundle.HasCache)
         {
-            if (!_options.TryGetCache(key, out IEmitContextConverter converter))
+            if (!_options.TryGetCache(key, out IEmitContextConverter? converter))
                 converter = EmitMapperHelper.CreateContextConverter(_options, key);
             return _contextAchieves[key] = converter;
         }
@@ -115,7 +118,7 @@ public class BuildContext(IMapperOptions options, ComplexCached complexCached)
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    public ICompiledConverter GetAchieve(in PairTypeKey key)
+    public ICompiledConverter? GetAchieve(in PairTypeKey key)
     {
         if (_achieves.TryGetValue(key, out var achieved))
             return achieved;
@@ -125,13 +128,15 @@ public class BuildContext(IMapperOptions options, ComplexCached complexCached)
         var converter = bundle.Converter;
         if (converter is ICompiledConverter compiled)
         {
-            achieved = compiled;
+            _achieves[key] = achieved = compiled;
         }
         else
         {
             achieved = EmitMapperHelper.CreateCompiledConverter(_options, key, converter);
+            if (achieved is not null)
+                _achieves[key] = achieved;
         }
-        return _achieves[key] = achieved;
+        return achieved;
     }
     #endregion
     #region bundle
@@ -143,7 +148,7 @@ public class BuildContext(IMapperOptions options, ComplexCached complexCached)
     /// <param name="depth"></param>
     /// <param name="isCollection"></param>
     /// <returns></returns>
-    internal ComplexBundle CreateBundle(in PairTypeKey key, IEmitConverter converter, int depth, bool isCollection)
+    internal ComplexBundle? CreateBundle(in PairTypeKey key, IEmitConverter converter, int depth, bool isCollection)
     {
         // 忽略基础类型
         if (_options.CheckPrimitive(key.LeftType))
@@ -160,7 +165,7 @@ public class BuildContext(IMapperOptions options, ComplexCached complexCached)
     /// <typeparam name="TSource"></typeparam>
     /// <typeparam name="TDest"></typeparam>
     /// <returns></returns>
-    public ComplexBundle GetBundle<TSource, TDest>()
+    public ComplexBundle? GetBundle<TSource, TDest>()
         => GetBundle(new PairTypeKey(typeof(TSource), typeof(TDest)));
     #region RemoveUsed
     /// <summary>
@@ -347,7 +352,11 @@ public class BuildContext(IMapperOptions options, ComplexCached complexCached)
     }
     /// <inheritdoc />
     public Expression InitContext(ParameterExpression context)
-        => Expression.Assign(context, Expression.Call(null, _createConvertContextMethod));
+    {
+        if (_createConvertContextMethod is null)
+            throw new ArgumentNullException(nameof(CreateConvertContextMethod));
+        return Expression.Assign(context, Expression.Call(null, _createConvertContextMethod));
+    }
     #region BuildNoInclude
     /// <summary>
     /// "无"包含构建
@@ -499,9 +508,9 @@ public class BuildContext(IMapperOptions options, ComplexCached complexCached)
     /// <param name="key"></param>
     /// <param name="converter"></param>
     /// <returns></returns>
-    private LambdaExpression BuildLambdaByNoContext(in PairTypeKey key, IEmitConverter converter)
+    private LambdaExpression? BuildLambdaByNoContext(in PairTypeKey key, IEmitConverter converter)
     {
-        LambdaExpression lambda = null;
+        LambdaExpression? lambda = null;
         if (converter is IEmitComplexConverter complexConverter)
         {
             lambda = complexConverter.Build(this);
@@ -548,7 +557,7 @@ public class BuildContext(IMapperOptions options, ComplexCached complexCached)
     /// 构建上下文表达式
     /// </summary>
     /// <param name="bundle"></param>
-    public LambdaExpression BuildConvertContextLambda(ComplexBundle bundle)
+    public LambdaExpression? BuildConvertContextLambda(ComplexBundle bundle)
     {
         if (bundle.Converter is IEmitComplexConverter complexConverter)
             return complexConverter.BuildWithContext(this);
@@ -558,7 +567,7 @@ public class BuildContext(IMapperOptions options, ComplexCached complexCached)
     #endregion
     #region IComplexBundle
     /// <inheritdoc />
-    ComplexBundle IComplexBundle.Accept(in PairTypeKey item, IEmitConverter converter, bool isCollection)
+    ComplexBundle? IComplexBundle.Accept(in PairTypeKey item, IEmitConverter converter, bool isCollection)
     {
         //GetBundleOrCreate(item, converter, 2, isCollection);
         var bundle = GetBundle(item);
@@ -573,7 +582,7 @@ public class BuildContext(IMapperOptions options, ComplexCached complexCached)
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    public IEmitConverter GetConverter(in PairTypeKey key)
+    public IEmitConverter? GetConverter(in PairTypeKey key)
         => _options.GetEmitConverter(key);
     #endregion
 }

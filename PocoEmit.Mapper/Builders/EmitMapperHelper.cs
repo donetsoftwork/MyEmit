@@ -20,7 +20,7 @@ public static class EmitMapperHelper
     /// <param name="key"></param>
     /// <param name="original"></param>
     /// <returns></returns>
-    public static ICompiledConverter CreateCompiledConverter(IMapperOptions mapper, in PairTypeKey key, IEmitConverter original)
+    public static ICompiledConverter? CreateCompiledConverter(IMapperOptions mapper, in PairTypeKey key, IEmitConverter original)
         => Activator.CreateInstance(GetCompiledConvertType(key), mapper, key, original) as ICompiledConverter;
     /// <summary>
     /// 调用转化方法
@@ -28,10 +28,12 @@ public static class EmitMapperHelper
     /// <param name="converter"></param>
     /// <param name="source"></param>
     /// <returns></returns>
-    public static Expression CallConvert(Expression converter, Expression source)
+    public static Expression? CallConvert(Expression converter, Expression source)
     {
         var contextConvertType = converter.Type;
         var method = contextConvertType.GetMethod("Convert", [source.Type]);
+        if (method is null)
+            return null;
         return Expression.Call(converter, method, source);
     }
     /// <summary>
@@ -49,7 +51,7 @@ public static class EmitMapperHelper
     /// <param name="mapper"></param>
     /// <param name="key"></param>
     /// <returns></returns>
-    public static IEmitContextConverter CreateContextConverter(IMapperOptions mapper, in PairTypeKey key)
+    public static IEmitContextConverter? CreateContextConverter(IMapperOptions mapper, in PairTypeKey key)
         => Activator.CreateInstance(GetContextConvertType(key), mapper, key) as IEmitContextConverter;
     /// <summary>
     /// 获取上下文转化类型
@@ -65,10 +67,12 @@ public static class EmitMapperHelper
     /// <param name="context"></param>
     /// <param name="source"></param>
     /// <returns></returns>
-    public static Expression CallContextConvert(Expression converter, ParameterExpression context, Expression source)
+    public static Expression? CallContextConvert(Expression converter, ParameterExpression context, Expression source)
     {
         var contextConvertType = converter.Type;
         var method = contextConvertType.GetMethod("Convert", [typeof(IConvertContext), source.Type]);
+        if (method is null)
+            return null;
         return Expression.Call(converter, method, context, source);
     }
     #endregion

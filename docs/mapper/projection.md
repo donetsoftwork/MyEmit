@@ -24,6 +24,8 @@ public interface IProjection<T>
 >* 前缀投影就是把成员前面加个前缀来映射
 >* sourceMembers模拟对User的反射
 >* 通过Projection.Prefix("User")创建一个前缀投影
+>* 如果没有User前缀,就增加User
+>* 如果有User前缀就不处理
 
 ~~~csharp
 public record User(int Id, string UserName);
@@ -42,7 +44,6 @@ var projection = Projection.Prefix("User");
 IDictionary<string, Func<User, object>> result = projection.Filter(sourceMembers);
 Assert.Single(result);
 Assert.True(result.ContainsKey(nameof(UserDTO.UserId)));
-// 相当于sql: SELECT Id AS UserId FROM User
 ~~~
 
 ##### 2.2.2 sql表示
@@ -211,8 +212,8 @@ graph LR
     source-UserId -->| | projection-UserId
     source-UserName -->| | projection-UserName
 
-    projection-Id -->| Mapping | result-Id
-    projection-Name -->| Mapping | result-UserName
+    result-Id -->| Mapping | projection-Id
+    result-UserName -->| Mapping | projection-UserName
 ~~~
 
 #### 1.4 使用前缀投影(Prefix)也可以实现类似的效果
@@ -413,12 +414,12 @@ IMapper mapper = Mapper.Create();
 mapper.ConfigureMap<ProductJson, Product>()
     .Source
     .AddProjection(Projection.Replace("Nume", "Name"));
-var source = new ProductJson { CityNume = "北京", ProductNume = "手机" };
+var source = new ProductJson { CityNume = "北京", ProductNumeCount = 999 };
 var converter = mapper.GetConverter<ProductJson, Product>();
 var result = converter.Convert(source);
 Assert.NotNull(result);
 Assert.Equal(source.CityNume, result.CityName);
-Assert.Equal(source.ProductNume, result.ProductName);
+Assert.Equal(source.ProductNumeCount, result.ProductNameCount);
 ~~~
 
 #### 4.2 AddProjection的影像
@@ -427,32 +428,36 @@ Assert.Equal(source.ProductNume, result.ProductName);
 graph LR
     subgraph ProductJson
         source-CityNume[CityNume]
-        source-ProductNume[ProductNume]
+        source-ProductNumeCount[ProductNumeCount]
     end
     subgraph ProductJson投影
         projection-CityNume[CityNume]
-        projection-ProductNume[ProductNume]
+        projection-ProductNumeCount[ProductNumeCount]
         projection-CityName[CityName]
-        projection-ProductName[ProductName]
+        projection-ProductNameCount[ProductNameCount]
     end
     subgraph Product
         result-CityName[CityName]
-        result-ProductName[ProductName]
+        result-ProductNameCount[ProductNameCount]
     end
 
     source-CityNume -->| | projection-CityNume
-    source-ProductNume -->| | projection-ProductNume
+    source-ProductNumeCount -->| | projection-ProductNumeCount
     source-CityNume -->|NumeToName| projection-CityName
-    source-ProductNume -->|NumeToName| projection-ProductName
+    source-ProductNumeCount -->|NumeToName| projection-ProductNameCount
 
     result-CityName -->|Mapping| projection-CityName
-    result-ProductName -->|Mapping| projection-ProductName
+    result-ProductNameCount -->|Mapping| projection-ProductNameCount
 ~~~
 
 ## 三、总结
 >* 借助投影技术极大的增强了PocoEmit.Mapper的映射能力
->* 另外还增加了投影的可扩展性
+>* 另外还增加了PocoEmit.Mapper映射的可扩展性
 >* 用户可以根据需要创建自己的投影来实现个性化的映射规则
+>* Mapper只是投影的一个应用场景,笔者还在开发投影在SourceGenerator的应用
+>* 投影项目hand.projections就是把类似代码抽象成一个独立的库
+>* 每个投影功能很简单,不同场景下复用并组合来实现复杂需求才是投影的魅力所在
+>* 更多PocoEmit.Mapper可以查看本合集其他文章
 >* dotnet add package PocoEmit.Mapper --version 0.8.8.1-alpha
 
 

@@ -8,7 +8,7 @@ namespace PocoEmit.Cachers;
 /// 读成员缓存
 /// </summary>
 internal class ReadFuncCacher(IPoco poco)
-    : CacheFactoryBase<MemberInfo, Func<object, object>>()
+    : CacheFactoryBase<MemberInfo, Func<object, object>?>()
 {
     #region 配置
     private readonly IPoco _options = poco;
@@ -19,14 +19,14 @@ internal class ReadFuncCacher(IPoco poco)
         => _options;
     #endregion
     /// <inheritdoc />
-    protected override Func<object, object> CreateNew(in MemberInfo key)
+    protected override Func<object, object>? CreateNew(in MemberInfo key)
         => _options.GetReadFunc<object, object>(key);
 }
 /// <summary>
 /// 写成员缓存
 /// </summary>
 internal class WriteActionCacher(IPoco poco)
-    : CacheFactoryBase<MemberInfo, Action<object, object>>()
+    : CacheFactoryBase<MemberInfo, Action<object, object>?>()
 {
     #region 配置
     private readonly IPoco _poco = poco;
@@ -37,6 +37,6 @@ internal class WriteActionCacher(IPoco poco)
         => _poco;
     #endregion
     /// <inheritdoc />
-    protected override Action<object, object> CreateNew(in MemberInfo key)
+    protected override Action<object, object>? CreateNew(in MemberInfo key)
         => _poco.GetWriteAction<object, object>(key);
 }

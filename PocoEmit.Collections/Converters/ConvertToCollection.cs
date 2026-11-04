@@ -4,10 +4,7 @@ using PocoEmit.Collections.Converters;
 using PocoEmit.Collections.Counters;
 using PocoEmit.Complexes;
 using PocoEmit.Configuration;
-using PocoEmit.Copies;
-using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 
 namespace PocoEmit.Converters;
 
@@ -32,11 +29,11 @@ public class ConvertToCollection(IMapperOptions options)
     /// <param name="destType"></param>
     /// <param name="destBundle"></param>
     /// <returns></returns>
-    public IEmitComplexConverter ToCollection(Type sourceType, Type destType, CollectionBundle destBundle)
+    public IEmitComplexConverter? ToCollection(Type sourceType, Type destType, CollectionBundle destBundle)
     {
         var container = CollectionContainer.Instance;
         if (sourceType.IsArray)
-            return ArrayToCollection(sourceType, sourceType.GetElementType(), destType, destBundle);
+            return ArrayToCollection(sourceType, sourceType.GetElementType()!, destType, destBundle);
         if (container.DictionaryCacher.Validate(sourceType, out var dictionaryBundle))
             return DictionaryToCollection(sourceType, dictionaryBundle, destType, destBundle);
         if (container.ListCacher.Validate(sourceType, out var listBundle))
@@ -53,13 +50,16 @@ public class ConvertToCollection(IMapperOptions options)
     /// <param name="destType"></param>
     /// <param name="destBundle"></param>
     /// <returns></returns>
-    private CollectionConverter ArrayToCollection(Type sourceType, Type sourceElementType, Type destType, CollectionBundle destBundle)
+    private CollectionConverter? ArrayToCollection(Type sourceType, Type sourceElementType, Type destType, CollectionBundle destBundle)
     {
-        IEmitCopier copier = _options.GetCollectionCopier().CollectionCopier
+        var builder = _options.GetCollectionCopier();
+        if (builder is null)
+            return null;
+        var copier = builder.CollectionCopier
             .ArrayToCollection(sourceType, sourceElementType, destType, destBundle, false);
         if (copier is null)
             return null;
-        IEmitCounter sourceCount = null;
+        IEmitCounter? sourceCount = null;
         var capacityConstructor = destBundle.CapacityConstructor;
         // 容量构造函数存在才需要获取sourceCount
         if (capacityConstructor is not null)
@@ -74,13 +74,16 @@ public class ConvertToCollection(IMapperOptions options)
     /// <param name="destType"></param>
     /// <param name="destBundle"></param>
     /// <returns></returns>
-    private CollectionConverter DictionaryToCollection(Type sourceType, DictionaryBundle sourceBundle, Type destType, CollectionBundle destBundle)
+    private CollectionConverter? DictionaryToCollection(Type sourceType, DictionaryBundle sourceBundle, Type destType, CollectionBundle destBundle)
     {
-        IEmitCopier copier = _options.GetCollectionCopier().CollectionCopier
+        var builder = _options.GetCollectionCopier();
+        if (builder is null)
+            return null;
+        var copier = builder.CollectionCopier
             .DictionaryToCollection(sourceType, sourceBundle, destType, destBundle, false);
         if (copier is null)
             return null;
-        IEmitCounter sourceCount = null;
+        IEmitCounter? sourceCount = null;
         var capacityConstructor = destBundle.CapacityConstructor;
         // 容量构造函数存在才需要获取sourceCount
         if (capacityConstructor is not null)
@@ -95,13 +98,16 @@ public class ConvertToCollection(IMapperOptions options)
     /// <param name="destType"></param>
     /// <param name="destBundle"></param>
     /// <returns></returns>
-    private CollectionConverter ListToCollection(Type sourceType, ListBundle sourceBundle, Type destType, CollectionBundle destBundle)
+    private CollectionConverter? ListToCollection(Type sourceType, ListBundle sourceBundle, Type destType, CollectionBundle destBundle)
     {
-        IEmitCopier copier = _options.GetCollectionCopier().CollectionCopier
+        var builder = _options.GetCollectionCopier();
+        if (builder is null)
+            return null;
+        var copier = builder.CollectionCopier
             .ListToCollection(sourceType, sourceBundle, destType, destBundle, false);
         if (copier is null)
             return null;
-        IEmitCounter sourceCount = null;
+        IEmitCounter? sourceCount = null;
         var capacityConstructor = destBundle.CapacityConstructor;
         // 容量构造函数存在才需要获取sourceCount
         if (capacityConstructor is not null)
@@ -116,13 +122,16 @@ public class ConvertToCollection(IMapperOptions options)
     /// <param name="destType"></param>
     /// <param name="destBundle"></param>
     /// <returns></returns>
-    private CollectionConverter EnumerableToCollection(Type sourceType, EnumerableBundle sourceBundle, Type destType, CollectionBundle destBundle)
+    private CollectionConverter? EnumerableToCollection(Type sourceType, EnumerableBundle sourceBundle, Type destType, CollectionBundle destBundle)
     {
-        IEmitCopier copier = _options.GetCollectionCopier().CollectionCopier
+        var builder = _options.GetCollectionCopier();
+        if (builder is null)
+            return null;
+        var copier = builder.CollectionCopier
             .EnumerableToCollection(sourceType, sourceBundle, destType, destBundle, false);
         if (copier is null)
             return null;
-        IEmitCounter sourceCount = null;
+        IEmitCounter? sourceCount = null;
         var capacityConstructor = destBundle.CapacityConstructor;
         // 容量构造函数存在才需要获取sourceCount
         if (capacityConstructor is not null)
@@ -166,10 +175,10 @@ public class ConvertToCollection(IMapperOptions options)
     /// <param name="collectionType"></param>
     /// <param name="destBundle"></param>
     /// <returns></returns>
-    public IEmitComplexConverter ElementToCollection(Type sourceType, Type collectionType, CollectionBundle destBundle)
+    public IEmitComplexConverter? ElementToCollection(Type sourceType, Type collectionType, CollectionBundle destBundle)
     {
         Type elementType = destBundle.ElementType;
-        if (!PairTypeKey.CheckValueType(sourceType, elementType))
+        if (!ReflectionType.IsCompatible(sourceType, elementType))
             return null;
         var elementConverter = _options.GetEmitConverter(sourceType, elementType);
         if (elementConverter is null)
@@ -187,7 +196,7 @@ public class ConvertToCollection(IMapperOptions options)
     /// </summary>
     /// <param name="interface"></param>
     /// <returns></returns>
-    public static Type CheckGenericImplType(Type @interface)
+    public static Type? CheckGenericImplType(Type @interface)
     {
         if (ReflectionType.HasGenericType(@interface, typeof(IList<>)))
             return typeof(List<>);

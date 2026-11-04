@@ -3,8 +3,6 @@ using Hand.Reflection;
 using PocoEmit.Builders;
 using PocoEmit.Configuration;
 using PocoEmit.Converters;
-using System;
-using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -18,11 +16,12 @@ public sealed class ConvertContext(IPool<ConvertContext> pool)
 {
     #region 配置
     private readonly IPool<ConvertContext> _pool = pool;
-    private readonly Dictionary<ConvertCacheKey, object> _cacher = [];
+    private readonly Dictionary<ConvertCacheKey, object?> _cacher = [];
     #endregion
     #region 功能
     /// <inheritdoc />
-    public bool TryGetCache<TSource, TDest>(TSource source, out TDest dest)
+    public bool TryGetCache<TSource, TDest>(TSource source, out TDest? dest)
+         where TSource : notnull
     {
         if (_cacher.TryGetValue(new ConvertCacheKey(source, typeof(TDest)), out var cached))
         {
@@ -37,6 +36,7 @@ public sealed class ConvertContext(IPool<ConvertContext> pool)
     }
     /// <inheritdoc />
     public void SetCache<TSource, TDest>(TSource source, TDest dest)
+         where TSource : notnull
         => _cacher[new ConvertCacheKey(source, typeof(TDest))] = dest;
     /// <summary>
     /// 清空
@@ -52,7 +52,7 @@ public sealed class ConvertContext(IPool<ConvertContext> pool)
     /// 创建转化上下文
     /// </summary>
     /// <returns></returns>
-    public static ConvertContext Create()
+    public static ConvertContext? Create()
         => Pool.Get();
     /// <summary>
     /// 创建单一类型转化上下文
@@ -60,7 +60,8 @@ public sealed class ConvertContext(IPool<ConvertContext> pool)
     /// <typeparam name="TSource"></typeparam>
     /// <typeparam name="TDest"></typeparam>
     /// <returns></returns>
-    public static SingleContext<TSource, TDest> CreateSingle<TSource, TDest>()
+    public static SingleContext<TSource, TDest>? CreateSingle<TSource, TDest>()
+         where TSource : notnull
         => SingleContext<TSource, TDest>.Pool.Get();
     #endregion
     #region Expression
@@ -95,26 +96,26 @@ public sealed class ConvertContext(IPool<ConvertContext> pool)
     /// <summary>
     /// 反射Convert方法
     /// </summary>
-    private static readonly MethodInfo _convertMethod = EmitHelper.GetMethodInfo<IContextConverter, int>(context => context.Convert<int, int>(null, 0))
+    private static readonly MethodInfo _convertMethod = EmitHelper.GetMethodInfo<IContextConverter, int>(context => context.Convert<int, int>(default!, 0))!
         .GetGenericMethodDefinition();
     /// <summary>
     /// 反射Convert方法
     /// </summary>
-    private static readonly MethodInfo _tryGetCacheMethod = typeof(IConvertContext).GetMethod(nameof(IConvertContext.TryGetCache))
+    private static readonly MethodInfo _tryGetCacheMethod = typeof(IConvertContext).GetMethod(nameof(IConvertContext.TryGetCache))!
         .GetGenericMethodDefinition();
     /// <summary>
     /// 反射SetCache方法
     /// </summary>
-    private static readonly MethodInfo _setCacheMethod = EmitHelper.GetActionMethodInfo((IConvertContext context) => context.SetCache(1, 1))
+    private static readonly MethodInfo _setCacheMethod = EmitHelper.GetActionMethodInfo((IConvertContext context) => context.SetCache(1, 1))!
         .GetGenericMethodDefinition();
     /// <summary>
     /// 反射Create方法
     /// </summary>
-    internal static readonly MethodInfo CreateMethod = EmitHelper.GetMethodInfo(() => Create());
+    internal static readonly MethodInfo CreateMethod = EmitHelper.GetMethodInfo(() => Create())!;
     /// <summary>
     /// 反射CreateSingle方法
     /// </summary>
-    private static readonly MethodInfo _createSingleMethod = EmitHelper.GetMethodInfo(() => CreateSingle<int, int>())
+    private static readonly MethodInfo _createSingleMethod = EmitHelper.GetMethodInfo(() => CreateSingle<int, int>())!
         .GetGenericMethodDefinition();
     /// <summary>
     /// 获取泛型Create方法

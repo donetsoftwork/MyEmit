@@ -32,7 +32,7 @@ public class CollectionCopier : EmitCollectionBase
         : base(destType, destElementType)
     {
         //_sourceType = sourceType;
-        _sourceElementType = sourceElementType;
+        //_sourceElementType = sourceElementType;
         _sourceVisitor = sourceVisitor;
         _elementConverter = elementConverter;
         _saver = saver;
@@ -41,12 +41,12 @@ public class CollectionCopier : EmitCollectionBase
     }
     #region 配置
     //private readonly Type _sourceType;
-    private readonly Type _sourceElementType;
+    //private readonly Type _sourceElementType;
     private readonly IEmitElementVisitor _sourceVisitor;
     private readonly IEmitConverter _elementConverter;
     //private readonly bool _clear = clear;
     private readonly IEmitElementSaver _saver;
-    private readonly MethodInfo _clearMethod;
+    private readonly MethodInfo? _clearMethod;
     /// <summary>
     /// 遍历源集合
     /// </summary>
@@ -65,7 +65,7 @@ public class CollectionCopier : EmitCollectionBase
     /// <summary>
     /// 清空类型
     /// </summary>
-    public MethodInfo ClearMethod 
+    public MethodInfo? ClearMethod 
         => _clearMethod;
     ///// <summary>
     ///// 是否需要清空目标列表
@@ -100,8 +100,11 @@ public class CollectionCopier : EmitCollectionBase
         //builder.Assign(sourceItem, item);
         //builder.Assign(destItem, context.Convert(builder, _elementConverter, item));
         var destItem = context.Convert(scope, _elementConverter, sourceItem);
-        var save = _saver.Add(dest, destItem);
-        scope.Add(save);
+        if(destItem is not null)
+        {
+            var save = _saver.Add(dest, destItem);
+            scope.Add(save);
+        }
         return scope.Create();
     }
     #region MethodInfo
@@ -109,7 +112,7 @@ public class CollectionCopier : EmitCollectionBase
     /// 获取清空方法
     /// </summary>
     /// <returns></returns>
-    protected virtual MethodInfo GetClearMethod()
+    protected virtual MethodInfo? GetClearMethod()
         => _collectionType.GetMethod("Clear");
     #endregion
 }

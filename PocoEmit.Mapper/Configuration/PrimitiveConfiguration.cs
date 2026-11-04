@@ -37,7 +37,7 @@ public class PrimitiveConfiguration
     {
         if (ReflectionType.IsNullable(key))
         {
-            var originalType = Nullable.GetUnderlyingType(key);
+            var originalType = Nullable.GetUnderlyingType(key)!;
             return Get(originalType);
         }
         return false;

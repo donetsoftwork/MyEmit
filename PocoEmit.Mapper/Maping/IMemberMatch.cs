@@ -1,6 +1,4 @@
 using PocoEmit.Members;
-using System;
-using System.Collections.Generic;
 
 namespace PocoEmit.Maping;
 
@@ -32,8 +30,7 @@ public interface IMemberMatch
     /// </summary>
     /// <param name="members"></param>
     /// <returns></returns>
-    IDictionary<string, TMember> RecognizeDest<TMember>(IDictionary<string, TMember> members)
-         where TMember : IMember;
+    IDictionary<string, TMember> RecognizeDest<TMember>(IDictionary<string, TMember> members);
     /// <summary>
     /// 查找读取器
     /// </summary>
@@ -43,5 +40,5 @@ public interface IMemberMatch
     /// <param name="member"></param>
     /// <returns></returns>
     IEnumerable<IEmitMemberReader> SelectReader<TMember>(IDictionary<string, IEmitMemberReader> readers, IDictionary<string, TMember> members, TMember member)
-         where TMember : IMember;
+        where TMember : notnull;
 }

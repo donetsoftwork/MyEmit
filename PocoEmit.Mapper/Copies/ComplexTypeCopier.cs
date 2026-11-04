@@ -45,11 +45,13 @@ public class ComplexTypeCopier(IMapperOptions options, IEnumerable<IMemberConver
             if (EmitHelper.CheckComplexSource(sourceMember, _options.CheckPrimitive(sourceMemberType)))
             {
                 var sourceMemberVariable = builder.Temp(sourceMemberType, sourceMember);
-                builder.Add(member.ConvertMember(context, builder, sourceMemberVariable, dest));
+                var expression = member.ConvertMember(context, builder, sourceMemberVariable, dest);
+                builder.Add(expression);
             }
             else
             {
-                builder.Add(member.ConvertMember(context, builder, sourceMember, dest));
+                var expression = member.ConvertMember(context, builder, sourceMember, dest);
+                builder.Add(expression);
             }
         }
     }

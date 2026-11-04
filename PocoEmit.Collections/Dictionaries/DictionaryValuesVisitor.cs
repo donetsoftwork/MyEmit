@@ -2,6 +2,7 @@ using PocoEmit.Builders;
 using PocoEmit.Collections;
 using PocoEmit.Collections.Visitors;
 using System;
+using System.Collections.ObjectModel;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -57,6 +58,7 @@ public class DictionaryValuesVisitor(Type dictionaryType, Type elementType, Prop
         var values = builder.Declare(valuesProperty.PropertyType, "values");
         //var instance = Expression.Variable(_collectionType, "dic");
         builder.Assign(values, Expression.Property(dic, valuesProperty));
-        return EnumerableVisitor.Travel(builder, values, value => callback(value));
+        var enumerableBundle = CollectionContainer.Instance.EnumerableCacher.Get(values.Type)!;
+        return EnumerableVisitor.Travel(builder, values, enumerableBundle, value => callback(value));
     }
 }

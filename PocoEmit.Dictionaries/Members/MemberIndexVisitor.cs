@@ -5,8 +5,6 @@ using PocoEmit.Collections.Bundles;
 using PocoEmit.Collections.Visitors;
 using PocoEmit.Configuration;
 using PocoEmit.Members;
-using System;
-using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -19,7 +17,7 @@ namespace PocoEmit.Dictionaries.Members;
 /// <param name="bundle"></param>
 /// <param name="elementType"></param>
 /// <param name="names"></param>
-public class MemberIndexVisitor(IMapperOptions options, MemberBundle bundle, Type elementType, IEnumerable<string> names = null)
+public class MemberIndexVisitor(IMapperOptions options, MemberBundle bundle, Type elementType, IEnumerable<string>? names = null)
     : IElementIndexVisitor
 {
     #region 配置
@@ -69,7 +67,7 @@ public class MemberIndexVisitor(IMapperOptions options, MemberBundle bundle, Typ
     {
         var members = bundle.EmitReaders;
         TravelMembers(builder, prefix, members, names, options, instance, elementType, callback);
-        return null;
+        return Expression.Empty();
     }
     /// <summary>
     /// 遍历成员
@@ -92,7 +90,7 @@ public class MemberIndexVisitor(IMapperOptions options, MemberBundle bundle, Typ
                 continue;
             string fullName = prefix + name;
             var itemType = reader.ValueType;
-            if (PairTypeKey.CheckValueType(itemType, elementType))
+            if (ReflectionType.IsCompatible(itemType, elementType))
             {
                 builder.Add(callback(Expression.Constant(fullName), reader.Read(instance)));
             }
@@ -150,7 +148,7 @@ public class MemberIndexVisitor(IMapperOptions options, MemberBundle bundle, Typ
         foreach (var member in bundle.EmitReaders.Values)
         {
             var itemType = member.ValueType;
-            if (PairTypeKey.CheckValueType(member.ValueType, elementType))
+            if (ReflectionType.IsCompatible(itemType, elementType))
                 return true;
             else if (ReflectionType.HasGenericType(itemType, typeof(IDictionary<,>)))
                 return ValidateDictionaryType(dictionaryCacher.Get(itemType), elementType);
@@ -170,8 +168,8 @@ public class MemberIndexVisitor(IMapperOptions options, MemberBundle bundle, Typ
     /// <param name="bundle"></param>
     /// <param name="elementType"></param>
     /// <returns></returns>
-    public static bool ValidateDictionaryType(DictionaryBundle bundle, Type elementType)
-        => bundle is not null && PairTypeKey.CheckValueType(bundle.KeyType, elementType);
+    public static bool ValidateDictionaryType(DictionaryBundle? bundle, Type elementType)
+        => bundle is not null && ReflectionType.IsCompatible(bundle.KeyType, elementType);
     /// <summary>
     /// 遍历字典
     /// </summary>
@@ -183,12 +181,12 @@ public class MemberIndexVisitor(IMapperOptions options, MemberBundle bundle, Typ
     /// <param name="elementType"></param>
     /// <param name="dicReader"></param>
     /// <param name="callback"></param>
-    public static void TravelDictionary(IEmitBuilder builder, string prefix, Expression parent, Type dictionaryType, DictionaryBundle bundle, Type elementType, IEmitMemberReader dicReader, Func<Expression, Expression, Expression> callback)
+    public static void TravelDictionary(IEmitBuilder builder, string prefix, Expression parent, Type dictionaryType, DictionaryBundle? bundle, Type elementType, IEmitMemberReader dicReader, Func<Expression, Expression, Expression> callback)
     {
         if (bundle is null)
             return;
         var dicElementType = bundle.ValueType;
-        if (!PairTypeKey.CheckValueType(dicElementType, elementType))
+        if (!ReflectionType.IsCompatible(dicElementType, elementType))
             return;
         var dic = builder.Declare(dictionaryType, "dic");
         builder.Assign(dic, dicReader.Read(parent));
@@ -197,5 +195,5 @@ public class MemberIndexVisitor(IMapperOptions options, MemberBundle bundle, Typ
     /// <summary>
     /// string.Concat
     /// </summary>
-    private static readonly MethodInfo _concatMethod = EmitHelper.GetMethodInfo(() => string.Concat("prefix", "Item"));
+    private static readonly MethodInfo _concatMethod = EmitHelper.GetMethodInfo(() => string.Concat("prefix", "Item"))!;
 }

@@ -11,7 +11,7 @@ namespace PocoEmit.Collections.Cachers;
 /// </summary>
 /// <param name="container"></param>
 internal class IndexVisitorCacher(CollectionContainer container)
-    : CacheFactoryBase<Type, IElementIndexVisitor>(container)
+    : CacheFactoryBase<Type, IElementIndexVisitor?>(container)
 {
     #region 配置
     private readonly CollectionContainer _container = container;
@@ -22,7 +22,7 @@ internal class IndexVisitorCacher(CollectionContainer container)
         => _container;
     #endregion
     /// <inheritdoc />
-    protected override IElementIndexVisitor CreateNew(in Type key)
+    protected override IElementIndexVisitor? CreateNew(in Type key)
         => CreateByType(_container, key);
     /// <summary>
     /// 按类型构造集合访问者
@@ -30,7 +30,7 @@ internal class IndexVisitorCacher(CollectionContainer container)
     /// <param name="container"></param>
     /// <param name="collectionType"></param>
     /// <returns></returns>
-    public static IElementIndexVisitor CreateByType(CollectionContainer container, Type collectionType)
+    public static IElementIndexVisitor? CreateByType(CollectionContainer container, Type collectionType)
     {
         if (collectionType.IsArray)
             return new ArrayVisitor(collectionType);
@@ -54,9 +54,9 @@ internal class IndexVisitorCacher(CollectionContainer container)
     /// <param name="listType"></param>
     /// <param name="bundle"></param>
     /// <returns></returns>
-    public IElementIndexVisitor GetByList(Type listType, ListBundle bundle)
+    public IElementIndexVisitor? GetByList(Type listType, ListBundle bundle)
     {
-        if (TryGetCache(listType, out IElementIndexVisitor visitor))
+        if (TryGetCache(listType, out IElementIndexVisitor? visitor))
             return visitor;
         Save(listType, visitor = CreateByList(listType, bundle));
         return visitor;
@@ -75,9 +75,9 @@ internal class IndexVisitorCacher(CollectionContainer container)
     /// <param name="dictionaryType"></param>
     /// <param name="bundle"></param>
     /// <returns></returns>
-    public IElementIndexVisitor GetByDictionary(Type dictionaryType, DictionaryBundle bundle)
+    public IElementIndexVisitor? GetByDictionary(Type dictionaryType, DictionaryBundle bundle)
     {
-        if (TryGetCache(dictionaryType, out IElementIndexVisitor visitor))
+        if (TryGetCache(dictionaryType, out IElementIndexVisitor? visitor))
             return visitor;
         Save(dictionaryType, visitor = CreateByDictionary(dictionaryType, bundle));
         return visitor;

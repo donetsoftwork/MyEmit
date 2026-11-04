@@ -1,11 +1,9 @@
 using Hand.Reflection;
 using Hand.Structural;
-using PocoEmit.Builders;
 using PocoEmit.Complexes;
 using PocoEmit.Configuration;
 using PocoEmit.Converters;
 using PocoEmit.Resolves;
-using System;
 
 namespace PocoEmit;
 
@@ -22,7 +20,7 @@ public static partial class MapperServices
     /// <typeparam name="TDest"></typeparam>
     /// <param name="mapper"></param>
     /// <returns></returns>
-    public static IEmitContextConverter GetEmitContextConverter<TSource, TDest>(this IMapper mapper)
+    public static IEmitContextConverter? GetEmitContextConverter<TSource, TDest>(this IMapper mapper)
         => GetEmitContextConverter(mapper, typeof(TSource), typeof(TDest));
     /// <summary>
     /// 获取Emit类型转化
@@ -31,11 +29,11 @@ public static partial class MapperServices
     /// <param name="sourceType"></param>
     /// <param name="destType"></param>
     /// <returns></returns>
-    public static IEmitContextConverter GetEmitContextConverter(this IMapper mapper, Type sourceType, Type destType)
+    public static IEmitContextConverter? GetEmitContextConverter(this IMapper mapper, Type sourceType, Type destType)
     {
         var key = new PairTypeKey(sourceType, destType);
         var options = (IMapperOptions)mapper;
-        if (options.TryGetCache(key, out IEmitContextConverter contextConverter))
+        if (options.TryGetCache(key, out IEmitContextConverter? contextConverter))
             return contextConverter;
         if(options.CheckPrimitive(sourceType))
             return null;
@@ -49,6 +47,8 @@ public static partial class MapperServices
         var context = new BuildContext(options, ComplexCached.Always);
         complexConverter.Preview(context);
         var bundle = context.GetBundle(key);
+        if (bundle is null)
+            return null;
         bundle.EnableCache();
         context.Prepare();
         context.BuildContextConvert(bundle);
@@ -63,7 +63,7 @@ public static partial class MapperServices
     /// <typeparam name="TDest"></typeparam>
     /// <param name="mapper"></param>
     /// <returns></returns>
-    public static Func<IConvertContext, TSource, TDest> GetContextConvertFunc<TSource, TDest>(this IMapper mapper)
+    public static Func<IConvertContext, TSource, TDest>? GetContextConvertFunc<TSource, TDest>(this IMapper mapper)
     {
         if( mapper.GetEmitContextConverter<TSource, TDest>() is ContextConverter<TSource, TDest> contextConverter)
             return contextConverter.ConvertFunc;

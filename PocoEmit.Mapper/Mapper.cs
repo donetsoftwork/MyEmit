@@ -39,11 +39,11 @@ public sealed class Mapper : MapperConfigurationBase
     /// <summary>
     /// 全局配置
     /// </summary>
-    private static Action<MapperOptions> _globalOptions = null;
+    private static Action<MapperOptions>? _globalOptions = null;
     /// <summary>
     /// 全局配置
     /// </summary>
-    private static Action<IMapper> _globalConfiguration = null;
+    private static Action<IMapper>? _globalConfiguration = null;
     /// <summary>
     /// 全局配置
     /// </summary>

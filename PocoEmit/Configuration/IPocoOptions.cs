@@ -4,8 +4,6 @@ using PocoEmit.Builders;
 using PocoEmit.Collections;
 using PocoEmit.Converters;
 using PocoEmit.Reflection;
-using System;
-using System.Collections.Generic;
 using System.Linq.Expressions;
 
 namespace PocoEmit.Configuration;
@@ -15,7 +13,7 @@ namespace PocoEmit.Configuration;
 /// </summary>
 public interface IPocoOptions
     : IPoco
-    , ICacher<PairTypeKey, IEmitConverter>
+    , ICacher<PairTypeKey, IEmitConverter?>
     , ICacher<Type, MemberBundle>
 {
     /// <summary>
@@ -25,7 +23,7 @@ public interface IPocoOptions
     /// <summary>
     /// 转换器
     /// </summary>
-    IEnumerable<IEmitConverter> Converters { get; }
+    IEnumerable<IEmitConverter?> Converters { get; }
     /// <summary>
     /// 反射获取成员
     /// </summary>

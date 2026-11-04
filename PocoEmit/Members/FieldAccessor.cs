@@ -9,7 +9,7 @@ namespace PocoEmit.Members;
 /// </summary>
 /// <param name="field"></param>
 public class FieldAccessor(FieldInfo field)
-    : MemberAccessor<FieldInfo>(field.ReflectedType, field, field.Name, field.FieldType)
+    : MemberAccessor<FieldInfo>(field.ReflectedType ?? field.DeclaringType!, field, field.Name, field.FieldType)
     , IEmitMemberReader, IEmitMemberWriter
 {
     #region 配置

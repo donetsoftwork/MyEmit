@@ -3,9 +3,9 @@ using Hand.Configuration;
 using Hand.Creational;
 using Hand.Reflection;
 using PocoEmit.Activators;
+using PocoEmit.Builders;
 using PocoEmit.Copies;
 using PocoEmit.Maping;
-using System;
 using System.Linq.Expressions;
 using System.Reflection;
 
@@ -18,13 +18,13 @@ public interface IMapper
     : IPoco
     , IConfigure<PairTypeKey, IMemberMatch>
     , IConfigure<PairTypeKey, IEmitCopier>
-    , IStore<PairTypeKey, IEmitCopier>
+    , IStore<PairTypeKey, IEmitCopier?>
     , IConfigure<Type, IEmitActivator>
     , IConfigure<PairTypeKey, IEmitActivator>
     , IConfigure<PairTypeKey, Delegate>
     , IConfigure<Type, bool>
-    , IConfigure<Type, ICreator<Expression>>
-    , IConfigure<MemberInfo, ICreator<Expression>>
+    , IConfigure<Type, IExpressionCreator>
+    , IConfigure<MemberInfo, IExpressionCreator>
 {
     /// <summary>
     /// 获取成员匹配
@@ -35,13 +35,13 @@ public interface IMapper
     /// <summary>
     /// 识别器
     /// </summary>
-    Recognizer Recognizer { get; }
+    MapRecognizer Recognizer { get; }
     #region IEmitCopier
     /// <summary>
     /// 获取Emit类型复制器
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    IEmitCopier GetEmitCopier(in PairTypeKey key);
+    IEmitCopier? GetEmitCopier(in PairTypeKey key);
     #endregion
 }

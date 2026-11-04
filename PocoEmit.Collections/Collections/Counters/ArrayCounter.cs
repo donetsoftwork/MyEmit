@@ -17,7 +17,7 @@ public class ArrayCounter(Type arrayType, Type elementType)
     /// </summary>
     /// <param name="arrayType"></param>
     public ArrayCounter(Type arrayType)
-        : this(arrayType, arrayType.GetElementType())
+        : this(arrayType, arrayType.GetElementType()!)
     {
     }
     #region 配置

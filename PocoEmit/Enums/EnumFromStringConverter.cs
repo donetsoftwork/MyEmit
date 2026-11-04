@@ -89,5 +89,5 @@ public class EnumFromStringConverter(Type enumType, IEnumField[] fields)
     /// <summary>
     /// 枚举判断相同方法
     /// </summary>
-    private static readonly MethodInfo _comparisonMethod = EmitHelper.GetActionMethodInfo<string, string>((x, y) => StringComparer.OrdinalIgnoreCase.Equals(x, y));
+    private static readonly MethodInfo _comparisonMethod = EmitHelper.GetActionMethodInfo<string, string>((x, y) => StringComparer.OrdinalIgnoreCase.Equals(x, y))!;
 }

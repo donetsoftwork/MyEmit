@@ -1,6 +1,6 @@
+using Hand.Reflection;
 using PocoEmit.Collections;
 using PocoEmit.Members;
-using System;
 using System.Reflection;
 
 namespace PocoEmit;
@@ -36,7 +36,7 @@ public static class ReflectionHelper
     /// <param name="instanceType"></param>
     /// <param name="memberName"></param>
     /// <returns></returns>
-    public static MemberInfo GetReadMember(this IPoco poco, Type instanceType, string memberName)
+    public static MemberInfo? GetReadMember(this IPoco poco, Type instanceType, string memberName)
     {
         return poco.MemberCacher
             .Get(instanceType)
@@ -49,7 +49,7 @@ public static class ReflectionHelper
     /// <param name="poco"></param>
     /// <param name="memberName"></param>
     /// <returns></returns>
-    public static MemberInfo GetReadMember<TInstance>(this IPoco poco, string memberName)
+    public static MemberInfo? GetReadMember<TInstance>(this IPoco poco, string memberName)
     {
         return poco.MemberCacher
             .Get(typeof(TInstance))
@@ -61,7 +61,7 @@ public static class ReflectionHelper
     /// <param name="bundle"></param>
     /// <param name="memberName"></param>
     /// <returns></returns>
-    public static MemberInfo GetReadMember(this MemberBundle bundle, string memberName)
+    public static MemberInfo? GetReadMember(this MemberBundle bundle, string memberName)
     {
         if (bundle.ReadMembers.TryGetValue(memberName, out var member))
             return member;
@@ -76,7 +76,7 @@ public static class ReflectionHelper
     /// <param name="instanceType"></param>
     /// <param name="memberName"></param>
     /// <returns></returns>
-    public static IEmitMemberReader GetEmitReader(this IPoco poco, Type instanceType, string memberName)
+    public static IEmitMemberReader? GetEmitReader(this IPoco poco, Type instanceType, string memberName)
     {
         return poco.MemberCacher
             .Get(instanceType)
@@ -89,7 +89,7 @@ public static class ReflectionHelper
     /// <param name="poco"></param>
     /// <param name="memberName"></param>
     /// <returns></returns>
-    public static IEmitMemberReader GetEmitReader<TInstance>(this IPoco poco, string memberName)
+    public static IEmitMemberReader? GetEmitReader<TInstance>(this IPoco poco, string memberName)
     {
         return poco.MemberCacher
             .Get(typeof(TInstance))
@@ -101,7 +101,7 @@ public static class ReflectionHelper
     /// <param name="bundle"></param>
     /// <param name="memberName"></param>
     /// <returns></returns>
-    public static IEmitMemberReader GetEmitReader(this MemberBundle bundle, string memberName)
+    public static IEmitMemberReader? GetEmitReader(this MemberBundle bundle, string memberName)
     {
         if (bundle.EmitReaders.TryGetValue(memberName, out var reader))
             return reader;
@@ -116,7 +116,7 @@ public static class ReflectionHelper
     /// <param name="instanceType"></param>
     /// <param name="memberName"></param>
     /// <returns></returns>
-    public static MemberInfo GetWriteMember(this IPoco poco, Type instanceType, string memberName)
+    public static MemberInfo? GetWriteMember(this IPoco poco, Type instanceType, string memberName)
     {
         return poco.MemberCacher
             .Get(instanceType)
@@ -129,7 +129,7 @@ public static class ReflectionHelper
     /// <param name="poco"></param>
     /// <param name="memberName"></param>
     /// <returns></returns>
-    public static MemberInfo GetWriteMember<TInstance>(this IPoco poco, string memberName)
+    public static MemberInfo? GetWriteMember<TInstance>(this IPoco poco, string memberName)
     {
         return poco.MemberCacher
             .Get(typeof(TInstance))
@@ -141,7 +141,7 @@ public static class ReflectionHelper
     /// <param name="bundle"></param>
     /// <param name="memberName"></param>
     /// <returns></returns>
-    public static MemberInfo GetWriteMember(this MemberBundle bundle, string memberName)
+    public static MemberInfo? GetWriteMember(this MemberBundle bundle, string memberName)
     {
         if (bundle.WriteMembers.TryGetValue(memberName, out var member))
             return member;
@@ -156,7 +156,7 @@ public static class ReflectionHelper
     /// <param name="instanceType"></param>
     /// <param name="memberName"></param>
     /// <returns></returns>
-    public static IEmitMemberWriter GetEmitWriter(this IPoco poco, Type instanceType, string memberName)
+    public static IEmitMemberWriter? GetEmitWriter(this IPoco poco, Type instanceType, string memberName)
     {
         return poco.MemberCacher
             .Get(instanceType)
@@ -169,7 +169,7 @@ public static class ReflectionHelper
     /// <param name="poco"></param>
     /// <param name="memberName"></param>
     /// <returns></returns>
-    public static IEmitMemberWriter GetEmitWriter<TInstance>(this IPoco poco, string memberName)
+    public static IEmitMemberWriter? GetEmitWriter<TInstance>(this IPoco poco, string memberName)
     {
         return poco.MemberCacher
             .Get(typeof(TInstance))
@@ -181,11 +181,11 @@ public static class ReflectionHelper
     /// <param name="bundle"></param>
     /// <param name="memberName"></param>
     /// <returns></returns>
-    public static IEmitMemberWriter GetEmitWriter(this MemberBundle bundle, string memberName)
+    public static IEmitMemberWriter? GetEmitWriter(this MemberBundle bundle, string memberName)
     {
         if (bundle.EmitWriters.TryGetValue(memberName, out var writer))
             return writer;
         return null;
     }
-    #endregion    
+    #endregion
 }

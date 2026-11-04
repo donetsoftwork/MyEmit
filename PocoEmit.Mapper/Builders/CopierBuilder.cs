@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Hand.Reflection;
 using PocoEmit.Configuration;
 using PocoEmit.Copies;
@@ -10,7 +7,7 @@ using PocoEmit.Members;
 namespace PocoEmit.Builders;
 
 /// <summary>
-/// 构建复制器
+/// 复制构建器
 /// </summary>
 /// <param name="options"></param>
 public class CopierBuilder(IMapperOptions options)
@@ -33,7 +30,7 @@ public class CopierBuilder(IMapperOptions options)
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    public virtual IEmitCopier ToSelf(in PairTypeKey key)
+    public virtual IEmitCopier? ToSelf(in PairTypeKey key)
         => _forSelf.Build(key);
     /// <summary>
     /// 为可空类型构建复制器
@@ -49,21 +46,21 @@ public class CopierBuilder(IMapperOptions options)
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    public virtual IEmitCopier ToArray(in PairTypeKey key)
+    public virtual IEmitCopier? ToArray(in PairTypeKey key)
         => null;
     /// <summary>
     /// 不支持字典(预留扩展)
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    public virtual IEmitCopier ToDictionary(in PairTypeKey key)
+    public virtual IEmitCopier? ToDictionary(in PairTypeKey key)
         => null;
     /// <summary>
     /// 不支持集合(预留扩展)
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    public virtual IEmitCopier ToCollection(in PairTypeKey key)
+    public virtual IEmitCopier? ToCollection(in PairTypeKey key)
        => null;
     #endregion
     /// <inheritdoc />
@@ -96,7 +93,7 @@ public class CopierBuilder(IMapperOptions options)
     /// <param name="readers"></param>
     /// <param name="dest"></param>
     /// <returns></returns>
-    public static MemberConverter CheckMember(IMapperOptions options, IEnumerable<IEmitMemberReader> readers, IEmitMemberWriter dest)
+    public static MemberConverter? CheckMember(IMapperOptions options, IEnumerable<IEmitMemberReader> readers, IEmitMemberWriter dest)
     {
         foreach (var reader in readers)
         {
@@ -110,6 +107,9 @@ public class CopierBuilder(IMapperOptions options)
             return null;
         var adapter = new BuilderReaderAdapter(defaultValue);
         var destType = dest.ValueType;
-        return new MemberConverter(options, adapter, dest, options.GetEmitConverter(destType, destType));
+        var emitConverter = options.GetEmitConverter(destType, destType);
+        if (emitConverter is null)
+            return null;
+        return new MemberConverter(options, adapter, dest, emitConverter);
     }
 }

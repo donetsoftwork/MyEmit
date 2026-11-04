@@ -81,6 +81,7 @@ public class SaveActionTests
     private void SaveAction<TCollection>(TCollection collection, int count0)
     {
         var saveAction = _container.GetSaveAction<TCollection, int>();
+        Assert.NotNull(saveAction);
         saveAction(collection, 4);
         var count = _container.Count(collection);
         Assert.Equal(count0 + 1, count);

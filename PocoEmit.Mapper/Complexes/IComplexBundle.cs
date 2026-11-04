@@ -1,5 +1,4 @@
 using Hand.Reflection;
-using PocoEmit.Configuration;
 using PocoEmit.Converters;
 
 namespace PocoEmit.Complexes;
@@ -20,11 +19,11 @@ public interface IComplexBundle
     /// <param name="converter"></param>
     /// <param name="isCollection"></param>
     /// <returns></returns>
-    ComplexBundle Accept(in PairTypeKey item, IEmitConverter converter, bool isCollection);
+    ComplexBundle? Accept(in PairTypeKey item, IEmitConverter converter, bool isCollection);
     /// <summary>
     /// 获取转化器
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    IEmitConverter GetConverter(in PairTypeKey key);
+    IEmitConverter? GetConverter(in PairTypeKey key);
 }

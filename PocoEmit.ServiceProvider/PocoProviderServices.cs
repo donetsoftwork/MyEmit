@@ -50,7 +50,7 @@ public static partial class PocoDefaultServices
     /// <param name="builder"></param>
     internal static void UseProviderDefault(this Mapper mapper, IServiceProviderBuilder builder)
     {
-        IConfigure<Type, ICreator<Expression>> config = mapper;
+        IConfigure<Type, IExpressionCreator> config = mapper;
         var provider = builder.CreateProvider();
         config.Set(provider.ProviderType, provider);
         var keyed = builder.CreateKeyed();

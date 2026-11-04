@@ -24,13 +24,13 @@ public interface IBuildContext
     /// <summary>
     /// 执行上下文
     /// </summary>
-    ParameterExpression ConvertContextParameter { get; }
+    ParameterExpression? ConvertContextParameter { get; }
     /// <summary>
     /// 获取复杂类型成员信息
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    ComplexBundle GetBundle(in PairTypeKey key);
+    ComplexBundle? GetBundle(in PairTypeKey key);
     /// <summary>
     /// 调用
     /// </summary>
@@ -50,11 +50,11 @@ public interface IBuildContext
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    ICompiledConverter GetAchieve(in PairTypeKey key);
+    ICompiledConverter? GetAchieve(in PairTypeKey key);
     /// <summary>
     /// 获取上下文构建结果
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    IEmitContextConverter GetContexAchieve(in PairTypeKey key);
+    IEmitContextConverter? GetContexAchieve(in PairTypeKey key);
 }

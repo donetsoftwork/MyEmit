@@ -3,7 +3,6 @@ using Hand.Configuration;
 using Hand.Reflection;
 using PocoEmit.Cachers;
 using PocoEmit.Converters;
-using System;
 using System.Reflection;
 
 namespace PocoEmit;
@@ -12,7 +11,7 @@ namespace PocoEmit;
 /// 简单对象处理接口
 /// </summary>
 public interface IPoco 
-    : IStore<PairTypeKey, IEmitConverter>
+    : IStore<PairTypeKey, IEmitConverter?>
     , IConfigure<PairTypeKey, IEmitConverter>
 {
     #region MemberInfo
@@ -25,13 +24,13 @@ public interface IPoco
     /// </summary>
     /// <param name="member"></param>
     /// <returns></returns>
-    Func<object, object> GetReadFunc(MemberInfo member);
+    Func<object, object>? GetReadFunc(MemberInfo member);
     /// <summary>
     /// 写成员
     /// </summary>
     /// <param name="member"></param>
     /// <returns></returns>
-    Action<object, object> GetWriteAction(MemberInfo member);
+    Action<object, object>? GetWriteAction(MemberInfo member);
     #endregion
     #region Converter
     /// <summary>
@@ -39,6 +38,6 @@ public interface IPoco
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
-    IEmitConverter GetEmitConverter(in PairTypeKey key);
+    IEmitConverter? GetEmitConverter(in PairTypeKey key);
     #endregion
 }

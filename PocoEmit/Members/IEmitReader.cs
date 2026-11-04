@@ -10,6 +10,10 @@ public interface IEmitReader
     : ICompileInfo
 {
     /// <summary>
+    /// 值类型
+    /// </summary>
+    Type ValueType { get; }
+    /// <summary>
     /// 读取
     /// </summary>
     /// <param name="instance"></param>

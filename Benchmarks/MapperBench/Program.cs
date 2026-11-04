@@ -36,6 +36,12 @@ using System.Text.Json.Serialization;
 //userConvertBench.Setup();
 //userConvertBench.BuildPoco();
 #endregion
+#region ToDictionaryBench
+ToDictionaryBench toDictionaryBench = new();
+toDictionaryBench.Setup();
+//var dictionary = toDictionaryBench.ToDictionary();
+var collection = toDictionaryBench.Collection();
+#endregion
 #region NodeBench
 //NodeBench nodeBench = new();
 //nodeBench.Setup();
@@ -62,8 +68,8 @@ using System.Text.Json.Serialization;
 //var dto5 = CustomerTests.BySys();
 //var dto6 = CustomerTests.ByFast();
 //var dto4 = CustomerTests.CustomerToDTO(CustomerConvertBench.Customer);
-//Console.ReadLine();
-BenchmarkRunner.Run<CustomerConvertBench>();
+Console.ReadLine();
+//BenchmarkRunner.Run<CustomerConvertBench>();
 //BenchmarkRunner.Run<UserConvertBench>();
 //BenchmarkRunner.Run<ToDictionaryBench>();
 //BenchmarkRunner.Run<TreeBench>();

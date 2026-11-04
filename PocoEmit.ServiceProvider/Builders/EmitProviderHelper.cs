@@ -69,19 +69,19 @@ public static class EmitProviderHelper
     /// <summary>
     /// 反射GetService方法
     /// </summary>
-    internal static readonly MethodInfo GetServiceMethod = EmitHelper.GetMethodInfo(() => ((IServiceProvider)null).GetService(typeof(int)));
+    internal static readonly MethodInfo GetServiceMethod = EmitHelper.GetMethodInfo(() => ((IServiceProvider)null!).GetService(typeof(int)))!;
     /// <summary>
     /// 反射GetKeyedService方法
     /// </summary>
-    internal static readonly MethodInfo GetKeydServiceMethod = EmitHelper.GetMethodInfo(() => ((IKeyedServiceProvider)null).GetKeyedService(typeof(int), null));
+    internal static readonly MethodInfo GetKeydServiceMethod = EmitHelper.GetMethodInfo(() => ((IKeyedServiceProvider)null!).GetKeyedService(typeof(int), null))!;
     /// <summary>
     /// 反射GetProvider方法
     /// </summary>
-    internal static readonly MethodInfo GetProviderMethod = EmitHelper.GetMethodInfo(() => GetProvider(null));
+    internal static readonly MethodInfo GetProviderMethod = EmitHelper.GetMethodInfo(() => GetProvider(default!))!;
     /// <summary>
     /// 反射GetKeyedProvider方法
     /// </summary>
-    internal static readonly MethodInfo GetKeyedProviderMethod = EmitHelper.GetMethodInfo(() => GetKeyedProvider(null));
+    internal static readonly MethodInfo GetKeyedProviderMethod = EmitHelper.GetMethodInfo(() => GetKeyedProvider(default!))!;
     #endregion
     /// <summary>
     /// 获取服务提供器

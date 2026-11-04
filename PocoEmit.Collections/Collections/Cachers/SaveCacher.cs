@@ -13,7 +13,7 @@ namespace PocoEmit.Collections.Cachers;
 /// </summary>
 /// <param name="container"></param>
 internal class SaveCacher(CollectionContainer container)
-   : CacheFactoryBase<PairTypeKey, IEmitElementSaver>(container)
+   : CacheFactoryBase<PairTypeKey, IEmitElementSaver?>(container)
 {
     #region 配置
     private readonly CollectionContainer _container = container;
@@ -24,14 +24,14 @@ internal class SaveCacher(CollectionContainer container)
         => _container;
     #endregion
     /// <inheritdoc />
-    protected override IEmitElementSaver CreateNew(in PairTypeKey key)
+    protected override IEmitElementSaver? CreateNew(in PairTypeKey key)
     {
         var collectionType = key.LeftType;
         var elementType = key.RightType;
         // 不支持数组
         if (collectionType.IsArray)
             return null;
-        return CreateByType(Container, collectionType, elementType);
+        return CreateByType(_container, collectionType, elementType);
     }
     /// <summary>
     /// 按类型构造元素保存器
@@ -40,9 +40,9 @@ internal class SaveCacher(CollectionContainer container)
     /// <param name="collectionType"></param>
     /// <param name="elementType"></param>
     /// <returns></returns>
-    public static EmitElementSaver CreateByType(CollectionContainer container, Type collectionType, Type elementType)
+    public static EmitElementSaver? CreateByType(CollectionContainer container, Type collectionType, Type elementType)
     {
-        MethodInfo addMethod = null;
+        MethodInfo? addMethod = null;
         if (container.CollectionCacher.Validate(collectionType, out var bundle) && bundle.ElementType == elementType)
             addMethod = bundle.AddMethod;
         addMethod ??= CollectionContainer.GetAddMethod(collectionType, elementType);
@@ -55,7 +55,7 @@ internal class SaveCacher(CollectionContainer container)
     /// </summary>
     /// <param name="bundle"></param>
     /// <returns></returns>
-    private static EmitElementSaver CreateByCollection(CollectionBundle bundle)
+    private static EmitElementSaver? CreateByCollection(CollectionBundle bundle)
     {
         var addMethod = bundle.AddMethod;
         if (addMethod is null)
@@ -68,10 +68,10 @@ internal class SaveCacher(CollectionContainer container)
     /// <param name="collectionType"></param>
     /// <param name="bundle"></param>
     /// <returns></returns>
-    public IEmitElementSaver GetByCollection(Type collectionType, CollectionBundle bundle)
+    public IEmitElementSaver? GetByCollection(Type collectionType, CollectionBundle bundle)
     {
         var key = new PairTypeKey(collectionType, bundle.ElementType);
-        if (TryGetCache(key, out IEmitElementSaver counter))
+        if (TryGetCache(key, out IEmitElementSaver? counter))
             return counter;
         Save(key, counter = CreateByCollection(bundle));
         return counter;
@@ -82,6 +82,6 @@ internal class SaveCacher(CollectionContainer container)
     /// <param name="addMethod"></param>
     /// <param name="elementType"></param>
     /// <returns></returns>
-    private static EmitElementSaver CreateByMethod(MethodInfo addMethod, Type elementType)
-        => new(addMethod.ReflectedType, elementType, addMethod);
+    private static EmitElementSaver? CreateByMethod(MethodInfo addMethod, Type elementType)
+        => new(addMethod.ReflectedType!, elementType, addMethod);
 }

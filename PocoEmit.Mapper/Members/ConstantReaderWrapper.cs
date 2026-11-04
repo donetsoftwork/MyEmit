@@ -1,5 +1,4 @@
 using Hand.Structural;
-using PocoEmit.Builders;
 using PocoEmit.Configuration;
 using System.Linq.Expressions;
 
@@ -13,7 +12,14 @@ public class ConstantReaderWrapper(ConstantExpression original)
     : IEmitReader, IWrapper<ConstantExpression>
 {
     #region 配置
+    private readonly Type _valueType = original.Type;
     private readonly ConstantExpression _original = original;
+
+    /// <summary>
+    /// 值类型
+    /// </summary>
+    public Type ValueType
+        => _valueType;
     /// <inheritdoc />
     public ConstantExpression Original
         => _original;

@@ -1,16 +1,14 @@
-using PocoEmit.Collections;
+using Hand.Cache;
+using Hand.Collections;
+using Hand.Reflection;
+using PocoEmit.Collections.Bundles;
 using PocoEmit.Collections.Cachers;
 using PocoEmit.Collections.Counters;
+using PocoEmit.Collections.Saves;
 using PocoEmit.Collections.Visitors;
 using PocoEmit.Configuration;
 using PocoEmit.Indexs;
-using System;
 using System.Collections.Concurrent;
-using PocoEmit.Collections.Saves;
-using PocoEmit.Collections.Bundles;
-using Hand.Cache;
-using Hand.Reflection;
-using Hand.Collections;
 
 namespace PocoEmit;
 
@@ -18,15 +16,15 @@ namespace PocoEmit;
 /// 集合容器
 /// </summary>
 public sealed partial class CollectionContainer
-    : ICacher<PairTypeKey, IEmitElementCounter>
-    , ICacher<Type, IEmitElementVisitor>
-    , ICacher<Type, IEmitIndexMemberReader>
-    , ICacher<Type, IElementIndexVisitor>
-    , ICacher<PairTypeKey, IEmitElementSaver>
-    , ICacher<Type, EnumerableBundle>
-    , ICacher<Type, CollectionBundle>
-    , ICacher<Type, ListBundle>
-    , ICacher<Type, DictionaryBundle>
+    : ICacher<PairTypeKey, IEmitElementCounter?>
+    , ICacher<Type, IEmitElementVisitor?>
+    , ICacher<Type, IEmitIndexMemberReader?>
+    , ICacher<Type, IElementIndexVisitor?>
+    , ICacher<PairTypeKey, IEmitElementSaver?>
+    , ICacher<Type, EnumerableBundle?>
+    , ICacher<Type, CollectionBundle?>
+    , ICacher<Type, ListBundle?>
+    , ICacher<Type, DictionaryBundle?>
 {
     /// <summary>
     /// 集合容器
@@ -34,15 +32,15 @@ public sealed partial class CollectionContainer
     private CollectionContainer(CollectionContainerOptions options)
     {
         var concurrencyLevel = options.ConcurrencyLevel;
-        _counters = new ConcurrentDictionary<PairTypeKey, IEmitElementCounter>(concurrencyLevel, options.CounterCapacity);
-        _visitors = new ConcurrentDictionary<Type, IEmitElementVisitor>(concurrencyLevel, options.VisitorCapacity);
-        _readIndexs = new ConcurrentDictionary<Type, IEmitIndexMemberReader>(concurrencyLevel, options.ReadIndexCapacity);
-        _indexVisitors = new ConcurrentDictionary<Type, IElementIndexVisitor>(concurrencyLevel, options.ReadIndexCapacity);
-        _savers = new ConcurrentDictionary<PairTypeKey, IEmitElementSaver>(concurrencyLevel, options.SaverCapacity);
-        _enumerables = new ConcurrentDictionary<Type, EnumerableBundle>(concurrencyLevel, options.EnumerableCapacity);
-        _collections = new ConcurrentDictionary<Type, CollectionBundle>(concurrencyLevel, options.Collectionapacity);
-        _lists = new ConcurrentDictionary<Type, ListBundle>(concurrencyLevel, options.ListCapacity);
-        _dictionaries = new ConcurrentDictionary<Type, DictionaryBundle>(concurrencyLevel, options.DictionaryCapacity);
+        _counters = new ConcurrentDictionary<PairTypeKey, IEmitElementCounter?>(concurrencyLevel, options.CounterCapacity);
+        _visitors = new ConcurrentDictionary<Type, IEmitElementVisitor?>(concurrencyLevel, options.VisitorCapacity);
+        _readIndexs = new ConcurrentDictionary<Type, IEmitIndexMemberReader?>(concurrencyLevel, options.ReadIndexCapacity);
+        _indexVisitors = new ConcurrentDictionary<Type, IElementIndexVisitor?>(concurrencyLevel, options.ReadIndexCapacity);
+        _savers = new ConcurrentDictionary<PairTypeKey, IEmitElementSaver?>(concurrencyLevel, options.SaverCapacity);
+        _enumerables = new ConcurrentDictionary<Type, EnumerableBundle?>(concurrencyLevel, options.EnumerableCapacity);
+        _collections = new ConcurrentDictionary<Type, CollectionBundle?>(concurrencyLevel, options.Collectionapacity);
+        _lists = new ConcurrentDictionary<Type, ListBundle?>(concurrencyLevel, options.ListCapacity);
+        _dictionaries = new ConcurrentDictionary<Type, DictionaryBundle?>(concurrencyLevel, options.DictionaryCapacity);
 
         _countCacher = new(this);
         _visitorCacher = new(this);
@@ -68,137 +66,137 @@ public sealed partial class CollectionContainer
     /// <summary>
     /// 集合数量缓存
     /// </summary>
-    private readonly ConcurrentDictionary<PairTypeKey, IEmitElementCounter> _counters;
+    private readonly ConcurrentDictionary<PairTypeKey, IEmitElementCounter?> _counters;
     /// <summary>
     /// 集合访问者缓存
     /// </summary>
-    private readonly ConcurrentDictionary<Type, IEmitElementVisitor> _visitors;
+    private readonly ConcurrentDictionary<Type, IEmitElementVisitor?> _visitors;
     /// <summary>
     /// 索引读取器缓存
     /// </summary>
-    private readonly ConcurrentDictionary<Type, IEmitIndexMemberReader> _readIndexs;
+    private readonly ConcurrentDictionary<Type, IEmitIndexMemberReader?> _readIndexs;
         /// <summary>
     /// 索引访问者缓存(主要用于字典遍历)
     /// </summary>
-    private readonly ConcurrentDictionary<Type, IElementIndexVisitor> _indexVisitors;
+    private readonly ConcurrentDictionary<Type, IElementIndexVisitor?> _indexVisitors;
         /// <summary>
     /// 元素保存器
     /// </summary>
-    private readonly ConcurrentDictionary<PairTypeKey, IEmitElementSaver> _savers;
+    private readonly ConcurrentDictionary<PairTypeKey, IEmitElementSaver?> _savers;
     /// <summary>
     /// 迭代器成员
     /// </summary>
-    private readonly ConcurrentDictionary<Type, EnumerableBundle> _enumerables;
+    private readonly ConcurrentDictionary<Type, EnumerableBundle?> _enumerables;
     /// <summary>
     /// 集合类成员
     /// </summary>
-    private readonly ConcurrentDictionary<Type, CollectionBundle> _collections;
+    private readonly ConcurrentDictionary<Type, CollectionBundle?> _collections;
     /// <summary>
     /// 列表类成员
     /// </summary>
-    private readonly ConcurrentDictionary<Type, ListBundle> _lists;
+    private readonly ConcurrentDictionary<Type, ListBundle?> _lists;
     /// <summary>
     /// 字典类成员
     /// </summary>
-    private readonly ConcurrentDictionary<Type, DictionaryBundle> _dictionaries;
+    private readonly ConcurrentDictionary<Type, DictionaryBundle?> _dictionaries;
     #endregion
     #region ICacher<Type, IEmitElementCounter>
     /// <inheritdoc />
-    bool ICacher<PairTypeKey, IEmitElementCounter>.ContainsKey(in PairTypeKey key)
+    bool ICacher<PairTypeKey, IEmitElementCounter?>.ContainsKey(in PairTypeKey key)
         => _counters.ContainsKey(key);
     /// <inheritdoc />
-    bool ICacher<PairTypeKey, IEmitElementCounter>.TryGetCache(in PairTypeKey key, out IEmitElementCounter cached)
+    bool ICacher<PairTypeKey, IEmitElementCounter?>.TryGetCache(in PairTypeKey key, out IEmitElementCounter? cached)
         => _counters.TryGetValue(key, out cached);
     /// <inheritdoc />
-    void IStore<PairTypeKey, IEmitElementCounter>.Save(in PairTypeKey key, IEmitElementCounter value)
+    void IStore<PairTypeKey, IEmitElementCounter?>.Save(in PairTypeKey key, IEmitElementCounter? value)
         => _counters[key] = value;
     #endregion
     #region ICacher<Type, ICollectionVisitor>
     /// <inheritdoc />
-    bool ICacher<Type, IEmitElementVisitor>.ContainsKey(in Type key)
+    bool ICacher<Type, IEmitElementVisitor?>.ContainsKey(in Type key)
         => _visitors.ContainsKey(key);
     /// <inheritdoc />
-    bool ICacher<Type, IEmitElementVisitor>.TryGetCache(in Type key, out IEmitElementVisitor cached)
+    bool ICacher<Type, IEmitElementVisitor?>.TryGetCache(in Type key, out IEmitElementVisitor? cached)
         => _visitors.TryGetValue(key, out cached);
     /// <inheritdoc />
-    void IStore<Type, IEmitElementVisitor>.Save(in Type key, IEmitElementVisitor value)
+    void IStore<Type, IEmitElementVisitor?>.Save(in Type key, IEmitElementVisitor? value)
         => _visitors[key] = value;
     #endregion
     #region ICacher<Type, IEmitIndexMemberReader>
     /// <inheritdoc />
-    bool ICacher<Type, IEmitIndexMemberReader>.ContainsKey(in Type key)
+    bool ICacher<Type, IEmitIndexMemberReader?>.ContainsKey(in Type key)
         => _readIndexs.ContainsKey(key);
     /// <inheritdoc />
-    bool ICacher<Type, IEmitIndexMemberReader>.TryGetCache(in Type key, out IEmitIndexMemberReader cached)
+    bool ICacher<Type, IEmitIndexMemberReader?>.TryGetCache(in Type key, out IEmitIndexMemberReader? cached)
         => _readIndexs.TryGetValue(key, out cached);
     /// <inheritdoc />
-    void IStore<Type, IEmitIndexMemberReader>.Save(in Type key, IEmitIndexMemberReader value)
+    void IStore<Type, IEmitIndexMemberReader?>.Save(in Type key, IEmitIndexMemberReader? value)
         => _readIndexs[key] = value;
     #endregion
     #region ICacher<Type, IElementIndexVisitor>
     /// <inheritdoc />
-    bool ICacher<Type, IElementIndexVisitor>.ContainsKey(in Type key)
+    bool ICacher<Type, IElementIndexVisitor?>.ContainsKey(in Type key)
         => _indexVisitors.ContainsKey(key);
     /// <inheritdoc />
-    bool ICacher<Type, IElementIndexVisitor>.TryGetCache(in Type key, out IElementIndexVisitor cached)
+    bool ICacher<Type, IElementIndexVisitor?>.TryGetCache(in Type key, out IElementIndexVisitor? cached)
         => _indexVisitors.TryGetValue(key, out cached);
     /// <inheritdoc />
-    void IStore<Type, IElementIndexVisitor>.Save(in Type key, IElementIndexVisitor value)
+    void IStore<Type, IElementIndexVisitor?>.Save(in Type key, IElementIndexVisitor? value)
         => _indexVisitors[key] = value;
     #endregion
     #region ICacher<Type, IEmitElementSaver>
     /// <inheritdoc />
-    bool ICacher<PairTypeKey, IEmitElementSaver>.ContainsKey(in PairTypeKey key)
+    bool ICacher<PairTypeKey, IEmitElementSaver?>.ContainsKey(in PairTypeKey key)
         => _savers.ContainsKey(key);
     /// <inheritdoc />
-    bool ICacher<PairTypeKey, IEmitElementSaver>.TryGetCache(in PairTypeKey key, out IEmitElementSaver cached)
+    bool ICacher<PairTypeKey, IEmitElementSaver?>.TryGetCache(in PairTypeKey key, out IEmitElementSaver? cached)
         => _savers.TryGetValue(key, out cached);
     /// <inheritdoc />
-    void IStore<PairTypeKey, IEmitElementSaver>.Save(in PairTypeKey key, IEmitElementSaver value)
+    void IStore<PairTypeKey, IEmitElementSaver?>.Save(in PairTypeKey key, IEmitElementSaver? value)
         => _savers[key] = value;
     #endregion
     #region ICacher<Type, EnumerableBundle>
     /// <inheritdoc />
-    bool ICacher<Type, EnumerableBundle>.ContainsKey(in Type key)
+    bool ICacher<Type, EnumerableBundle?>.ContainsKey(in Type key)
         => _enumerables.ContainsKey(key);
     /// <inheritdoc />
-    bool ICacher<Type, EnumerableBundle>.TryGetCache(in Type key, out EnumerableBundle cached)
+    bool ICacher<Type, EnumerableBundle?>.TryGetCache(in Type key, out EnumerableBundle? cached)
         => _enumerables.TryGetValue(key, out cached);
     /// <inheritdoc />
-    void IStore<Type, EnumerableBundle>.Save(in Type key, EnumerableBundle value)
+    void IStore<Type, EnumerableBundle?>.Save(in Type key, EnumerableBundle? value)
         => _enumerables[key] = value;
     #endregion
     #region ICacher<Type, CollectionBundle>
     /// <inheritdoc />
-    bool ICacher<Type, CollectionBundle>.ContainsKey(in Type key)
+    bool ICacher<Type, CollectionBundle?>.ContainsKey(in Type key)
         => _collections.ContainsKey(key);
     /// <inheritdoc />
-    bool ICacher<Type, CollectionBundle>.TryGetCache(in Type key, out CollectionBundle cached)
+    bool ICacher<Type, CollectionBundle?>.TryGetCache(in Type key, out CollectionBundle? cached)
         => _collections.TryGetValue(key, out cached);
     /// <inheritdoc />
-    void IStore<Type, CollectionBundle>.Save(in Type key, CollectionBundle value)
+    void IStore<Type, CollectionBundle?>.Save(in Type key, CollectionBundle? value)
         => _collections[key] = value;
     #endregion
     #region ICacher<Type, ListBundle>
     /// <inheritdoc />
-    bool ICacher<Type, ListBundle>.ContainsKey(in Type key)
+    bool ICacher<Type, ListBundle?>.ContainsKey(in Type key)
         => _lists.ContainsKey(key);
     /// <inheritdoc />
-    bool ICacher<Type, ListBundle>.TryGetCache(in Type key, out ListBundle cached)
+    bool ICacher<Type, ListBundle?>.TryGetCache(in Type key, out ListBundle? cached)
         => _lists.TryGetValue(key, out cached);
     /// <inheritdoc />
-    void IStore<Type, ListBundle>.Save(in Type key, ListBundle value)
+    void IStore<Type, ListBundle?>.Save(in Type key, ListBundle? value)
         => _lists[key] = value;
     #endregion
     #region ICacher<Type, DictionaryBundle>
     /// <inheritdoc />
-    bool ICacher<Type, DictionaryBundle>.ContainsKey(in Type key)
+    bool ICacher<Type, DictionaryBundle?>.ContainsKey(in Type key)
         => _dictionaries.ContainsKey(key);
     /// <inheritdoc />
-    bool ICacher<Type, DictionaryBundle>.TryGetCache(in Type key, out DictionaryBundle cached)
+    bool ICacher<Type, DictionaryBundle?>.TryGetCache(in Type key, out DictionaryBundle? cached)
         => _dictionaries.TryGetValue(key, out cached);
     /// <inheritdoc />
-    void IStore<Type, DictionaryBundle>.Save(in Type key, DictionaryBundle value)
+    void IStore<Type, DictionaryBundle?>.Save(in Type key, DictionaryBundle? value)
         => _dictionaries[key] = value;
     #endregion
     /// <summary>
@@ -262,7 +260,7 @@ public sealed partial class CollectionContainer
     /// <summary>
     /// 配置
     /// </summary>
-    private static Action<CollectionContainerOptions> _options = null;
+    private static Action<CollectionContainerOptions>? _options = null;
     /// <summary>
     /// 配置(在第一次调用Instance之前配置才能生效)
     /// </summary>

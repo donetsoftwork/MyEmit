@@ -11,8 +11,8 @@ namespace PocoEmit.Builders;
 /// <param name="poco"></param>
 /// <param name="key"></param>
 /// <param name="lambda"></param>
-public class ArgumentFuncCallBuilder(IPocoOptions poco, in PairTypeKey key, LambdaExpression lambda)
-    : ICreator<LambdaExpression>
+public class ArgumentFuncCallBuilder(IPocoOptions poco, in PairTypeKey key, LambdaExpression? lambda)
+    : ICreator<LambdaExpression?>
 {
     #region 配置
     /// <summary>
@@ -26,7 +26,7 @@ public class ArgumentFuncCallBuilder(IPocoOptions poco, in PairTypeKey key, Lamb
     /// <summary>
     /// Func表达式
     /// </summary>
-    protected LambdaExpression _lambda = lambda;
+    protected LambdaExpression? _lambda = lambda;
     /// <summary>
     /// 对象处理
     /// </summary>
@@ -40,7 +40,7 @@ public class ArgumentFuncCallBuilder(IPocoOptions poco, in PairTypeKey key, Lamb
     /// <summary>
     /// Func表达式
     /// </summary>
-    public LambdaExpression Lambda 
+    public LambdaExpression? Lambda 
         => _lambda;
     #endregion
     ///// <summary>
@@ -50,7 +50,7 @@ public class ArgumentFuncCallBuilder(IPocoOptions poco, in PairTypeKey key, Lamb
     //public void Build(LambdaExpression lambda)
     //    => _lambda = lambda ?? throw new ArgumentNullException(nameof(lambda));
     /// <inheritdoc />
-    LambdaExpression ICreator<LambdaExpression>.Create()
+    LambdaExpression? ICreator<LambdaExpression?>.Create()
         => _lambda;
     /// <summary>
     /// 调用Func表达式
@@ -59,6 +59,6 @@ public class ArgumentFuncCallBuilder(IPocoOptions poco, in PairTypeKey key, Lamb
     /// <returns></returns>
     public Expression Call(Expression argument)
     {
-        return _poco.Call(_lambda ?? throw new System.NullReferenceException($"{nameof(Lambda)} of {GetType()}"), argument);
+        return _poco.Call(_lambda ?? throw new NullReferenceException(nameof(Lambda)), argument);
     }
 }

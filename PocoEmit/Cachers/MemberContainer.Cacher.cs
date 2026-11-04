@@ -1,9 +1,6 @@
 using Hand.Cache;
-using Hand.Reflection;
 using PocoEmit.Enums;
 using PocoEmit.Members;
-using System;
-using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.Serialization;
@@ -47,9 +44,9 @@ internal class EnumCacher(ICacher<Type, IEnumBundle> cacher)
     /// <inheritdoc />
     protected override IEnumBundle CreateNew(in Type key)
     {
-        if(key.IsEnum)
+        if (key.IsEnum)
             return CreateCore(key);
-        return null;
+        throw new ArgumentException("必须是枚举类型", nameof(key));
     }
     #endregion
     /// <summary>
@@ -60,7 +57,7 @@ internal class EnumCacher(ICacher<Type, IEnumBundle> cacher)
     private static IEnumBundle CreateCore(Type enumType)
     {
         var underType = Enum.GetUnderlyingType(enumType);
-        var fields = ReflectionMember.GetStaticFields(enumType).ToArray();
+        var fields = enumType.GetFields(BindingFlags.Static | BindingFlags.Public);
         if (enumType.IsDefined(typeof(FlagsAttribute), false))
         {
             FlagEnumBundle flagBundle = new(enumType, underType, fields.Length);
@@ -95,9 +92,9 @@ internal class EnumCacher(ICacher<Type, IEnumBundle> cacher)
     {
         var value = field.GetValue(null);
         var under = Convert.ChangeType(value, underType);
-        string member = field.GetCustomAttribute<EnumMemberAttribute>()?.Value;
+        var member = field.GetCustomAttribute<EnumMemberAttribute>()?.Value;
         var flag = Convert.ToUInt64(under);
-        return new FlagEnumField(field.Name, member, Expression.Constant(value, enumType), Expression.Constant(under, underType), flag);
+        return new FlagEnumField(field.Name, member ?? string.Empty, Expression.Constant(value, enumType), Expression.Constant(under, underType), flag);
     }
     /// <summary>
     /// 构建枚举字段
@@ -110,7 +107,7 @@ internal class EnumCacher(ICacher<Type, IEnumBundle> cacher)
     {
         var value = field.GetValue(null);
         var under = Convert.ChangeType(value, underType);
-        string member = field.GetCustomAttribute<EnumMemberAttribute>()?.Value;
-        return new EnumField(field.Name, member, Expression.Constant(value, enumType), Expression.Constant(under, underType));
+        var member = field.GetCustomAttribute<EnumMemberAttribute>()?.Value;
+        return new EnumField(field.Name, member ?? string.Empty, Expression.Constant(value, enumType), Expression.Constant(under, underType));
     }
 }
