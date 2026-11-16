@@ -51,6 +51,7 @@ public class CountFuncTests
     private void CountFunc<TCollection>(TCollection collection, int expected)
     {
         var countFunc = _container.GetCountFunc<TCollection>();
+        Assert.NotNull(countFunc);
         var count = countFunc(collection);
         Assert.Equal(expected, count);
     }

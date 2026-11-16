@@ -34,6 +34,7 @@ public class Tree2Tests
         var mapper = Mapper.Create(new MapperOptions { Cached = ComplexCached.Circle });
         mapper.UseCollection();
         var func = mapper.GetConvertFunc<Tree2, TreeDTO2>();
+        Assert.NotNull(func);
         TreeDTO2 dto = func(tree);
         Assert.NotNull(dto);
         var trunkDTO = dto.Trunk;
@@ -55,6 +56,7 @@ public class Tree2Tests
         var mapper = Mapper.Create(new MapperOptions { Cached = ComplexCached.Circle });
         mapper.UseCollection();
         var func = mapper.GetConvertFunc<TreeBranch2, TreeBranchDTO2>();
+        Assert.NotNull(func);
         TreeBranchDTO2 dto = func(trunk);
         Assert.NotNull(dto);
         Assert.NotNull(dto.Tree);
@@ -75,6 +77,7 @@ public class Tree2Tests
         var mapper = Mapper.Create(new MapperOptions { Cached = ComplexCached.Circle });
         mapper.UseCollection();
         var func = mapper.GetConvertFunc<TreeBranch2[], TreeBranchDTO2[]>();
+        Assert.NotNull(func);
         TreeBranchDTO2[] dto = func(branches);
         Assert.NotNull(dto);
         Assert.Equal(branches.Length, dto.Length);
@@ -122,6 +125,7 @@ public class Tree2Tests
         var func = mapper.GetContextConvertFunc<TreeBranch2, TreeBranchDTO2>();
         Assert.NotNull(func);
         using var content = ConvertContext.Pool.Get();
+        Assert.NotNull(content);
         TreeBranchDTO2 dto = func(content, trunk);
         Assert.NotNull(dto);
         var branches = dto.Branches;

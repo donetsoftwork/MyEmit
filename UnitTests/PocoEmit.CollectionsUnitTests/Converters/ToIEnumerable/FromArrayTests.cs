@@ -35,6 +35,7 @@ public class FromArrayTests : CollectionTestBase
         _mapper.ConfigureMap<AutoUserDTO, User>();
         AutoUserDTO[] source = [new AutoUserDTO { UserId = "222", UserName = "Jxj" }, new AutoUserDTO { UserId = "333", UserName = "李四" }];
         var converter = _mapper.GetConverter<AutoUserDTO[], IEnumerable<User>>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Equal(source[0], result.First());

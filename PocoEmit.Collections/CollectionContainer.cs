@@ -256,24 +256,32 @@ public sealed partial class CollectionContainer
     /// </summary>
     /// <returns></returns>
     public static void GlobalUseCollection()
-        => Mapper.GlobalConfigure(mapper => mapper.UseCollection());
+        => Mapper.GlobalPostConfigure += mapper => mapper.UseCollection();
     /// <summary>
     /// 配置
     /// </summary>
-    private static Action<CollectionContainerOptions>? _options = null;
+    private static Action<CollectionContainerOptions>? _options;
     /// <summary>
-    /// 配置(在第一次调用Instance之前配置才能生效)
+    /// 全局配置
     /// </summary>
-    /// <param name="options"></param>
-    public static void Configure(Action<CollectionContainerOptions> options)
+    public static event Action<CollectionContainerOptions> Configure
     {
-        if (options is null)
-            return;
-        if (_options is null)
-            _options = options;
-        else
-            _options += options;
+        add { _options += value; }
+        remove { _options -= value; }
     }
+    ///// <summary>
+    ///// 配置(在第一次调用Instance之前配置才能生效)
+    ///// </summary>
+    ///// <param name="options"></param>
+    //public static void Configure(Action<CollectionContainerOptions> options)
+    //{
+    //    if (options is null)
+    //        return;
+    //    if (_options is null)
+    //        _options = options;
+    //    else
+    //        _options += options;
+    //}
     #endregion
     /// <summary>
     /// 内部延迟加载

@@ -1,6 +1,5 @@
 using Hand.Cache;
 using Hand.Reflection;
-using System;
 
 namespace PocoEmit.Configuration;
 

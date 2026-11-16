@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using System.Linq.Expressions;
 using PocoEmit;
 using PocoEmit.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace MapperBench;
 
@@ -69,10 +70,8 @@ public class MenuBench
     [GlobalSetup]
     public void Setup()
     {
-        _auto0 = ConfigureAutoMapper0()
-            .CreateMapper();
-        _auto = ConfigureAutoMapper()
-            .CreateMapper();
+        _auto0 = ConfigureAutoMapper0();
+        _auto = ConfigureAutoMapper();
         {
             var configuration = _auto.ConfigurationProvider.Internal();
             var mapRequest = new MapRequest(new TypePair(typeof(Menu), typeof(MenuDTO)));
@@ -80,22 +79,32 @@ public class MenuBench
         }
         {
             var field = typeof(AutoMapper.Mapper).GetField("_defaultContext", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-            _resolutionContext = field.GetValue(_auto) as ResolutionContext;
+            _resolutionContext = (ResolutionContext)field!.GetValue(_auto)!;
         }
         _poco = PocoEmit.Mapper.Create()
             .UseCollection();
-        _pocoFunc = _poco.GetConvertFunc<Menu, MenuDTO>();
+        _pocoFunc = _poco.GetConvertFunc<Menu, MenuDTO>()!;
         _cache = PocoEmit.Mapper.Create(new MapperOptions { Cached = ComplexCached.Circle })
             .UseCollection();
-        _cacheFunc = _cache.GetConvertFunc<Menu, MenuDTO>();
+        _cacheFunc = _cache.GetConvertFunc<Menu, MenuDTO>()!;
     }
-    private static MapperConfiguration ConfigureAutoMapper0()
+    private static AutoMapper.IMapper ConfigureAutoMapper0()
     {
-        return new MapperConfiguration(CreateMap0, LoggerFactory.Create(_ => { }));
+        var provider = new ServiceCollection()
+            .AddLogging()
+            .AddAutoMapper(CreateMap0)
+            .BuildServiceProvider();
+        return provider.GetRequiredService<AutoMapper.IMapper>();
+        //return new MapperConfiguration(CreateMap0, LoggerFactory.Create(_ => { }));
     }
-    private static MapperConfiguration ConfigureAutoMapper()
+    private static AutoMapper.IMapper ConfigureAutoMapper()
     {
-        return new MapperConfiguration(CreateMap, LoggerFactory.Create(_ => { }));
+        var provider = new ServiceCollection()
+            .AddLogging()
+            .AddAutoMapper(CreateMap)
+            .BuildServiceProvider();
+        return provider.GetRequiredService<AutoMapper.IMapper>();
+        //return new MapperConfiguration(CreateMap, LoggerFactory.Create(_ => { }));
     }
     private static void CreateMap0(IMapperConfigurationExpression cfg)
     {

@@ -33,6 +33,7 @@ public class FromListTests : CollectionTestBase
         _mapper.ConfigureMap<AutoUserDTO, User>();
         List<AutoUserDTO> source = [new AutoUserDTO { UserId = "222", UserName = "Jxj" }, new AutoUserDTO { UserId = "333", UserName = "李四" }];
         var converter = _mapper.GetConverter<List<AutoUserDTO>, User[]>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.Count, result.Length);

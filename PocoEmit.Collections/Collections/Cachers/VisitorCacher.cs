@@ -2,6 +2,7 @@ using Hand.Cache;
 using PocoEmit.Collections.Bundles;
 using PocoEmit.Collections.Visitors;
 using PocoEmit.Dictionaries;
+using System.Runtime.CompilerServices;
 
 namespace PocoEmit.Collections.Cachers;
 
@@ -66,12 +67,15 @@ internal class VisitorCacher(CollectionContainer container)
     /// <param name="dictionaryType"></param>
     /// <param name="bundle"></param>
     /// <returns></returns>
-    private static DictionaryValuesVisitor? CreateByDictionary(Type dictionaryType, DictionaryBundle bundle)
-    {
-        if (bundle is null)
-            return null;
-        return new(dictionaryType, bundle.ValueType, bundle.Values);
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static DictionaryValuesVisitor CreateByDictionary(Type dictionaryType, DictionaryBundle bundle)
+        => new(dictionaryType, bundle.ValueType, bundle.Values);
+    //{
+    //    var values = bundle.Values;
+    //    if (values is null)
+    //        return null;
+    //    return new DictionaryValuesVisitor(dictionaryType, bundle.ValueType, bundle.Values);
+    //}
     /// <summary>
     /// 获取字典值访问者
     /// </summary>
@@ -91,12 +95,9 @@ internal class VisitorCacher(CollectionContainer container)
     /// <param name="listType"></param>
     /// <param name="bundle"></param>
     /// <returns></returns>
-    private static ListVisitor? CreateByList(Type listType, ListBundle bundle)
-    {
-        if (bundle is null)
-            return null;
-        return new(listType, bundle.ElementType, bundle.Count, bundle.Items);
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static ListVisitor CreateByList(Type listType, ListBundle bundle)
+        => new(listType, bundle.ElementType, bundle.Count, bundle.Items);
     /// <summary>
     /// 获取列表访问者
     /// </summary>
@@ -116,12 +117,9 @@ internal class VisitorCacher(CollectionContainer container)
     /// <param name="enumerableType"></param>
     /// <param name="bundle"></param>
     /// <returns></returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static EnumerableVisitor? CreateByEnumerable(Type enumerableType, EnumerableBundle bundle)
-    {
-        if (bundle is null)
-            return null;
-        return new(enumerableType, bundle.ElementType, bundle.GetEnumeratorMethod, bundle.EnumeratorType, bundle.MoveNextMethod, bundle.CurrentProperty);
-    }
+        => new(enumerableType, bundle.ElementType, bundle.GetEnumeratorMethod, bundle.EnumeratorType, bundle.MoveNextMethod, bundle.CurrentProperty);
     /// <summary>
     /// 获取迭代访问者
     /// </summary>

@@ -12,6 +12,7 @@ public class MapHelperTests : MapHelperBaseTests
         mapper.ConfigureMap<AutoUserDTO, User>();
         var source = new AutoUserDTO{ UserId = "111", UserName = "Jxj1"  };
         var converter = mapper.GetConverter<AutoUserDTO, User>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         // ConfigureMap默认把类名作为前缀
@@ -27,6 +28,7 @@ public class MapHelperTests : MapHelperBaseTests
             .AddPrefix("User");
         var source = new AutoUserDTO { UserId = "222", UserName = "Jxj2" };
         var converter = mapper.GetConverter<AutoUserDTO, UserEntity>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.UserId, result.Id.ToString());
@@ -41,6 +43,7 @@ public class MapHelperTests : MapHelperBaseTests
 
         var source = new UserDTO { Id = 333, Name = "Jxj3" };
         var converter = mapper.GetConverter<UserDTO, User>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.Id, result.Id);
@@ -57,6 +60,7 @@ public class MapHelperTests : MapHelperBaseTests
             .AddPrefix("U");
         var source = new AutoUserDTO { UserId = "444", UserName = "Jxj4" };
         var converter = mapper.GetConverter<AutoUserDTO, UserCustomDTO>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.UserId, result.UId.ToString());
@@ -71,6 +75,7 @@ public class MapHelperTests : MapHelperBaseTests
             .AddPrefix("User", "U");
         var source = new AutoUserDTO { UserId = "555", UserName = "Jxj5" };
         var converter = mapper.GetConverter<AutoUserDTO, UserCustomDTO>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.UserId, result.UId.ToString());
@@ -85,6 +90,7 @@ public class MapHelperTests : MapHelperBaseTests
             .AddPrefix("U", "User");
         var source = new AutoUserDTO { UserId = "555", UserName = "Jxj5" };
         var converter = mapper.GetConverter<AutoUserDTO, UserCustomDTO>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.UserId, result.UId.ToString());
@@ -99,6 +105,7 @@ public class MapHelperTests : MapHelperBaseTests
             .AddSuffix("y", "ies");
         var source = new Customer("Jxj", "北京");
         var converter = mapper.GetConverter<Customer, CustomerDTO>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.Name, result.CustomerName);
@@ -114,6 +121,7 @@ public class MapHelperTests : MapHelperBaseTests
             .AddProjection(Projection.Replace("nume", "name", comparison: StringComparison.Ordinal));
         var source = new ProductJson { CityNume = "北京", ProductNumeCount = 999 };
         var converter = mapper.GetConverter<ProductJson, Product>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.CityNume, result.CityName);

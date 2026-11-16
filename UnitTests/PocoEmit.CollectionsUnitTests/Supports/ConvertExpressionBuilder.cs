@@ -65,7 +65,7 @@ public class ConvertExpressionBuilder(ParameterExpression source, ParameterExpre
         {
             visitor = new ComplexReplaceVisitor(ReBuildVisitor.Empty, _source, argument);
         }
-        Expression targetAssign = null;
+        Expression? targetAssign = null;
         if (EmitHelper.CheckComplexSource(target, false))
         {
             var dest = Expression.Parameter(_dest.Type, _dest.Name);
@@ -79,7 +79,10 @@ public class ConvertExpressionBuilder(ParameterExpression source, ParameterExpre
         }
         foreach (var expression in _bodies)
         {
-            expressions.Add(visitor.Visit(expression));
+            var expression2 = visitor.Visit(expression);
+            if (expression2 is null)
+                continue;
+            expressions.Add(expression2);
         }
         if (targetAssign is not null)
             expressions.Add(targetAssign);

@@ -2,6 +2,7 @@ using AutoMapper;
 using AutoMapper.Internal;
 using BenchmarkDotNet.Attributes;
 using MapperBench.Supports;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PocoEmit;
 using PocoEmit.Configuration;
@@ -69,8 +70,7 @@ public class TreeBench2
     [GlobalSetup]
     public void Setup()
     {
-        _auto = ConfigureAutoMapper()
-            .CreateMapper();
+        _auto = ConfigureAutoMapper();
         {
             var configuration = _auto.ConfigurationProvider.Internal();
             var mapRequest = new MapRequest(new TypePair(typeof(Tree2), typeof(TreeDTO2)));
@@ -78,11 +78,11 @@ public class TreeBench2
         }
         {
             var field = typeof(AutoMapper.Mapper).GetField("_defaultContext", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-            _resolutionContext = field.GetValue(_auto) as ResolutionContext;
+            _resolutionContext = (ResolutionContext)field!.GetValue(_auto)!;
         }
 
         _poco = ConfigurePocoMapper(new MapperOptions { Cached = ComplexCached.Circle });
-        _pocoFunc = _poco.GetConvertFunc<Tree2, TreeDTO2>();
+        _pocoFunc = _poco.GetConvertFunc<Tree2, TreeDTO2>()!;
     }
     private static PocoEmit.IMapper ConfigurePocoMapper(MapperOptions options)
     {
@@ -90,9 +90,14 @@ public class TreeBench2
         mapper.UseCollection();
         return mapper;
     }
-    private static MapperConfiguration ConfigureAutoMapper()
+    private static AutoMapper.IMapper ConfigureAutoMapper()
     {
-        return new MapperConfiguration(CreateMap, LoggerFactory.Create(_ => { }));
+        var provider = new ServiceCollection()
+            .AddLogging()
+            .AddAutoMapper(CreateMap)
+            .BuildServiceProvider();
+        return provider.GetRequiredService<AutoMapper.IMapper>();
+        //return new MapperConfiguration(CreateMap, LoggerFactory.Create(_ => { }));
     }
     private static void CreateMap(IMapperConfigurationExpression cfg)
     {

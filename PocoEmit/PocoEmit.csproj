@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<Import Project="..\package.props" />
 	<PropertyGroup>
-		<TargetFrameworks>net4.6.2;net4.7;net4.8;net7.0;net8.0;net9.0;net10.0;netstandard2.0;netstandard2.1</TargetFrameworks>
+		<TargetFrameworks>net4.6.2;net4.7;net4.8;net7.0;net8.0;net9.0;net10.0;net11.0;netstandard2.0;netstandard2.1</TargetFrameworks>
 		<Description>Emit加速操作属性和字段</Description>
 		<PackageTags>Emit;Poco;Reflection;Property;Field</PackageTags>
 		<Version>$(VersionBase).0-alpha</Version>
@@ -19,10 +19,10 @@
 		<InternalsVisibleTo Include="PocoEmitUnitTests" />
 	</ItemGroup>
 	<ItemGroup>
-		<PackageReference Include="Hand.Core" Version="0.3.2.8-alpha" />
-		<PackageReference Include="Hand.AutoCache" Version="0.3.2.2-alpha" />
-		<PackageReference Include="Hand.Naming" Version="0.3.2.1-alpha" />
-		<PackageReference Include="Hand.Reflection" Version="0.3.2.4-alpha" />
+		<PackageReference Include="Hand.Core" Version="0.3.3-alpha" />
+		<PackageReference Include="Hand.AutoCache" Version="0.3.3-alpha" />
+		<PackageReference Include="Hand.Naming" Version="0.3.3-alpha" />
+		<PackageReference Include="Hand.Reflection" Version="0.3.3-alpha" />
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\PocoEmit.Builders\PocoEmit.Builders.csproj" />

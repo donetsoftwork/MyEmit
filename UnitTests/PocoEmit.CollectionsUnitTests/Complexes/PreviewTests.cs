@@ -15,6 +15,7 @@ public class PreviewTests(ITestOutputHelper output)
     public void UserPreview()
     {
         var converter = _mapper.GetEmitConverter<User, UserDTO>();
+        Assert.NotNull(converter);
         var context = new BuildContext((IMapperOptions)_mapper);
         context.Visit(converter);
         PreviewTests.CheckSingle(context);
@@ -34,6 +35,7 @@ public class PreviewTests(ITestOutputHelper output)
     public void UserPreview2()
     {
         var converter = _mapper.GetEmitConverter<User?, UserDTO>();
+        Assert.NotNull(converter);
         var context = new BuildContext((IMapperOptions)_mapper);
         context.Visit(converter);
         CheckSingle(context);

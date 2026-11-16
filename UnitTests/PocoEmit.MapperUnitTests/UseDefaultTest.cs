@@ -37,6 +37,7 @@ public class UseDefaultTest
         var mapper = Mapper.Create()
             .UseDefault(repository);
         var func = mapper.GetCreateFunc<UserDomain2>();
+        Assert.NotNull(func);
         var user = func();
         Assert.NotNull(user);
         Assert.NotNull(user.Repository);

@@ -36,6 +36,7 @@ public class FromIListTests : CollectionTestBase
         IList<AutoUserDTO> source = [new AutoUserDTO { UserId = "222", UserName = "Jxj" }, new AutoUserDTO { UserId = "333", UserName = "李四" }];
         ConcurrentStack<User> result = [];
         var copier = _mapper.GetCopier<IList<AutoUserDTO>, ConcurrentStack<User>>();
+        Assert.NotNull(copier);
         copier.Copy(source, result);
         Assert.Equal(source.Count, result.Count);
         Equal(source[0], result.Last());

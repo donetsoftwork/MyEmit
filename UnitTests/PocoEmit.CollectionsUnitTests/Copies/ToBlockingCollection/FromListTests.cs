@@ -21,6 +21,7 @@ public class FromListTests : CollectionTestBase
         var source = new UserList { Name = "VIP", Users = sourceItems };
         var result = new UserDTOBlockingCollection();
         var copyAction = _mapper.GetCopyAction<UserList, UserDTOBlockingCollection>();
+        Assert.NotNull(copyAction);
         copyAction(source, result);
         Assert.Equal(source.Name, result.Name);
         var resultItems = result.Users;
@@ -37,6 +38,7 @@ public class FromListTests : CollectionTestBase
         List<AutoUserDTO> source = [new AutoUserDTO { UserId = "222", UserName = "Jxj" }, new AutoUserDTO { UserId = "333", UserName = "李四" }];
         BlockingCollection<User> result = [];
         var copier = _mapper.GetCopier<List<AutoUserDTO>, BlockingCollection<User>>();
+        Assert.NotNull(copier);
         copier.Copy(source, result);
         Assert.Equal(source.Count, result.Count);
         Equal(source[0], result.First());

@@ -3,6 +3,14 @@ namespace PocoEmitUnitTests;
 public class TypeTest
 {
     [Fact]
+    public void Nullable()
+    {
+        int? nullableInt = null;
+        Assert.Null(nullableInt);
+        string? nullableString = null;
+        Assert.Null(nullableString);
+    }
+    [Fact]
     public void IsValueType()
     {
         Assert.True(typeof(int).IsValueType);

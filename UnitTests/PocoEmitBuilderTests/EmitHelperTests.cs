@@ -29,7 +29,7 @@ public class EmitHelperTests
     [Fact]
     public void GetMethodInfo()
     {
-        var toStringMethod = EmitHelper.GetMethodInfo<object, string>(obj => obj.ToString());
+        var toStringMethod = EmitHelper.GetMethodInfo<object, string>(obj => obj.ToString()!);
         Assert.NotNull(toStringMethod);
         var obj = 123;
         var result = toStringMethod.Invoke(obj, null);
@@ -40,6 +40,7 @@ public class EmitHelperTests
     public void GetActionMethodInfo()
     {
         var add = EmitHelper.GetActionMethodInfo((ICollection<int> collection, int item) => collection.Add(item));
+        Assert.NotNull(add);
         var list = new List<int>();
         add.Invoke(list, [123]);
         Assert.True(list.Count > 0);

@@ -25,6 +25,7 @@ public class MapHelperSourceTests : MapHelperBaseTests
             .Ignore(nameof(User.Name));
         var source = new User { Id = 111, Name = "Jxj" };
         var converter = mapper.GetConverter<User, UserDTO>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.Equal(source.Id, result.Id);
         Assert.NotEqual(source.Name, result.Name);
@@ -38,6 +39,7 @@ public class MapHelperSourceTests : MapHelperBaseTests
             .ForMember(nameof(User.Name)).Ignore();
         var source = new User { Id = 111, Name = "Jxj" };
         var converter = mapper.GetConverter<User, UserDTO>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.Id, result.Id);
@@ -53,6 +55,7 @@ public class MapHelperSourceTests : MapHelperBaseTests
             .MapTo(nameof(User.Name), nameof(UserCustomDTO.UName));
         var source = new User { Id = 222, Name = "Jxj2" };
         var converter = mapper.GetConverter<User, UserCustomDTO>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.Id, result.UId);
@@ -68,6 +71,7 @@ public class MapHelperSourceTests : MapHelperBaseTests
             .ForMember(nameof(User.Name)).MapTo(nameof(UserCustomDTO.UName));
         var source = new User { Id = 222, Name = "Jxj2" };
         var converter = mapper.GetConverter<User, UserCustomDTO>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.Id, result.UId);
@@ -82,6 +86,7 @@ public class MapHelperSourceTests : MapHelperBaseTests
             .AddPrefix("U");
         var source = new UserCustomDTO("Jxj2") { UId = 222 };
         var converter = mapper.GetConverter<UserCustomDTO, User>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.UId, result.Id);

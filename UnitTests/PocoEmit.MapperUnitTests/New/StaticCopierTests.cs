@@ -19,6 +19,7 @@ public class StaticCopierTests
         Assert.NotNull(code);
         var source = new User { Id = 111, Name = "Jxj" };
         var converter = _mapper.GetConverter<User, UserCustomDTO>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.Id, result.UId);
@@ -33,6 +34,7 @@ public class StaticCopierTests
 
         var source = new UserCustomDTO("Jxj2") { UId = 222 };
         var converter = _mapper.GetConverter<UserCustomDTO, User>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.UId, result.Id);

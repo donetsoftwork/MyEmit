@@ -1,4 +1,5 @@
 using PocoEmit;
+using System.Diagnostics.Metrics;
 using System.Reflection;
 
 namespace PocoEmitUnitTests;
@@ -13,6 +14,7 @@ public class InstanceHelperTests
         int id = 41;
         var instance = new InstanceHelperTests { Id = id };
         var getter = InstanceHelper.GetReadFunc<InstanceHelperTests, int>(nameof(Id));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(id, value);
     }
@@ -23,6 +25,7 @@ public class InstanceHelperTests
         int id = 42;
         var instance = new InstanceHelperTests { Id = id };
         var getter = InstanceHelper.GetReadFunc<InstanceHelperTests, object>(nameof(Id));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(id, value);
     }
@@ -36,6 +39,7 @@ public class InstanceHelperTests
         string? name = "Test1";
         var instance = new InstanceHelperTests { Name = name };
         var getter = InstanceHelper.GetReadFunc<InstanceHelperTests, string?>(nameof(Name));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -46,6 +50,7 @@ public class InstanceHelperTests
         string? name = "Test2";
         var instance = new InstanceHelperTests { Name = name };
         var getter = InstanceHelper.GetReadFunc<InstanceHelperTests, object>(nameof(Name));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -58,6 +63,7 @@ public class InstanceHelperTests
         string name = "Test1";
         var instance = new InstanceHelperTests { Name = name };
         var getter = InstanceHelper.GetReadFunc<InstanceHelperTests, string>(nameof(Name));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -68,6 +74,7 @@ public class InstanceHelperTests
         string name = "Test2";
         var instance = new InstanceHelperTests { Name = name };
         var getter = InstanceHelper.GetReadFunc<InstanceHelperTests, object>(nameof(Name));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(name, value);
     }
@@ -81,6 +88,7 @@ public class InstanceHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstanceHelperTests { PublishedAt = publishedAt };
         var getter = InstanceHelper.GetReadFunc<InstanceHelperTests, DateTime?>(nameof(PublishedAt));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(publishedAt, value);
     }
@@ -91,6 +99,7 @@ public class InstanceHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstanceHelperTests { PublishedAt = publishedAt };
         var getter = InstanceHelper.GetReadFunc<InstanceHelperTests, object>(nameof(PublishedAt));
+        Assert.NotNull(getter);
         var value = getter(instance);
         Assert.Equal(publishedAt, value);
     }
@@ -104,6 +113,7 @@ public class InstanceHelperTests
         int id = 41;
         var instance = new InstanceHelperTests { Id = id };
         var setter = InstanceHelper.GetWriteAction<InstanceHelperTests, int>(nameof(Id));
+        Assert.NotNull(setter);
         setter(instance, id);
         Assert.Equal(id, instance.Id);
     }
@@ -114,6 +124,7 @@ public class InstanceHelperTests
         int id = 42;
         var instance = new InstanceHelperTests { Id = id };
         var setter = InstanceHelper.GetWriteAction<InstanceHelperTests, object>(nameof(Id));
+        Assert.NotNull(setter);
         setter(instance, id);
         Assert.Equal(id, instance.Id);
     }
@@ -125,6 +136,7 @@ public class InstanceHelperTests
         string? name = "Test1";
         var instance = new InstanceHelperTests { Name = name };
         var setter = InstanceHelper.GetWriteAction<InstanceHelperTests, string?>(nameof(Name));
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -135,6 +147,7 @@ public class InstanceHelperTests
         string? name = "Test2";
         var instance = new InstanceHelperTests { Name = name };
         var setter = InstanceHelper.GetWriteAction<InstanceHelperTests, object>(nameof(Name));
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -146,6 +159,7 @@ public class InstanceHelperTests
         string name = "Test1";
         var instance = new InstanceHelperTests { Name = name };
         var setter = InstanceHelper.GetWriteAction<InstanceHelperTests, string>(nameof(Name));
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -156,6 +170,7 @@ public class InstanceHelperTests
         string name = "Test2";
         var instance = new InstanceHelperTests { Name = name };
         var setter = InstanceHelper.GetWriteAction<InstanceHelperTests, object>(nameof(Name));
+        Assert.NotNull(setter);
         setter(instance, name);
         Assert.Equal(name, instance.Name);
     }
@@ -167,6 +182,7 @@ public class InstanceHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstanceHelperTests { PublishedAt = publishedAt };
         var setter = InstanceHelper.GetWriteAction<InstanceHelperTests, DateTime?>(nameof(PublishedAt));
+        Assert.NotNull(setter);
         setter(instance, publishedAt);
         Assert.Equal(publishedAt, instance.PublishedAt);
     }
@@ -177,6 +193,7 @@ public class InstanceHelperTests
         DateTime? publishedAt = DateTime.Now;
         var instance = new InstanceHelperTests { PublishedAt = publishedAt };
         var setter = InstanceHelper.GetWriteAction<InstanceHelperTests, object>(nameof(PublishedAt));
+        Assert.NotNull(setter);
         setter(instance, publishedAt);
         Assert.Equal(publishedAt, instance.PublishedAt);
     }

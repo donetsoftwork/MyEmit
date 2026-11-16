@@ -14,6 +14,7 @@ public class TreeTests : CollectionTestBase
         var trunk = tree.Trunk;
         var branch1 = trunk.Branches[0];
         var func = _mapper.GetConvertFunc<Tree, TreeDTO>();
+        Assert.NotNull(func);
         TreeDTO dto = func(tree);
         Assert.NotNull(dto);
         var branches = dto.Trunk.Branches;
@@ -31,6 +32,7 @@ public class TreeTests : CollectionTestBase
         var trunk = CreateTreeBranch();
         var branch1 = trunk.Branches[0];
         var func = _mapper.GetConvertFunc<TreeBranch, TreeBranchDTO>();
+        Assert.NotNull(func);
         TreeBranchDTO dto = func(trunk);
         Assert.NotNull(dto);
         var branches = dto.Branches;
@@ -104,6 +106,7 @@ public class TreeTests : CollectionTestBase
         var trunk = CreateTreeBranch();
         var branch1 = trunk.Branches[0];
         using var content = SingleContext<TreeBranch, TreeBranchDTO>.Pool.Get();
+        Assert.NotNull(content);
         var dto = convertFunc(content, trunk);
         Assert.NotNull(dto);
         //var dto2 = ToDTO(trunk);
@@ -132,6 +135,7 @@ public class TreeTests : CollectionTestBase
         var trunk = CreateTreeBranch();
         var branch1 = trunk.Branches[0];
         using var content = SingleContext<TreeBranch, TreeBranchDTO>.Pool.Get();
+        Assert.NotNull(content);
         var dto = convertFunc(content, trunk);
         Assert.NotNull(dto);
         //var dto2 = ToDTO(trunk);

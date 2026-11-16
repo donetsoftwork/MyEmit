@@ -54,7 +54,7 @@ public class DictionaryValuesVisitor(Type dictionaryType, Type elementType, Prop
     {
         //IEmitElementVisitor valuesVisitor = CollectionContainer.Instance.VisitorCacher.Get(valuesProperty.PropertyType);
         //if(valuesVisitor is null) 
-        //    return Expression.Empty();    
+        //    return Expression.Empty();
         var values = builder.Declare(valuesProperty.PropertyType, "values");
         //var instance = Expression.Variable(_collectionType, "dic");
         builder.Assign(values, Expression.Property(dic, valuesProperty));

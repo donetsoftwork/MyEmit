@@ -27,6 +27,7 @@ public class FromDictionaryTests : DictionaryTestBase
         _mapper.ConfigureMap<AutoUserDTO, User>();
         Dictionary<string, AutoUserDTO> source = new() { { "222", new AutoUserDTO { UserId = "222", UserName = "Jxj" } } };
         var converter = _mapper.GetConverter<Dictionary<string, AutoUserDTO>, IDictionary< int,User>>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Equal(source, result);
     }

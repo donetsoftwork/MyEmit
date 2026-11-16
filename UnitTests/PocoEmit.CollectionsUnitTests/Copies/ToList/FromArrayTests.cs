@@ -19,6 +19,7 @@ public class FromArrayTests : CollectionTestBase
         User[] source = [new User { Id = 1, Name = "Jxj" }, new User { Id = 2, Name = "张三" }];
         List<UserDTO> result = [];
         var copyAction = _mapper.GetCopyAction<User[], List<UserDTO>>();
+        Assert.NotNull(copyAction);
         copyAction(source, result);
         Assert.Equal(source.Length, result.Count);
         Equal(source[0], result[0]);
@@ -45,6 +46,7 @@ public class FromArrayTests : CollectionTestBase
         AutoUserDTO[] source = [new AutoUserDTO { UserId = "222", UserName = "Jxj" }, new AutoUserDTO { UserId = "333", UserName = "李四" }];
         List<User> result = [];
         var copier = _mapper.GetCopier<AutoUserDTO[], List<User>>();
+        Assert.NotNull(copier);
         copier.Copy(source, result);
         Assert.Equal(source.Length, result.Count);
         Equal(source[0], result[0]);

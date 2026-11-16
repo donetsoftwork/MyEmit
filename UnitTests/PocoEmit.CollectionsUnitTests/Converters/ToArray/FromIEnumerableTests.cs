@@ -38,6 +38,7 @@ public class FromIEnumerableTests : CollectionTestBase
         _mapper.ConfigureMap<AutoUserDTO, User>();
         IEnumerable<AutoUserDTO> source = [new AutoUserDTO { UserId = "222", UserName = "Jxj" }, new AutoUserDTO { UserId = "333", UserName = "李四" }];
         var converter = _mapper.GetConverter<IEnumerable<AutoUserDTO>, User[]>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         var sourceItem = source.First();

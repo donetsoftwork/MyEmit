@@ -5,8 +5,6 @@ using PocoEmit.Collections.Bundles;
 using PocoEmit.Collections.Visitors;
 using PocoEmit.Configuration;
 using PocoEmit.Dictionaries;
-using System;
-using System.Collections.Generic;
 using System.Linq.Expressions;
 
 namespace PocoEmit.Members;
@@ -65,27 +63,27 @@ public class MemberElementVisitor(IMapperOptions options, MemberBundle bundle, T
                     && ReflectionType.IsCompatible(itemElementType, elementType))
                     return true;
             }
-            else if(container.DictionaryCacher.Validate(itemType))
+            else if(container.DictionaryCacher.Validate(itemType, out var dictionaryBundle))
             {
-                var itemBundle = container.DictionaryCacher.Get(itemType);
-                if(itemBundle is null)
-                    continue;
-                return ReflectionType.IsCompatible(itemBundle.ValueType, elementType);
+                //var itemBundle = container.DictionaryCacher.Get(itemType);
+                //if(itemBundle is null)
+                //    continue;
+                return ReflectionType.IsCompatible(dictionaryBundle.ValueType, elementType);
 
             }
-            else if (container.ListCacher.Validate(itemType))
+            else if (container.ListCacher.Validate(itemType, out var listBundle))
             {
-                var itemBundle = container.ListCacher.Get(itemType);
-                if (itemBundle is null)
-                    continue;
-                return ReflectionType.IsCompatible(itemBundle.ElementType, elementType);
+                //var itemBundle = container.ListCacher.Get(itemType);
+                //if (itemBundle is null)
+                //    continue;
+                return ReflectionType.IsCompatible(listBundle.ElementType, elementType);
             }
-            else if (container.EnumerableCacher.Validate(itemType))
+            else if (container.EnumerableCacher.Validate(itemType, out var enumerableBundle))
             {
-                var itemBundle = container.EnumerableCacher.Get(itemType);
-                if (itemBundle is null)
-                    continue;
-                return ReflectionType.IsCompatible(itemBundle.ElementType, elementType);
+                //var itemBundle = container.EnumerableCacher.Get(itemType);
+                //if (itemBundle is null)
+                //    continue;
+                return ReflectionType.IsCompatible(enumerableBundle.ElementType, elementType);
             }
             else
             {
@@ -143,32 +141,32 @@ public class MemberElementVisitor(IMapperOptions options, MemberBundle bundle, T
             {
                 continue;
             }
-            else if (container.DictionaryCacher.Validate(itemType))
+            else if (container.DictionaryCacher.Validate(itemType, out var dictionaryBundle))
             {
-                var itemBundle = container.DictionaryCacher.Get(itemType);
-                if (itemBundle is null)
-                    continue;
+                //var itemBundle = container.DictionaryCacher.Get(itemType);
+                //if (itemBundle is null)
+                //    continue;
                 var dic = builder.Declare(itemType, "dic");
                 builder.Assign(dic, reader.Read(instance));
-                builder.Add(DictionaryValuesVisitor.Travel(builder, dic, itemBundle.Values, callback));
+                builder.Add(DictionaryValuesVisitor.Travel(builder, dic, dictionaryBundle.Values, callback));
             }
-            else if (container.ListCacher.Validate(itemType))
+            else if (container.ListCacher.Validate(itemType, out var listBundle))
             {
-                var itemBundle = container.ListCacher.Get(itemType);
-                if (itemBundle is null)
-                    continue;
+                //var itemBundle = container.ListCacher.Get(itemType);
+                //if (itemBundle is null)
+                //    continue;
                 var list = builder.Declare(itemType, "list");
                 builder.Assign(list, reader.Read(instance));
-                builder.Add(ListVisitor.Travel(builder, list, itemBundle.Count, itemBundle.Items, (_, item) => callback(item)));
+                builder.Add(ListVisitor.Travel(builder, list, listBundle.Count, listBundle.Items, (_, item) => callback(item)));
             }
-            else if (container.EnumerableCacher.Validate(itemType))
+            else if (container.EnumerableCacher.Validate(itemType, out var enumerableBundle))
             {
-                var itemBundle = container.EnumerableCacher.Get(itemType);
-                if (itemBundle is null)
-                    continue;
+                //var itemBundle = container.EnumerableCacher.Get(itemType);
+                //if (itemBundle is null)
+                //    continue;
                 var enumerable = builder.Declare(itemType, "enumerable");
                 builder.Assign(enumerable, reader.Read(instance));
-                builder.Add(EnumerableVisitor.Travel(builder, enumerable, itemBundle, callback));
+                builder.Add(EnumerableVisitor.Travel(builder, enumerable, enumerableBundle, callback));
             }
             //else
             //{
@@ -209,22 +207,19 @@ public class MemberElementVisitor(IMapperOptions options, MemberBundle bundle, T
                 TravelArray(options, builder, itemType, elementType, array, callback);
                 MergeItem(instance, builder, reader, array);
             }
-            var dictionaryBundle = container.DictionaryCacher.Get(itemType);
-            if (dictionaryBundle is not null)
+            if (container.DictionaryCacher.Validate(itemType, out var dictionaryBundle))
             {
                 var dictionary = builder.Declare(itemType, kv.Key);
                 TravelDictionary(options, builder, elementType, itemType, dictionaryBundle, dictionary, callback);
                 MergeItem(instance, builder, reader, dictionary);
             }
-            var listBundle = container.ListCacher.Get(itemType);
-            if (listBundle is not null)
+            else if (container.ListCacher.Validate(itemType, out var listBundle))
             {
                 var list = builder.Declare(itemType, kv.Key);
                 TravelList(options, builder, itemType, elementType, listBundle, list, callback);
                 MergeItem(instance, builder, reader, list);
             }
-            var enumerableBundle = container.EnumerableCacher.Get(itemType);
-            if (enumerableBundle is not null)
+            else if (container.EnumerableCacher.Validate(itemType, out var enumerableBundle))
             {
                 var enumerable = builder.Declare(itemType, kv.Key);
                 TravelEnumerable(options, builder, itemType, elementType, enumerableBundle, enumerable, callback);

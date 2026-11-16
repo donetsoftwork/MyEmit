@@ -2,7 +2,7 @@ using AutoMapper;
 using AutoMapper.Internal;
 using BenchmarkDotNet.Attributes;
 using MapperBench.Supports;
-using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.DependencyInjection;
 using PocoEmit;
 using System.Linq.Expressions;
 
@@ -50,7 +50,7 @@ public class CustomerConvertBench
     [Benchmark]
     public CustomerDTO AutoFunc()
     {
-        return _autoFunc(_customer, default(CustomerDTO), _resolutionContext);
+        return _autoFunc(_customer, default!, _resolutionContext);
     }
     public CustomerDTO BuildAuto()
     {
@@ -81,8 +81,7 @@ public class CustomerConvertBench
     [GlobalSetup]
     public void Setup()
     {
-        _auto = ConfigureAutoMapper()
-            .CreateMapper();
+        _auto = ConfigureAutoMapper();
         {
             var configuration = _auto.ConfigurationProvider.Internal();
             var mapRequest = new MapRequest(new TypePair(typeof(Customer), typeof(CustomerDTO)));
@@ -90,12 +89,12 @@ public class CustomerConvertBench
         }
         {
             var field = typeof(AutoMapper.Mapper).GetField("_defaultContext", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-            _resolutionContext = field.GetValue(_auto) as ResolutionContext;
+            _resolutionContext = (ResolutionContext)field!.GetValue(_auto)!;
         }
 
         _poco = ConfigurePocoMapper();
-        _converter = _poco.GetConverter<Customer, CustomerDTO>();
-        _pocoFunc = _poco.GetConvertFunc<Customer, CustomerDTO>();
+        _converter = _poco.GetConverter<Customer, CustomerDTO>()!;
+        _pocoFunc = _poco.GetConvertFunc<Customer, CustomerDTO>()!;
     }
     private static PocoEmit.IMapper ConfigurePocoMapper()
     {
@@ -109,9 +108,14 @@ public class CustomerConvertBench
     {
         dto.AddressCity = customer.Address.City;
     }
-    private static MapperConfiguration ConfigureAutoMapper()
+    private static AutoMapper.IMapper ConfigureAutoMapper()
     {
-        return new MapperConfiguration(CreateMap, LoggerFactory.Create(_ => { }));
+        var provider = new ServiceCollection()
+            .AddLogging()
+            .AddAutoMapper(CreateMap)
+            .BuildServiceProvider();
+        return provider.GetRequiredService<AutoMapper.IMapper>();
+        //return new MapperConfiguration(CreateMap, LoggerFactory.Create(_ => { }));
     }
     private static void CreateMap(IMapperConfigurationExpression cfg)
     {

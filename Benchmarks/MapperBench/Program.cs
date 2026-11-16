@@ -32,15 +32,16 @@ using System.Text.Json.Serialization;
 //var poco = treeBench2.BuildPoco();
 #endregion
 #region UserConvertBench
-//UserConvertBench userConvertBench = new();
-//userConvertBench.Setup();
-//userConvertBench.BuildPoco();
+UserConvertBench userConvertBench = new();
+userConvertBench.Setup();
+userConvertBench.BuildPoco();
+userConvertBench.BuildAuto();
 #endregion
 #region ToDictionaryBench
-ToDictionaryBench toDictionaryBench = new();
-toDictionaryBench.Setup();
-//var dictionary = toDictionaryBench.ToDictionary();
-var collection = toDictionaryBench.Collection();
+//ToDictionaryBench toDictionaryBench = new();
+//toDictionaryBench.Setup();
+////var dictionary = toDictionaryBench.ToDictionary();
+//var collection = toDictionaryBench.Collection();
 #endregion
 #region NodeBench
 //NodeBench nodeBench = new();

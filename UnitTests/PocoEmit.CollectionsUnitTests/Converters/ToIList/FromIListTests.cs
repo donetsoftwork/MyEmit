@@ -21,6 +21,7 @@ public class FromIListTests : CollectionTestBase
     {
         IList<User> source = [new User { Id = 1, Name = "Jxj" }, new User { Id = 2, Name = "张三" }];
         var converter = _mapper.GetConvertFunc<IList<User>, UserDTO[]>();
+        Assert.NotNull(converter);
         UserDTO[] result = converter(source);
         Assert.NotNull(result);
         Assert.Equal(source.Count, result.Length);
@@ -50,6 +51,7 @@ public class FromIListTests : CollectionTestBase
         _mapper.ConfigureMap<AutoUserDTO, User>();
         IList<AutoUserDTO> source = [new AutoUserDTO { UserId = "222", UserName = "Jxj" }, new AutoUserDTO { UserId = "333", UserName = "李四" }];
         var converter = _mapper.GetConverter<IList<AutoUserDTO>, User[]>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.Count, result.Length);

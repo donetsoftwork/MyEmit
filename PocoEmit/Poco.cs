@@ -1,5 +1,4 @@
 using PocoEmit.Configuration;
-using System;
 
 namespace PocoEmit;
 
@@ -25,7 +24,7 @@ public sealed class Poco
     {
         _globalOptions?.Invoke(options);
         var poco = new Poco(options);
-        _globalConfiguration?.Invoke(poco);
+        _globalPostConfiguration?.Invoke(poco);
         return poco;
     }
     /// <summary>
@@ -36,40 +35,53 @@ public sealed class Poco
         => Create(new PocoOptions());
     #endregion
     #region Global
+
     /// <summary>
     /// 全局配置
     /// </summary>
-    private static Action<PocoOptions>? _globalOptions = null;
+    private static Action<PocoOptions>? _globalOptions;
     /// <summary>
     /// 全局配置
     /// </summary>
-    private static Action<IPoco>? _globalConfiguration = null;
+    private static Action<IPoco>? _globalPostConfiguration;
     /// <summary>
     /// 全局配置
     /// </summary>
-    /// <param name="options"></param>
-    public static void GlobalOptions(Action<PocoOptions> options)
+    public static event Action<PocoOptions> GlobalConfigure
     {
-        if (options is null)
-            return;
-        if (_globalConfiguration is null)
-            _globalOptions = options;
-        else
-            _globalOptions += options;
+        add { _globalOptions += value; }
+        remove { _globalOptions -= value; }
     }
     /// <summary>
     /// 全局配置
     /// </summary>
-    /// <param name="configuration"></param>
-    public static void GlobalConfigure(Action<IPoco> configuration)
+    public static event Action<IPoco> GlobalPostConfigure
     {
-        if (configuration is null)
-            return;
-        if (_globalConfiguration is null)
-            _globalConfiguration = configuration;
-        else
-            _globalConfiguration += configuration;
+        add { _globalPostConfiguration += value; }
+        remove { _globalPostConfiguration -= value; }
     }
+    ///// <summary>
+    ///// 全局配置
+    ///// </summary>
+    ///// <param name="options"></param>
+    //public static void GlobalOptions(Action<PocoOptions> options)
+    //{
+    //    if (_globalPostConfiguration is null)
+    //        _globalOptions = options;
+    //    else
+    //        _globalOptions += options;
+    //}
+    ///// <summary>
+    ///// 全局配置
+    ///// </summary>
+    ///// <param name="configuration"></param>
+    //public static void GlobalConfigure(Action<IPoco> configuration)
+    //{
+    //    if (_globalConfiguration is null)
+    //        _globalConfiguration = configuration;
+    //    else
+    //        _globalConfiguration += configuration;
+    //}
     #endregion
     #region Default
     /// <summary>

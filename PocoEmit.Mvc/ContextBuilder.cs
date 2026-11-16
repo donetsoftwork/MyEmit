@@ -99,9 +99,9 @@ public class ContextBuilder(IServiceProvider root, ConstantExpression accessor)
     /// <summary>
     /// 反射HttpContext属性
     /// </summary>
-    private static readonly PropertyInfo _httpContextProperty = EmitHelper.GetPropertyInfo<IHttpContextAccessor, HttpContext>(accessor => accessor.HttpContext);
+    private static readonly PropertyInfo _httpContextProperty = EmitHelper.GetPropertyInfo<IHttpContextAccessor, HttpContext?>(accessor => accessor.HttpContext)!;
     /// <summary>
     /// 反射RequestServices属性
     /// </summary>
-    private static readonly PropertyInfo _requestServicesProperty = EmitHelper.GetPropertyInfo<HttpContext, IServiceProvider>(context => context.RequestServices);
+    private static readonly PropertyInfo _requestServicesProperty = EmitHelper.GetPropertyInfo<HttpContext, IServiceProvider>(context => context.RequestServices)!;
 }

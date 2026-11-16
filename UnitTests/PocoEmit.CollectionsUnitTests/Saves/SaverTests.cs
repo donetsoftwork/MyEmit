@@ -81,6 +81,7 @@ public class SaverTests
     private void Saver<TCollection>(TCollection collection, int count0)
     {
         var saver = _container.GetSaver<TCollection, int>();
+        Assert.NotNull(saver);
         saver.Add(collection, 4);
         var count = _container.Count(collection);
         Assert.Equal(count0 + 1, count);

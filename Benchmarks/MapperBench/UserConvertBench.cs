@@ -2,13 +2,12 @@ using AutoMapper;
 using AutoMapper.Internal;
 using BenchmarkDotNet.Attributes;
 using MapperBench.Supports;
-using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.DependencyInjection;
 using PocoEmit;
-using PocoEmit.Dictionaries;
 
 namespace MapperBench;
 
-[MemoryDiagnoser, SimpleJob(launchCount: 2, warmupCount: 10, iterationCount: 10, invocationCount: 20000000)]
+[MemoryDiagnoser, SimpleJob(launchCount: 2, warmupCount: 10, iterationCount: 10, invocationCount: 200000000)]
 public class UserConvertBench
 {
     private AutoMapper.IMapper _auto;
@@ -32,7 +31,7 @@ public class UserConvertBench
     [Benchmark]
     public UserDTO AutoFunc()
     {
-        return _autoFunc.Invoke(_user, default(UserDTO), _resolutionContext);
+        return _autoFunc.Invoke(_user, default!, _resolutionContext);
     }
     public string BuildPoco()
     {
@@ -68,8 +67,7 @@ public class UserConvertBench
     [GlobalSetup]
     public void Setup()
     {
-        _auto = ConfigureAutoMapper()
-            .CreateMapper();
+        _auto = ConfigureAutoMapper();
         {
             var configuration = _auto.ConfigurationProvider.Internal();
             var mapRequest = new MapRequest(new TypePair(typeof(User), typeof(UserDTO)));
@@ -77,11 +75,11 @@ public class UserConvertBench
         }
         {
             var field = typeof(AutoMapper.Mapper).GetField("_defaultContext", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-            _resolutionContext = field.GetValue(_auto) as ResolutionContext;
+            _resolutionContext = (ResolutionContext)field!.GetValue(_auto)!;
         }
         _poco = ConfigurePocoMapper();
-        _converter = _poco.GetConverter<User, UserDTO>();
-        _convertFunc = _poco.GetConvertFunc<User, UserDTO>();
+        _converter = _poco.GetConverter<User, UserDTO>()!;
+        _convertFunc = _poco.GetConvertFunc<User, UserDTO>()!;
         //UserDTO dto = PocoEmit.Mapper.Default.Convert<User, UserDTO>(new User());
     }
     private static PocoEmit.IMapper ConfigurePocoMapper()
@@ -90,9 +88,14 @@ public class UserConvertBench
         mapper.UseCollection();
         return mapper;
     }
-    private static MapperConfiguration ConfigureAutoMapper()
+    private static AutoMapper.IMapper ConfigureAutoMapper()
     {
-        return new MapperConfiguration(CreateMap, LoggerFactory.Create(_ => { }));
+        var provider = new ServiceCollection()
+            .AddLogging()
+            .AddAutoMapper(CreateMap)
+            .BuildServiceProvider();
+        return provider.GetRequiredService<AutoMapper.IMapper>();
+        //return new MapperConfiguration(CreateMap, LoggerFactory.Create(_ => { }));
     }
 
     private static void CreateMap(IMapperConfigurationExpression cfg)

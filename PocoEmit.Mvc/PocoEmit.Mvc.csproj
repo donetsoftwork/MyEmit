@@ -2,7 +2,7 @@
 
 	<Import Project="..\package.props" />
 	<PropertyGroup>
-		<TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+		<TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
 		<Description>Mapper支持Mvc注入</Description>
 		<PackageTags>OOM;Emit;Poco;Mapper;Map</PackageTags>
 		<Version>$(VersionBase).0-alpha</Version>
@@ -21,7 +21,7 @@
 		<ProjectReference Include="..\PocoEmit\PocoEmit.csproj" />
 	</ItemGroup>
 	<ItemGroup>
-		<PackageReference Include="Hand.Core" Version="0.3.2.8-alpha" />
-		<PackageReference Include="Hand.AutoCache" Version="0.3.2.2-alpha" />
+		<PackageReference Include="Hand.Core" Version="0.3.3-alpha" />
+		<PackageReference Include="Hand.AutoCache" Version="0.3.3-alpha" />
 	</ItemGroup>
 </Project>

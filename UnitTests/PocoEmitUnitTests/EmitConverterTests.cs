@@ -1065,6 +1065,7 @@ public class EmitConverterTests
     {
         EmitConverter converter = new(new(typeof(TSource), typeof(TDest)));
         var expression = converter.Build<TSource, TDest>();
+        Assert.NotNull(expression);
         //Console.WriteLine(expression.ToString());
         return expression.Compile();
     }

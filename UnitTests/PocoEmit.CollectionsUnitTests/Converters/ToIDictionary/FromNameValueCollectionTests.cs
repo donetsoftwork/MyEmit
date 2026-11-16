@@ -11,9 +11,9 @@ public class FromNameValueCollectionTests : CollectionTestBase
     public FromNameValueCollectionTests()
         : base()
     {
-        ICacher<Type, DictionaryBundle> container = CollectionContainer.Instance;
+        ICacher<Type, DictionaryBundle?> container = CollectionContainer.Instance;
         var type = typeof(NameValueCollection);
-        DictionaryBundle bundle = new(typeof(string), typeof(string), type.GetProperty("AllKeys"), null, CollectionContainer.GetItemProperty(type, typeof(string)), type.GetProperty("Count"));
+        DictionaryBundle bundle = new(typeof(string), typeof(string), type.GetProperty("AllKeys")!, null!, CollectionContainer.GetItemProperty(type, typeof(string))!, type.GetProperty("Count")!);
         container.Save(type, bundle);
     }
     [Fact]

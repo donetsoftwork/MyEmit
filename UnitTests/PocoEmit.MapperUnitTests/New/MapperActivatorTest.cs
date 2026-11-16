@@ -19,6 +19,7 @@ public class MapperActivatorTest
 
         var source = new User { Id = 111, Name = name };
         var converter = mapper.GetConverter<User, UserCustomDTO>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);       
 
@@ -40,6 +41,7 @@ public class MapperActivatorTest
 
         var source = new User { Id = 222, Name = "Jxj2" };
         var converter = mapper.GetConverter<User, UserCustomDTO>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
 
@@ -62,6 +64,7 @@ public class MapperActivatorTest
 
         var source = new User { Id = userId, Name = "Jxj2" };
         var converter = mapper.GetConverter<User, UserCustomDTO>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
 

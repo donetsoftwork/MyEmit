@@ -11,7 +11,8 @@ public class LambdaExpressionTests : CollectionTestBase
     [Fact]
     public void ByPoco()
     {
-        Expression<Func<Customer, CustomerDTO>> expression = _mapper.BuildConverter<Customer, CustomerDTO>();
+        var expression = _mapper.BuildConverter<Customer, CustomerDTO>();
+        Assert.NotNull(expression);
         var code = FastExpressionCompiler.ToCSharpPrinter.ToCSharpString(expression);
         Assert.NotNull(code);
         var func = expression.Compile();
@@ -87,8 +88,8 @@ public class LambdaExpressionTests : CollectionTestBase
     public static Expression CallFunc4<TArgument, TResult>(Expression<Func<Address, AddressDTO>> func, Expression argument, string destName)
     {
         var replace = new ReplaceVisitor(func.Parameters[0], argument);
-        Expression expression = replace.Visit(func.Body);
-        return expression;
+        var expression = replace.Visit(func.Body);
+        return expression ?? func.Body;
     }
     public static Expression CallFunc6<TArgument, TResult>(Expression<Func<Address, AddressDTO>> func, Expression argument, string destName)
     {
@@ -113,12 +114,12 @@ public class LambdaExpressionTests : CollectionTestBase
         var dest = Expression.Parameter(typeof(AddressDTO), destName);
 
         var replace = new ComplexReplaceVisitor(new ReplaceVisitor(func.Parameters[0], argument), body.Variables[0], dest);
-        Expression expression = replace.Visit(body);
+        var expression = replace.Visit(body);
         //var replace = new ReplaceVisitor(body.Variables[0], dest);
         //Expression expression = replace.Visit(body);
         //var replace2 = new ReplaceVisitor(func.Parameters[0], argument);
         //expression = replace2.Visit(expression);
-        return expression;
+        return expression ?? body;
     }
     public static Expression CallFunc3<TArgument, TResult>(Expression<Func<Address, AddressDTO>> func, Expression argument, string destName)
     {

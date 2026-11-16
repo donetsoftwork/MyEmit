@@ -53,7 +53,7 @@ public class When_the_target_has_an_enummemberattribute_value : PocoConvertTestB
     [Fact]
     public void Should_return_the_nullable_enum_from_null_value()
     {
-        var dest = _poco.Convert<string, EnumWithEnumMemberAttribute?>(null);
+        var dest = _poco.Convert<string, EnumWithEnumMemberAttribute?>(null!);
         Assert.Null(dest);
     }
 

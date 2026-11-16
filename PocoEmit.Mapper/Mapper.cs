@@ -1,5 +1,4 @@
 using PocoEmit.Configuration;
-using System;
 
 namespace PocoEmit;
 
@@ -31,7 +30,7 @@ public sealed class Mapper : MapperConfigurationBase
     {
         _globalOptions?.Invoke(options);
         var mapper = new Mapper(options);
-        _globalConfiguration?.Invoke(mapper);
+        _globalPostConfiguration?.Invoke(mapper);
         return mapper;
     }
     #endregion
@@ -39,37 +38,53 @@ public sealed class Mapper : MapperConfigurationBase
     /// <summary>
     /// 全局配置
     /// </summary>
-    private static Action<MapperOptions>? _globalOptions = null;
+    private static Action<MapperOptions>? _globalOptions;
     /// <summary>
     /// 全局配置
     /// </summary>
-    private static Action<IMapper>? _globalConfiguration = null;
+    private static Action<IMapper>? _globalPostConfiguration;
     /// <summary>
     /// 全局配置
     /// </summary>
-    /// <param name="options"></param>
-    public static void GlobalOptions(Action<MapperOptions> options)
+    public static event Action<MapperOptions> GlobalConfigure
     {
-        if (options is null)
-            return;
-        if (_globalConfiguration is null)
-            _globalOptions = options;
-        else
-            _globalOptions += options;
+        add { _globalOptions += value; }
+        remove { _globalOptions -= value; }
     }
     /// <summary>
     /// 全局配置
     /// </summary>
-    /// <param name="configuration"></param>
-    public static void GlobalConfigure(Action<IMapper> configuration)
+    public static event Action<IMapper> GlobalPostConfigure
     {
-        if (configuration is null)
-            return;
-        if (_globalConfiguration is null)
-            _globalConfiguration = configuration;
-        else
-            _globalConfiguration += configuration;
+        add { _globalPostConfiguration += value; }
+        remove { _globalPostConfiguration -= value; }
     }
+    ///// <summary>
+    ///// 全局配置
+    ///// </summary>
+    ///// <param name="options"></param>
+    //public static void GlobalOptions(Action<MapperOptions> options)
+    //{
+    //    if (options is null)
+    //        return;
+    //    if (_globalPostConfiguration is null)
+    //        _globalOptions = options;
+    //    else
+    //        _globalOptions += options;
+    //}
+    ///// <summary>
+    ///// 全局配置
+    ///// </summary>
+    ///// <param name="configuration"></param>
+    //public static void GlobalConfigure(Action<IMapper> configuration)
+    //{
+    //    if (configuration is null)
+    //        return;
+    //    if (_globalPostConfiguration is null)
+    //        _globalPostConfiguration = configuration;
+    //    else
+    //        _globalPostConfiguration += configuration;
+    //}
     #endregion
     #region Default
     /// <summary>

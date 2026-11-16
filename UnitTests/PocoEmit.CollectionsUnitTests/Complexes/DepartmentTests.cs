@@ -37,6 +37,7 @@ public class DepartmentTests : CollectionTestBase
         for (int i = 0; i < count; i++)
             AssertDepartment(dept.Children[i], dtoChildren[i]);
         var convertFunc = mapper.GetConvertFunc<Department, DepartmentDTO>();
+        Assert.NotNull(convertFunc);
         var dto2 = convertFunc(dept);
         AssertDepartment(dept, dto2);
     }
@@ -53,6 +54,7 @@ public class DepartmentTests : CollectionTestBase
         AssertDepartment(dept, dto);
         Assert.Null(dto.Children);
         var convertFunc = mapper.GetConvertFunc<Department, DepartmentDTO>();
+        Assert.NotNull(convertFunc);
         var dto2 = convertFunc(dept);
         AssertDepartment(dept, dto2);
     }

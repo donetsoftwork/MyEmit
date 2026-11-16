@@ -50,7 +50,9 @@ public class OfficerTests : CollectionTestBase
         //var code = FastExpressionCompiler.ToCSharpPrinter.ToCSharpString(expression);
         //Assert.NotNull(code);
         var func = mapper.GetContextConvertFunc<Dictionary<Officer, Officer>, Dictionary<OfficerDTO, OfficerDTO>>();
+        Assert.NotNull(func);
         using var context = SingleContext<Officer, OfficerDTO>.Pool.Get();
+        Assert.NotNull(context);
         var dto = func(context, army);
         Assert.NotNull(dto);
         var dtoList = dto.Keys.Concat(dto.Values).Distinct().ToArray();

@@ -14,6 +14,7 @@ public class MapHelperDestTests : MapHelperBaseTests
             .Ignore(nameof(UserDTO.Name));
         var source = new User { Id = 111, Name = "Jxj" };
         var converter = mapper.GetConverter<User, UserDTO>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.Equal(source.Id, result.Id);
         Assert.NotEqual(source.Name, result.Name);
@@ -27,6 +28,7 @@ public class MapHelperDestTests : MapHelperBaseTests
             .ForMember(nameof(UserDTO.Name)).Ignore();
         var source = new User { Id = 111, Name = "Jxj" };
         var converter = mapper.GetConverter<User, UserDTO>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.Id, result.Id);
@@ -42,6 +44,7 @@ public class MapHelperDestTests : MapHelperBaseTests
             .MapFrom(nameof(User.Name), nameof(UserCustomDTO.UName));
         var source = new UserCustomDTO("Jxj2") { UId = 222 };
         var converter = mapper.GetConverter<UserCustomDTO, User>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.UId, result.Id);
@@ -57,6 +60,7 @@ public class MapHelperDestTests : MapHelperBaseTests
             .ForMember(nameof(User.Name)).MapFrom(nameof(UserCustomDTO.UName));
         var source = new UserCustomDTO("Jxj2") { UId = 222 };
         var converter = mapper.GetConverter<UserCustomDTO, User>();
+        Assert.NotNull(converter);
         var result = converter.Convert(source);
         Assert.NotNull(result);
         Assert.Equal(source.UId, result.Id);
@@ -71,6 +75,7 @@ public class MapHelperDestTests : MapHelperBaseTests
             .AddPrefix("U");
         var source = new User { Id = 222, Name = "Jxj2" };
         var expression = mapper.BuildConverter<User, UserCustomDTO>();
+        Assert.NotNull(expression);
         var code = ToCSharpPrinter.ToCSharpString(expression);
         //var compiler = FastExpressionCompiler.ExpressionCompiler.TryCompile<Func<User, UserCustomDTO>>(expression);
         //Console.WriteLine(expression.ToString());

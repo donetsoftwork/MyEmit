@@ -35,6 +35,7 @@ public class FromArrayTests : CollectionTestBase
         AutoUserDTO[] source = [new AutoUserDTO { UserId = "222", UserName = "Jxj" }, new AutoUserDTO { UserId = "333", UserName = "李四" }];
         IList<User> result = [];
         var copier = _mapper.GetCopier<AutoUserDTO[], IList<User>>();
+        Assert.NotNull(copier);
         copier.Copy(source, result);
         Assert.Equal(source.Length, result.Count);
         Equal(source[0], result[0]);
